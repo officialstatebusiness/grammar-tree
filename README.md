@@ -131,4 +131,4 @@ The output type comes from the extension (.png, .svg, .pdf). Input is bracket te
 
 ## Licence
 
-No licence file has been chosen yet.
+MIT licence: see the LICENSE file.
