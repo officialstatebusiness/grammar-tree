@@ -1244,7 +1244,9 @@
       const starters = info.starters.map(k => GT.SAMPLES.findIndex(x => x.key === STARTER_FOR[k])).filter(i => i >= 0);
       const back = $('sheet'), body = $('sheetBody');
       body.classList.add('wide');
+      let picked = false;
       const draw = () => {
+        const noFit = guess.best === 'flat' && !picked;      // nothing fits: Return builds it by tapping
         const T = GT.TEMPLATES.find(t => t.id === tpl), R = roles[tpl];
         if (!active || !T.roles.includes(active)) active = T.roles[0];
         const roleOf = i => T.roles.find(r => (R[r] || []).includes(i));
@@ -1268,12 +1270,12 @@
           catch (e) { text = ''; prev = '<div class="muted">These words do not fit this shape yet.</div>'; }
         }
         html += `<div class="preview" aria-label="Preview of the tree">${prev}</div>
-          <div class="btnrow"><button data-v="back">Back</button><span class="spacer"></span><button data-v="cancel">Cancel</button><button data-v="make" class="primary"${text ? '' : ' disabled'}>Make Tree</button></div>`;
+          <div class="btnrow"><button data-v="back">Back</button><span class="spacer"></span><button data-v="cancel">Cancel</button>${noFit ? `<button data-v="make"${text ? '' : ' disabled'}>Make Tree with this shape</button><button data-v="flat" class="primary">Build it myself</button>` : `<button data-v="make" class="primary"${text ? '' : ' disabled'}>Make Tree</button>`}</div>`;
         body.innerHTML = html;
       };
       const key = e => {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish('cancel'); }
-        else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON' && !e.target.closest('.btnrow'))) { e.preventDefault(); e.stopPropagation(); finish('make'); }
+        else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON' && !e.target.closest('.btnrow'))) { e.preventDefault(); e.stopPropagation(); finish(guess.best === 'flat' && !picked ? 'flat' : 'make'); }
       };
       const finish = (v, arg) => {
         if (v === 'make' && !text) return;
@@ -1294,7 +1296,7 @@
       body.onclick = e => {
         const t = e.target.closest('[data-tpl]');
         const again = sel => { draw(); const el = body.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
-        if (t) { if (t.dataset.tpl === 'flat') finish('flat'); else { tpl = t.dataset.tpl; again(`[data-tpl="${tpl}"]`); } return; }
+        if (t) { if (t.dataset.tpl === 'flat') finish('flat'); else { tpl = t.dataset.tpl; picked = true; again(`[data-tpl="${tpl}"]`); } return; }
         const st = e.target.closest('[data-starter]'); if (st) { finish('starter', +st.dataset.starter); return; }
         const r = e.target.closest('[data-role]'); if (r) { active = r.dataset.role; again(`[data-role="${active}"]`); return; }
         const w = e.target.closest('[data-wi]');
@@ -1310,7 +1312,7 @@
       back.hidden = false;
       draw();
       body.scrollTop = 0;
-      const first = body.querySelector('.tplcard.on, .tplcard.sugg'); if (first) first.focus({ preventScroll: true });
+      const first = body.querySelector(guess.best === 'flat' ? '.tplcard.sugg' : '.tplcard.on'); if (first) first.focus({ preventScroll: true });
     });
   }
   function startFlat(sentence, info) {
