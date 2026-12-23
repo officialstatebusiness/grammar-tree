@@ -1,4 +1,5 @@
 /* Grammar Tree — starting trees shown in the sidebar.
+ * Example 4 is marked Advanced: the reduced relative as a CP with PRO is a valid analysis, but not for a first course.
  * The four example trees follow one tree style: NP not DP, every word under its own node, no triangles, every
  * clause a CP over a TP, the -ing clause with its own CP, and dashed arrows for affix lowering.
  */
@@ -14,7 +15,7 @@
                 ${SMALL_BIRD}]]]]]]`;
 
   GT.SAMPLES = [
-    { group: 'Examples', name: '1  Progressive + and', text:
+    { group: 'Examples', name: '1  was + -ing, and (progressive)', text:
 `[CP
   [C′ [C Ø]
     [TP
@@ -30,9 +31,9 @@
 -> ed1 be
 -> ing watch
 -> ed2 jump
-caption: Surface form:  The farm cat was watching the small bird and jumped.
+caption: The farm cat was watching the small bird and jumped.
 ` },
-    { group: 'Examples', name: '2  Comma clause (adjunct)', text:
+    { group: 'Examples', name: '2  -ing words between commas (adjunct)', text:
 `[CP
   [C′ [C Ø]
     [TP
@@ -42,9 +43,9 @@ caption: Surface form:  The farm cat was watching the small bird and jumped.
         [T′ [T -ed@ed] [VP [V′ [V jump@jump]]]]]]]]
 -> ing watch
 -> ed jump
-caption: Surface form:  The farm cat, watching the small bird, jumped.
+caption: The farm cat, watching the small bird, jumped.
 ` },
-    { group: 'Examples', name: '3  Fronted clause', text:
+    { group: 'Examples', name: '3  -ing words at the front (fronted clause)', text:
 `[CP
   [C′ [C Ø]
     [TP
@@ -54,44 +55,44 @@ caption: Surface form:  The farm cat, watching the small bird, jumped.
         [T′ [T -ed@ed] [VP [V′ [V jump@jump]]]]]]]]
 -> ing watch
 -> ed jump
-caption: Surface form:  Watching the small bird, the farm cat jumped.
+caption: Watching the small bird, the farm cat jumped.
 ` },
-    { group: 'Examples', name: '4  Reduced relative', text:
+    { group: 'Examples', name: '4  Advanced: reduced relative', text:
 `[CP
   [C′ [C Ø]
     [TP
-      [NP [D the]
+      [NP_i [D the]
         [N′
-          [N′ [N_i [N farm] [N cat]]]
+          [N′ [N [N farm] [N cat]]]
           ${ING_CP}]]
       [T′ [T -ed@ed] [VP [V′ [V jump@jump]]]]]]]
 -> ing watch
 -> ed jump
-caption: Surface form:  The farm cat watching the small bird jumped.
+caption: The farm cat watching the small bird jumped.
 ` },
-    { group: 'Starters', name: 'Simple clause', text:
+    { group: 'Starters', name: 'Simple sentence', key: 'simple', text:
 `[CP [C′ [C Ø]
   [TP [NP [N′ [N Kim]]]
     [T′ [T -ed@t]
       [VP [V′ [V read@v] [NP [D the] [N′ [N book]]]]]]]]]
 -> t v
 ` },
-    { group: 'Starters', name: 'Modal', text:
+    { group: 'Starters', name: 'will, can… (modal)', key: 'modal', text:
 `[CP [C′ [C Ø]
   [TP [NP [N′ [N Kim]]]
     [T′ [T will]
       [VP [V′ [V read] [NP [D the] [N′ [N book]]]]]]]]]
 ` },
-    { group: 'Starters', name: 'Wh-question (movement)', text:
-`[CP [NP@wh [N′ [N what]]]
-  [C′ [C will@c]
+    { group: 'Starters', name: 'Question with what, who… (wh-movement)', key: 'wh', text:
+`[CP [NP_i@wh [N′ [N what]]]
+  [C′ [C will_j@c]
     [TP [NP [N′ [N Kim]]]
-      [T′ [T t@tt]
-        [VP [V′ [V read] [NP t@tw]]]]]]]
--> tw wh solid bend=1.6
+      [T′ [T t_j@tt]
+        [VP [V′ [V read] [NP t_i@tw]]]]]]]
+-> tw wh solid
 -> tt c solid
 ` },
-    { group: 'Starters', name: 'Control (PRO)', text:
+    { group: 'Starters', name: 'want to … (control, PRO)', key: 'control', text:
 `[CP [C′ [C Ø]
   [TP [NP_i [N′ [N Kim]]]
     [T′ [T -ed@t]
@@ -101,7 +102,7 @@ caption: Surface form:  The farm cat watching the small bird jumped.
             [T′ [T to] [VP [V′ [V leave]]]]]]]]]]]]]
 -> t v
 ` },
-    { group: 'Starters', name: 'Triangle (shorthand)', text:
+    { group: 'Starters', name: 'Triangle over words (shorthand)', text:
 `[TP [NP ^the farm cat] [T′ [T -ed] [VP ^jump]]]
 ` },
   ];

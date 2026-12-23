@@ -42,7 +42,9 @@
   /** Lay out a parsed document with a style. Returns everything a renderer needs, in points. */
   GT.layout = function (doc, styleIn) {
     const st = Object.assign({}, GT.DEFAULT_STYLE, styleIn || {});
-    const S = st.size, LH = st.levelGap, GAP = st.siblingGap;
+    // bigger type needs taller levels and wider gaps (for handouts): spacing grows with the size above 15 pt
+    const scale = Math.max(1, st.size / 15);
+    const S = st.size, LH = st.levelGap * scale, GAP = st.siblingGap * scale, WG = st.wordGap * scale;
     const space = S * 0.28;
 
     // ---- measure every node
@@ -119,7 +121,7 @@
         if (nd.id) anchors[nd.id] = box;
       }
       if (nd.words.length) {
-        const wy = nd._wslot === 2 * nd._d ? y : nd._wslot === 2 * nd._d + 1 ? y + st.wordGap : y + LH;
+        const wy = nd._wslot === 2 * nd._d ? y : nd._wslot === 2 * nd._d + 1 ? y + WG : y + LH;
         let cx = x - nd._wordsW / 2;
         nd._pieces.forEach((p, i) => {
           if (i && !p.join) cx += space;
@@ -154,14 +156,12 @@
     // ---- arrows: dashed curves from under the first piece into the side of the second (as hand-drawn trees do)
     const arrows = [];
     const problems = [];
-    (doc.arrows || []).forEach((a, index) => {
-      const A = anchors[a.from], B = anchors[a.to];
-      if (!A || !B) { problems.push('arrow ' + a.from + ' → ' + a.to); return; }
-      const over = !!a.over;
+    /** One arrow's curve for a bend and side; the curve leaves from under (or over) A and ends at the side of B. */
+    function curve(A, B, bendIn, over) {
       const sx = A.x + A.w / 2, sy = over ? A.y - 1 : A.y + A.h + 1;
       const right = B.x + B.w / 2 >= sx;
       const ex = right ? B.x - 1 : B.x + B.w + 1, ey = B.y + B.h / 2 + 1;
-      const bend = (a.bend === undefined ? 1 : a.bend) * 0.5;
+      const bend = bendIn * 0.5;
       const dx = ex - sx, dy = ey - sy;
       // bend sideways from the straight line, on the lower side (upper side for "over")
       let px = -dy, py = dx;
@@ -175,7 +175,34 @@
       const head = [[ex, ey], [ex - ux * hl - uy * hw, ey - uy * hl + ux * hw], [ex - ux * hl + uy * hw, ey - uy * hl - ux * hw]];
       const x1 = ex - ux * hl * 0.8, y1 = ey - uy * hl * 0.8;
       const c1 = [sx + 2 / 3 * (q[0] - sx), sy + 2 / 3 * (q[1] - sy)], c2 = [x1 + 2 / 3 * (q[0] - x1), y1 + 2 / 3 * (q[1] - y1)];
-      arrows.push({ x0: sx, y0: sy, c1, c2, x1, y1, head, style: a.style || 'dashed', index, ey });
+      return { x0: sx, y0: sy, c1, c2, x1, y1, head, ey };
+    }
+    /** How many words and labels (other than its own two ends) a curve runs through. */
+    function crossings(c, A, B) {
+      let n = 0;
+      for (const h of hits) {
+        if (h === A || h === B || (h.path.join() === A.path.join() && h.kind === A.kind) || (h.path.join() === B.path.join() && h.kind === B.kind)) continue;
+        for (let t = 0.04; t < 0.97; t += 0.03) {
+          const p = bez(c, t);
+          if (p[0] > h.x + 1 && p[0] < h.x + h.w - 1 && p[1] > h.y + 1 && p[1] < h.y + h.h - 1) { n++; break; }
+        }
+      }
+      return n;
+    }
+    (doc.arrows || []).forEach((a, index) => {
+      const A = anchors[a.from], B = anchors[a.to];
+      if (!A || !B) { problems.push('arrow ' + a.from + ' → ' + a.to); return; }
+      const bend0 = a.bend === undefined ? 1 : a.bend, over0 = !!a.over;
+      // the curve as asked for; when it runs over a word or a label, a deeper curve or the other side is used instead
+      let best = curve(A, B, bend0, over0), bestN = crossings(best, A, B);
+      if (bestN) {
+        for (const [bd, ov] of [[bend0 * 1.5, over0], [bend0 * 2.2, over0], [bend0, !over0], [bend0 * 1.6, !over0], [bend0 * 3, over0], [bend0 * 0.5, over0]]) {
+          const c = curve(A, B, Math.max(0.3, bd), ov), k = crossings(c, A, B);
+          if (k < bestN) { best = c; bestN = k; }
+          if (!k) break;
+        }
+      }
+      arrows.push(Object.assign(best, { style: a.style || 'dashed', index }));
     });
 
     // ---- bounds

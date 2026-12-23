@@ -83,7 +83,7 @@ EXAMPLES.forEach((sent, i) => {
 {
   const t = GT.tokens('Kim will read the book.'), g = GT.guessRoles(t);
   const r = GT.parse(GT.buildTemplate('simple', t, g.roles.simple).text);
-  ok(JSON.stringify(shape(r.root)) === JSON.stringify(shape(GT.parse(GT.SAMPLES.find(s => s.name === 'Modal').text).root)), 'simple template with a modal');
+  ok(JSON.stringify(shape(r.root)) === JSON.stringify(shape(GT.parse(GT.SAMPLES.find(s => s.key === 'modal').text).root)), 'simple template with a modal');
   ok(GT.buildTemplate('progressive', t, { subject: [0] }).missing.join() === 'be,ing', 'missing parts are reported');
 }
 const sug = l => GT.suggestLabels(l)[0];
