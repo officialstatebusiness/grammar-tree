@@ -94,5 +94,65 @@ ok(sug(['N', 'N']) === 'N' && sug(['AdjP', 'N′']) === 'N′' && sug(['CP', 'TP
 const vp = w => { const p = GT.verbParts(w); return p.t + ' ' + p.v; };
 ok(vp('jumped') === '-ed jump' && vp('stopped') === '-ed stop' && vp('chased') === '-ed chase' && vp('ran') === '-ed run' && vp('watches') === '-s watch' && vp('tried') === '-ed try', 'tense ending and stem');
 ok(GT.flatTree(GT.tokens('The bird sang.'), 'The bird sang.').startsWith('[S [D the] [N bird] [V sang]]'), 'flat starting tree');
+
+// ---- 1.2: trust in the quick shapes, labels, names
+const best = s => GT.guessRoles(GT.tokens(s), s).best;
+ok(best('What did Sam eat?') === 'question' && best('Will Kim read the book?') === 'question' && best('Who ate the cake?') === 'question', 'questions get the question shape');
+ok(best('The teacher who my brother met yesterday said that the test was easy.') === 'flat', 'relative and embedded clauses: no quick shape is starred');
+ok(best('María no ha comido la manzana.') === 'flat' && GT.analyze(GT.tokens('María no ha comido la manzana.'), '').foreign, 'other languages are noticed');
+ok(best('The bird sang.') === 'simple' && best('The excited kids played.') === 'simple' && best('Kim had finished the work.') === 'simple', 'simple sentences stay simple');
+ok(!!GT.analyze(GT.tokens('Kim will leave'), 'Kim will leave').starters.includes('modal'), 'a starter is found from the sentence');
+{
+  const t = GT.tokens('The students will finish the test.'), g = GT.guessRoles(t);
+  ok(g.roles.simple.aux.join() === '2' && g.roles.simple.verb.join() === '3', 'a modal is a helping verb, not the main verb');
+  const q = GT.tokens('What did Sam eat?'), gq = GT.guessRoles(q, 'What did Sam eat?');
+  ok(gq.roles.question.aux.join() === '1' && gq.roles.question.verb.join() === '3', 'did is a helping verb in a question');
+  const d = GT.parse(GT.buildTemplate('question', q, gq.roles.question, 'What did Sam eat?').text);
+  ok(d.root.kids[0].id === 'wh' && d.arrows.length === 2 && d.arrows.every(a => a.style === 'solid') && !GT.layout(d, {}).problems.length, 'question shape: wh phrase in CP, did in C, two movement arrows');
+  for (const s of ['Kim has eaten the cake.', 'Kim will not leave.', "Kim didn't leave.", 'She will have been sleeping.', 'Was Kim happy?', 'Who did you talk to?', 'Where did Kim go?']) {
+    const tk = GT.tokens(s), gg = GT.guessRoles(tk, s), id = gg.best === 'flat' ? 'simple' : gg.best;
+    let good = true;
+    for (const o of [{}, { dp: true }, { surface: true }, { dp: true, surface: true }]) {
+      try { const r = GT.buildTemplate(id, tk, gg.roles[id], s, o); const dd = GT.parse(r.text); if (r.missing.length || GT.layout(dd, {}).problems.length) good = false; } catch (e) { good = false; }
+    }
+    ok(good, 'shape builds in all four notations: ' + s);
+  }
+  const perf = GT.buildTemplate('simple', GT.tokens('Kim has eaten the cake.'), GT.guessRoles(GT.tokens('Kim has eaten the cake.')).roles.simple).text;
+  ok(/\[Perf have@\w+ \+en@\w+\]/.test(perf) && /\[V eat@/.test(perf), 'have + -en goes under Perf, eat under V');
+  ok(/\[NegP \[Neg′ \[Neg not\]/.test(GT.buildTemplate('simple', GT.tokens('Kim will not leave.'), GT.guessRoles(GT.tokens('Kim will not leave.')).roles.simple).text), 'not gets its own NegP');
+  const dp = GT.buildTemplate('simple', GT.tokens('The cat sang.'), GT.guessRoles(GT.tokens('The cat sang.')).roles.simple, '', { dp: true }).text;
+  ok(/\[DP \[D′ \[D the\] \[NP/.test(dp), 'DP option: D heads a DP over the NP');
+  const sf = GT.buildTemplate('progressive', GT.tokens('My sister is cooking dinner.'), GT.guessRoles(GT.tokens('My sister is cooking dinner.')).roles.progressive, '', { surface: true });
+  ok(/\[T is\]/.test(sf.text) && /\[V cooking\]/.test(sf.text) && !/->/.test(sf.text), 'surface option: the words as said, no arrows');
+}
+ok(GT.flatTree(GT.tokens('María no ha comido'), '', { foreign: true }).startsWith('[S [? María] [? no] [? ha] [? comido]]'), 'other languages: every word starts as ?');
+ok(GT.guessLabel('yesterday') === '?' && GT.guessLabel('cat', 'the') === 'N' && GT.guessLabel('will') === 'T', 'unknown words get ?, not a guess');
+ok(sug(['D', 'NP']) === 'D′' && sug(['D′']) === 'DP' && GT.suggestLabels(['D', 'N′']).includes('DP') && GT.suggestLabels(['D', 'N′'], { dp: true }).includes('NP'), 'DP and D′ are suggested where they fit');
+ok(sug(['Neg', 'VP']) === 'Neg′' && sug(['Perf', 'VP']) === 'Perf′' && sug(['Neg′']) === 'NegP', 'negation and perfect follow X-bar too');
+const allLabels = GT.LABEL_GROUPS.flatMap(g => g.labels);
+ok(['DP', 'D′', 'NegP', 'Neg', 'AuxP', 'Aux', 'PerfP', 'Perf'].every(l => allLabels.includes(l)), 'picker has DP, D′, NegP, Neg, AuxP, Aux, PerfP, Perf');
+ok(allLabels.concat('?').every(l => GT.labelInfo(l) && !/you typed/.test(GT.labelInfo(l))), 'every label in the picker has a meaning');
+ok(GT.labelInfo('NP') === 'NP: noun phrase: a noun and its words', 'label meaning text');
+ok(GT.titleFrom('María no ha comido la manzana.') === 'María no ha comido la manzana' && GT.safeFile('Él: ¿qué? / sí') === 'Él ¿qué  sí', 'accents kept in titles and file names');
+ok(GT.titleFrom('word '.repeat(30)).length <= 61, 'long titles are cut at a word');
+// arrows never run over a word or a label in the starters and examples
+for (const s of GT.SAMPLES) {
+  const L = GT.layout(GT.parse(s.text), {});
+  for (const a of L.arrows) {
+    let hitN = 0;
+    for (const h of L.hits) {
+      const p0 = GT.bez(a, 0.02), p1 = GT.bez(a, 0.98);
+      const own = (p0[0] >= h.x - 3 && p0[0] <= h.x + h.w + 3 && p0[1] >= h.y - 3 && p0[1] <= h.y + h.h + 3) || (p1[0] >= h.x - 9 && p1[0] <= h.x + h.w + 9 && p1[1] >= h.y - 9 && p1[1] <= h.y + h.h + 9);
+      if (own) continue;
+      for (let t = 0.1; t < 0.9; t += 0.02) { const p = GT.bez(a, t); if (p[0] > h.x + 1 && p[0] < h.x + h.w - 1 && p[1] > h.y + 1 && p[1] < h.y + h.h - 1) { hitN++; break; } }
+    }
+    ok(!hitN, 'arrow ' + a.index + ' runs over a word in ' + s.name);
+  }
+}
+{
+  const d = GT.parse(GT.SAMPLES[0].text), a = GT.layout(d, { size: 15 }), b = GT.layout(d, { size: 24 });
+  ok(b.height / a.height > 1.4, 'bigger type gives taller levels');
+}
+ok(/\[NP_i \[D the\]/.test(GT.SAMPLES[3].text) && /Advanced/.test(GT.SAMPLES[3].name), 'example 4: index on the NP, marked Advanced');
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);

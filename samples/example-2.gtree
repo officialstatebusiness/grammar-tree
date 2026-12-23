@@ -1,6 +1,6 @@
 {
   "format": "grammar-tree",
   "version": 1,
-  "text": "[CP\n  [C′ [C Ø]\n    [TP\n      [NP_i [D the] [N′ [N [N farm] [N cat]]]]\n      [T′\n        [CP [C′ [C Ø]\n          [TP_{[−fin]} [NP PRO_i]\n            [T′ [T -ing@ing]\n              [VP [V′ [V watch@watch]\n                [NP [D the] [N′ [AdjP [Adj′ [Adj small]]] [N′ [N bird]]]]]]]]]]\n        [T′ [T -ed@ed] [VP [V′ [V jump@jump]]]]]]]]\n-> ing watch\n-> ed jump\ncaption: Surface form:  The farm cat, watching the small bird, jumped.\n",
+  "text": "[CP\n  [C′ [C Ø]\n    [TP\n      [NP_i [D the] [N′ [N [N farm] [N cat]]]]\n      [T′\n        [CP [C′ [C Ø]\n          [TP_{[−fin]} [NP PRO_i]\n            [T′ [T -ing@ing]\n              [VP [V′ [V watch@watch]\n                [NP [D the] [N′ [AdjP [Adj′ [Adj small]]] [N′ [N bird]]]]]]]]]]\n        [T′ [T -ed@ed] [VP [V′ [V jump@jump]]]]]]]]\n-> ing watch\n-> ed jump\ncaption: The farm cat, watching the small bird, jumped.\n",
   "style": {}
 }

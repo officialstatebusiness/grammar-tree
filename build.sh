@@ -10,7 +10,7 @@
 #   ./build.sh web        the editor in a browser at http://localhost:8766
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=1.1.0
+VERSION=1.2.0
 
 case "${1:-}" in
 web) exec python3 -m http.server 8766 --directory web ;;

@@ -11,7 +11,7 @@
     <RootNamespace>GrammarTree</RootNamespace>
     <Product>Grammar Tree</Product>
     <AssemblyTitle>Grammar Tree</AssemblyTitle>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>

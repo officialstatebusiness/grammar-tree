@@ -230,22 +230,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             std("Show All", #selector(NSApplication.unhideAllApplications(_:)), ""), sep(),
             std("Quit Grammar Tree", #selector(NSApplication.terminate(_:)), "q"),
         ])
-        let export = NSMenuItem(title: "Export", action: nil, keyEquivalent: "")
-        let em = NSMenu(title: "Export")
-        [cmd("PNG Picture — 300 dpi…", "exportPNG", "e"), cmd("PNG Picture — 600 dpi…", "exportPNG600"),
-         cmd("SVG…", "exportSVG"), cmd("PDF…", "exportPDF", "e", [.command, .shift])].forEach(em.addItem)
+        let export = NSMenuItem(title: "Save as PDF or Picture", action: nil, keyEquivalent: "")
+        let em = NSMenu(title: "Save as PDF or Picture")
+        [cmd("PDF (for a teacher)…", "exportPDF", "e", [.command, .shift]), cmd("Picture (PNG) for documents…", "exportPNG", "e"),
+         cmd("Picture (PNG), extra sharp…", "exportPNG600"), cmd("Drawing (SVG) for drawing programs…", "exportSVG")].forEach(em.addItem)
         export.submenu = em
         let examples = NSMenuItem(title: "Open Example", action: nil, keyEquivalent: "")
         let exm = NSMenu(title: "Open Example")
-        ["Tree 1 – Progressive + and", "Tree 2 – Comma clause (adjunct)", "Tree 3 – Fronted clause", "Tree 4 – Reduced relative",
-         "Simple clause", "Modal", "Wh-question (movement)", "Control (PRO)", "Triangle (shorthand)"].enumerated().forEach { i, t in
+        ["Tree 1 – was + -ing, and (progressive)", "Tree 2 – -ing words between commas (adjunct)", "Tree 3 – -ing words at the front (fronted clause)",
+         "Tree 4 – Advanced: reduced relative", "Simple sentence", "will, can… (modal)", "Question with what, who… (wh-movement)",
+         "want to … (control, PRO)", "Triangle over words (shorthand)"].enumerated().forEach { i, t in
             exm.addItem(cmd(t, "sample:\(i + 1)", i < 4 ? "\(i + 1)" : "", [.command, .option]))
         }
         examples.submenu = exm
-        menu("File", [cmd("New Tree from Sentence…", "newFromSentence", "n"), cmd("New Empty Skeleton", "newBlank", "n", [.command, .shift]),
+        menu("File", [cmd("New Tree from Sentence…", "newFromSentence", "n"), cmd("New Empty Tree (Skeleton)", "newBlank", "n", [.command, .shift]),
                       cmd("Open…", "open", "o"), examples, sep(),
                       std("Close", #selector(NSWindow.performClose(_:)), "w"),
-                      cmd("Save", "save", "s"), cmd("Save As…", "saveAs", "s", [.command, .shift]), sep(),
+                      cmd("Save the Tree…", "save", "s"), cmd("Save As…", "saveAs", "s", [.command, .shift]), sep(),
                       export, cmd("Copy as Picture", "copyImage", "c", [.command, .option])])
         menu("Edit", [cmd("Undo", "undo", "z"), cmd("Redo", "redo", "z", [.command, .shift]), sep(),
                       std("Cut", #selector(NSText.cut(_:)), "x"), std("Copy", #selector(NSText.copy(_:)), "c"),
@@ -254,16 +255,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                       cmd("Type Bar Prime ′", "insert:′", "'", [.command, .option])])
         menu("Tree", [cmd("Change Label…", "rename", "r"), cmd("Make Phrase from Selection…", "group", "g"),
                       cmd("Select Several (On/Off)", "selectSeveral", "g", [.command, .shift]),
-                      cmd("Extend Selection Right (⇧→ on the tree)", "extendRight"),
-                      cmd("Extend Selection Left (⇧← on the tree)", "extendLeft"), sep(),
+                      cmd("Select the Next Word Too (⇧→ on the tree)", "extendRight"),
+                      cmd("Select the Word Before Too (⇧← on the tree)", "extendLeft"), sep(),
                       cmd("Add Node Under…", "addChild", "]"), cmd("Add Sister…", "addSibling", "]", [.command, .shift]),
                       cmd("Make Phrase Above…", "wrap", "[", [.command, .shift]), sep(),
                       cmd("Move Left", "moveLeft", "[", [.command, .option]), cmd("Move Right", "moveRight", "]", [.command, .option]), sep(),
-                      cmd("Delete Node", "delete", "\u{8}", [.command, .shift]), cmd("Remove Node, Keep Children", "lift"), cmd("Delete Arrow", "deleteArrow"), sep(),
+                      cmd("Delete Node", "delete", "\u{8}", [.command, .shift]), cmd("Remove Label, Keep What Is Under It", "lift"), cmd("Delete Arrow", "deleteArrow"), sep(),
                       cmd("Select Top Node", "selectAll", "a", [.command, .option]), cmd("Deselect", "deselect", "d", [.command, .shift]), sep(),
-                      cmd("Arrow Tool", "arrowTool", "a", [.command, .shift]), cmd("Tidy Bracket Text", "tidyText", "t", [.command, .option])])
+                      cmd("Draw an Arrow", "arrowTool", "a", [.command, .shift]), cmd("Tidy the Bracket Text (Advanced)", "tidyText", "t", [.command, .option])])
         menu("View", [cmd("Show/Hide Sidebar", "toggleSidebar", "s", [.command, .control]),
-                      cmd("Show/Hide Inspector", "toggleInspector", "i", [.command, .option]),
+                      cmd("Show/Hide Side Panel (Inspector)", "toggleInspector", "i", [.command, .option]),
                       cmd("Show/Hide Advanced (Bracket Text)", "toggleAdvanced", "b", [.command, .option]), sep(),
                       cmd("Zoom In", "zoomIn", "+"), cmd("Zoom Out", "zoomOut", "-"), cmd("Zoom to Fit", "zoomFit", "0"),
                       cmd("Actual Size", "zoomActual", "1"), sep(),
@@ -273,8 +274,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         win.addItem(std("Zoom", #selector(NSWindow.performZoom(_:)), ""))
         let wi = NSMenuItem(title: "Window", action: nil, keyEquivalent: ""); wi.submenu = win; main.addItem(wi)
         NSApp.windowsMenu = win
-        let help = NSMenuItem(title: "Notation Help", action: #selector(showHelp(_:)), keyEquivalent: "?"); help.target = self
-        menu("Help", [cmd("Show Tips", "showTips"), help])
+        let help = NSMenuItem(title: "Help: What the Labels Mean", action: #selector(showHelp(_:)), keyEquivalent: "?"); help.target = self
+        menu("Help", [help, cmd("Show Quick Tips", "showTips")])
         NSApp.mainMenu = main
     }
 }

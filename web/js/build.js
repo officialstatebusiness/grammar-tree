@@ -556,5 +556,16 @@
     return { best, roles: out, info };
   }
 
-  Object.assign(GT, { parseCat, suggestLabels, tokens, analyze, flatTree, guessLabel, guessRoles, buildTemplate, verbParts, isIng });
+  /** A title from the sentence: every letter kept (María stays María), cut at a word near 60 characters. */
+  function titleFrom(sentence) {
+    let t = String(sentence).trim().replace(/\s+/g, ' ').replace(/[^\p{L}\p{M}\p{N}\s'’-]/gu, '').trim();
+    if (t.length > 60) { t = t.slice(0, 60); t = t.slice(0, Math.max(t.lastIndexOf(' '), 30)).trim() + '…'; }
+    return t || 'Untitled';
+  }
+  /** A file name that every system accepts, with accents and other letters kept. */
+  function safeFile(name) {
+    return String(name).normalize('NFC').replace(/[\/\\:*?"<>|\u0000-\u001f…]/g, '').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 80) || 'Untitled';
+  }
+
+  Object.assign(GT, { titleFrom, safeFile, parseCat, suggestLabels, tokens, analyze, flatTree, guessLabel, guessRoles, buildTemplate, verbParts, isIng });
 })(typeof window !== 'undefined' ? (window.GT = window.GT || {}) : (globalThis.GT = globalThis.GT || {}));

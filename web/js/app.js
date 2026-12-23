@@ -966,7 +966,7 @@
     if (mod && e.target === src && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); return; }
     // Escape anywhere outside the tree (toolbar, side panels, a field) goes back to the tree
     const onCanvas = e.target === stage || e.target === document.body || paper.contains(e.target);
-    if (e.key === 'Escape' && !onCanvas && $('sheet').hidden && $('picker').hidden && !e.target.classList.contains('inline-edit')) {
+    if (e.key === 'Escape' && !onCanvas && $('sheet').hidden && $('picker').hidden && !(e.target.classList && e.target.classList.contains('inline-edit'))) {
       if (!$('menu').hidden) { closeMenu(); return; }
       e.preventDefault(); stage.focus({ preventScroll: true }); return;
     }
@@ -1065,9 +1065,7 @@
     keepSoon();
   }
   const shortPath = p => p.replace(/^\/Users\/[^/]+/, '~').replace(/[\\/][^\\/]*$/, '');
-  /** A file name that every system accepts, with accents and other letters kept. */
-  const safeFile = n => String(n).normalize('NFC').replace(/[\/\\:*?"<>|\u0000-\u001f…]/g, '').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 80) || 'Untitled';
-  GT.safeFile = safeFile;
+  const safeFile = n => GT.safeFile(n);
   function isDirty() { return snapshot() !== S.saved; }
   function projectText() { return JSON.stringify({ format: 'grammar-tree', version: 1, text: S.text, style: S.style }, null, 2) + '\n'; }
   /** Open a tree. o.keep: put it in My trees straight away (made by you); o.id: an entry of My trees. */
@@ -1219,12 +1217,7 @@
   }
 
   // ------------------------------------------------------------------ a new tree: type the sentence, then pick a shape or build it by tapping
-  /** A title from the sentence: every letter kept (María stays María), cut at a word near 60 characters. */
-  const titleFrom = s => {
-    let t = String(s).trim().replace(/\s+/g, ' ').replace(/[^\p{L}\p{M}\p{N}\s'’-]/gu, '').trim();
-    if (t.length > 60) { t = t.slice(0, 60); t = t.slice(0, Math.max(t.lastIndexOf(' '), 30)).trim() + '…'; }
-    return t || 'Untitled';
-  };
+  const titleFrom = s => GT.titleFrom(s);
   async function newFromSentence() {
     if (!(await confirmDiscard('starting a new tree'))) return;
     let sentence = '';
