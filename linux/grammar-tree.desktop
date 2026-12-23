@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Grammar Tree
+Comment=Draw syntax trees from labelled brackets
+Exec=grammar-tree %f
+Icon=grammar-tree
+Terminal=false
+Categories=Education;Office;
+MimeType=application/x-grammar-tree;

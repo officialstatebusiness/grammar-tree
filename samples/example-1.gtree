@@ -1,0 +1,6 @@
+{
+  "format": "grammar-tree",
+  "version": 1,
+  "text": "[CP\n  [C′ [C Ø]\n    [TP\n      [NP [D the] [N′ [N [N farm] [N cat]]]]\n      [T′\n        [T′ [T -ed@ed1]\n          [ProgP\n            [Prog′ [Prog be@be +ing@ing]\n              [VP [V′ [V watch@watch]\n                [NP [D the] [N′ [AdjP [Adj′ [Adj small]]] [N′ [N bird]]]]]]]]]\n        [Conj and]\n        [T′ [T -ed@ed2] [VP [V′ [V jump@jump]]]]]]]]\n-> ed1 be\n-> ing watch\n-> ed2 jump\ncaption: Surface form:  The farm cat was watching the small bird and jumped.\n",
+  "style": {}
+}

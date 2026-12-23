@@ -1,0 +1,221 @@
+/* Grammar Tree — placing the nodes.
+ *
+ * A "tidy" layout written for this app: every subtree keeps its outline (the leftmost and rightmost point it
+ * uses on each row), and neighbouring subtrees slide together until their outlines are one gap apart. Rows come
+ * in halves: row 2d holds the labels at depth d, row 2d+1 holds the words hanging under a head and the middle of
+ * every branch line, so a line never cuts through a word. Parents sit centred over their first and last child.
+ */
+(function (GT) {
+  'use strict';
+
+  GT.FONTS = {
+    'Times New Roman': '"Times New Roman", Tinos, "Liberation Serif", Times, serif',
+    'Georgia': 'Georgia, "DejaVu Serif", serif',
+    'Palatino': 'Palatino, "Palatino Linotype", "TeX Gyre Pagella", serif',
+    'Helvetica': 'Helvetica, Arial, "Liberation Sans", sans-serif',
+    'System': '-apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, sans-serif',
+  };
+  // what the Font menu shows; the keys above stay as they are because saved .gtree files store them
+  GT.FONT_NAMES = { 'Times New Roman': 'Classic serif', 'Georgia': 'Book serif', 'Palatino': 'Old-style serif', 'Helvetica': 'Sans serif', 'System': 'System' };
+  GT.DEFAULT_STYLE = {
+    font: 'Times New Roman', size: 15, levelGap: 44, wordGap: 22, siblingGap: 18,
+    italicWords: true, wordLines: false, lineWidth: 0.9, margin: 24, showCaption: true, spacing: 'even',
+  };
+  GT.SUB = 0.7;
+
+  let ctx = null;
+  /** Text width in layout units (points). Can be replaced (the tests use a stand-in). */
+  GT.measureText = GT.measureText || function (text, size, italic, font) {
+    if (!ctx) ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = (italic ? 'italic ' : '') + size + 'px ' + (GT.FONTS[font] || GT.FONTS['Times New Roman']);
+    return ctx.measureText(text).width;
+  };
+  /** A one-letter index (NPi, PROi) is italic, as in print. */
+  GT.runItalic = (r, italic) => italic || (!!r.sub && /^[a-z]$/.test(r.t));
+  function runsWidth(runs, size, italic, font) {
+    let w = 0;
+    for (const r of runs) w += GT.measureText(r.t, r.sub ? size * GT.SUB : size, GT.runItalic(r, italic), font);
+    return w;
+  }
+  GT.runsWidth = runsWidth;
+
+  /** Lay out a parsed document with a style. Returns everything a renderer needs, in points. */
+  GT.layout = function (doc, styleIn) {
+    const st = Object.assign({}, GT.DEFAULT_STYLE, styleIn || {});
+    const S = st.size, LH = st.levelGap, GAP = st.siblingGap;
+    const space = S * 0.28;
+
+    // ---- measure every node
+    function measure(nd, depth, path) {
+      nd._d = depth; nd._path = path;
+      nd._lab = nd.label ? GT.markup(nd.label, true) : null;
+      nd._labW = nd._lab ? runsWidth(nd._lab, S, false, st.font) : 0;
+      nd._pieces = nd.words.map(w => {
+        const raw = w.text.replace(/^~/, '');
+        let italic = st.italicWords && !GT.isUpright(w.text);
+        if (w.text.startsWith('~')) italic = !st.italicWords;
+        const runs = GT.markup(raw, false);
+        return { runs, italic, w: runsWidth(runs, S, italic, st.font), id: w.id, join: w.join };
+      });
+      let ww = 0;
+      nd._pieces.forEach((p, i) => { ww += p.w + (i && !p.join ? space : 0); });
+      nd._wordsW = ww;
+      // which half-row the words sit on
+      nd._wslot = !nd.label ? 2 * depth : (nd.triangle || st.wordLines ? 2 * depth + 2 : 2 * depth + 1);
+      nd.kids.forEach((k, i) => measure(k, depth + 1, path.concat(i)));
+    }
+
+    // ---- outlines: Map slot -> [left, right], relative to the subtree's root
+    function put(c, slot, l, r) {
+      const o = c.get(slot);
+      if (o) { o[0] = Math.min(o[0], l); o[1] = Math.max(o[1], r); } else c.set(slot, [l, r]);
+    }
+    function lay(nd) {
+      const c = new Map();
+      if (nd.kids.length) {
+        const kids = nd.kids.map(lay);
+        const off = [0];
+        const acc = new Map();
+        for (const [s, v] of kids[0]) acc.set(s, v.slice());
+        for (let i = 1; i < kids.length; i++) {
+          let shift = -Infinity;
+          if (st.spacing === 'even') {
+            // every subtree keeps its own column, like a row of words on a page: arrows always have room
+            let r = -Infinity, l = Infinity;
+            for (const v of acc.values()) r = Math.max(r, v[1]);
+            for (const v of kids[i].values()) l = Math.min(l, v[0]);
+            shift = r - l + GAP;
+          } else for (const [s, v] of kids[i]) { const a = acc.get(s); if (a) shift = Math.max(shift, a[1] - v[0] + GAP); }
+          if (shift === -Infinity) shift = off[i - 1] + GAP;
+          off.push(shift);
+          for (const [s, v] of kids[i]) put(acc, s, v[0] + shift, v[1] + shift);
+        }
+        const px = (off[0] + off[off.length - 1]) / 2;
+        nd.kids.forEach((k, i) => { k._dx = off[i] - px; });
+        for (const [s, v] of acc) put(c, s, v[0] - px, v[1] - px);
+        // the middle of each branch line
+        nd.kids.forEach(k => { const m = k._dx / 2; put(c, 2 * nd._d + 1, m - 1, m + 1); });
+      }
+      if (nd.label) put(c, 2 * nd._d, -nd._labW / 2, nd._labW / 2);
+      if (nd.words.length) put(c, nd._wslot, -nd._wordsW / 2, nd._wordsW / 2);
+      return c;
+    }
+
+    const root = doc.root;
+    measure(root, 0, []);
+    lay(root);
+
+    // ---- absolute positions and the drawing list
+    const texts = [], lines = [], tris = [], hits = [], anchors = {};
+    const asc = S * 0.36, half = S * 0.62;   // label centre → baseline; half height of a label box
+    function place(nd, x) {
+      nd._x = x;
+      const y = nd._d * LH;               // centre line of the label row
+      if (nd.label) {
+        const lx = x - nd._labW / 2;
+        texts.push({ x: lx, y: y + asc, runs: nd._lab, italic: false, kind: 'label', path: nd._path });
+        const box = { x: lx - 3, y: y - half, w: nd._labW + 6, h: half * 2, kind: 'label', path: nd._path };
+        hits.push(box);
+        if (nd.id) anchors[nd.id] = box;
+      }
+      if (nd.words.length) {
+        const wy = nd._wslot === 2 * nd._d ? y : nd._wslot === 2 * nd._d + 1 ? y + st.wordGap : y + LH;
+        let cx = x - nd._wordsW / 2;
+        nd._pieces.forEach((p, i) => {
+          if (i && !p.join) cx += space;
+          texts.push({ x: cx, y: wy + asc, runs: p.runs, italic: p.italic, kind: 'word', path: nd._path, wi: i });
+          const box = { x: cx - 2, y: wy - half, w: p.w + 4, h: half * 2, kind: 'word', path: nd._path, wi: i };
+          hits.push(box);
+          if (p.id) anchors[p.id] = box;
+          cx += p.w;
+        });
+        if (nd.label && nd.triangle) {
+          const l = x - nd._wordsW / 2 - 3, r = x + nd._wordsW / 2 + 3;
+          tris.push([[x, y + half - 1], [l, wy - half + 1], [r, wy - half + 1]]);
+        } else if (nd.label && st.wordLines) {
+          lines.push({ x1: x, y1: y + half - 1, x2: x, y2: wy - half + 1 });
+        }
+      }
+      // labels that reach below the line of capitals (a subscript, the j of Adj) push their branches down a little
+      let drop = 0;
+      for (const r of nd._lab || []) {
+        if (r.sub) drop = Math.max(drop, S * (/[\[\](){}gjpqy]/.test(r.t) ? 0.27 : 0.1));
+        else if (/[gjpqy]/.test(r.t)) drop = Math.max(drop, S * 0.13);
+      }
+      for (const k of nd.kids) {
+        const kx = x + k._dx;
+        const ky = k._d * LH;
+        lines.push({ x1: x, y1: y + half - 1 + drop, x2: kx, y2: ky - (k.label ? half - 1 : half - 2) });
+        place(k, kx);
+      }
+    }
+    place(root, 0);
+
+    // ---- arrows: dashed curves from under the first piece into the side of the second (as hand-drawn trees do)
+    const arrows = [];
+    const problems = [];
+    (doc.arrows || []).forEach((a, index) => {
+      const A = anchors[a.from], B = anchors[a.to];
+      if (!A || !B) { problems.push('arrow ' + a.from + ' → ' + a.to); return; }
+      const over = !!a.over;
+      const sx = A.x + A.w / 2, sy = over ? A.y - 1 : A.y + A.h + 1;
+      const right = B.x + B.w / 2 >= sx;
+      const ex = right ? B.x - 1 : B.x + B.w + 1, ey = B.y + B.h / 2 + 1;
+      const bend = (a.bend === undefined ? 1 : a.bend) * 0.5;
+      const dx = ex - sx, dy = ey - sy;
+      // bend sideways from the straight line, on the lower side (upper side for "over")
+      let px = -dy, py = dx;
+      if ((py < 0) !== over) { px = -px; py = -py; }
+      if (Math.abs(dx) + Math.abs(dy) < 1) { px = 0; py = over ? -20 : 20; }
+      const q = [(sx + ex) / 2 + bend * px, (sy + ey) / 2 + bend * py];
+      // the tip's direction is the curve's last direction; the curve stops at the base of the head
+      let ux = ex - q[0], uy = ey - q[1];
+      const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+      const hl = 6.5, hw = 3.1;
+      const head = [[ex, ey], [ex - ux * hl - uy * hw, ey - uy * hl + ux * hw], [ex - ux * hl + uy * hw, ey - uy * hl - ux * hw]];
+      const x1 = ex - ux * hl * 0.8, y1 = ey - uy * hl * 0.8;
+      const c1 = [sx + 2 / 3 * (q[0] - sx), sy + 2 / 3 * (q[1] - sy)], c2 = [x1 + 2 / 3 * (q[0] - x1), y1 + 2 / 3 * (q[1] - y1)];
+      arrows.push({ x0: sx, y0: sy, c1, c2, x1, y1, head, style: a.style || 'dashed', index, ey });
+    });
+
+    // ---- bounds
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const grow = (x, y) => { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; };
+    for (const h of hits) { grow(h.x, h.y); grow(h.x + h.w, h.y + h.h); }
+    for (const l of lines) { grow(l.x1, l.y1); grow(l.x2, l.y2); }
+    for (const a of arrows) {
+      for (let t = 0; t <= 1; t += 0.1) { const p = bez(a, t); grow(p[0] - 2, p[1] - 2); grow(p[0] + 2, p[1] + 2); }
+    }
+    let caption = null;
+    if (st.showCaption && doc.caption) {
+      const runs = GT.markup(doc.caption, false);
+      const cs = S - 1, w = runsWidth(runs, cs, false, st.font);
+      const cy = maxY + S * 1.5;
+      caption = { x: (minX + maxX) / 2 - w / 2, y: cy + cs * 0.36, runs, w, size: cs };
+      grow(caption.x, cy - cs * 0.6); grow(caption.x + w, cy + cs * 0.6);
+    }
+    const m = st.margin, dx = m - minX, dy = m - minY;
+    const sh = (o, keys) => keys.forEach(([kx, ky]) => { o[kx] += dx; o[ky] += dy; });
+    texts.forEach(t => sh(t, [['x', 'y']]));
+    hits.forEach(h => sh(h, [['x', 'y']]));
+    lines.forEach(l => sh(l, [['x1', 'y1'], ['x2', 'y2']]));
+    tris.forEach(t => t.forEach(p => { p[0] += dx; p[1] += dy; }));
+    arrows.forEach(a => {
+      a.x0 += dx; a.y0 += dy; a.x1 += dx; a.y1 += dy; a.ey += dy;
+      a.c1 = [a.c1[0] + dx, a.c1[1] + dy]; a.c2 = [a.c2[0] + dx, a.c2[1] + dy];
+      a.head.forEach(p => { p[0] += dx; p[1] += dy; });
+    });
+    if (caption) { caption.x += dx; caption.y += dy; }
+    return {
+      width: Math.ceil(maxX - minX + 2 * m), height: Math.ceil(maxY - minY + 2 * m),
+      texts, lines, tris, arrows, hits, caption, style: st, problems,
+    };
+  };
+
+  function bez(a, t) {
+    const u = 1 - t;
+    return [u * u * u * a.x0 + 3 * u * u * t * a.c1[0] + 3 * u * t * t * a.c2[0] + t * t * t * a.x1,
+      u * u * u * a.y0 + 3 * u * u * t * a.c1[1] + 3 * u * t * t * a.c2[1] + t * t * t * a.y1];
+  }
+  GT.bez = bez;
+})(typeof window !== 'undefined' ? (window.GT = window.GT || {}) : (globalThis.GT = globalThis.GT || {}));

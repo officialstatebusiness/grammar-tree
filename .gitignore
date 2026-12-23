@@ -1,0 +1,5 @@
+build/
+mac/.build/
+windows/bin/
+windows/obj/
+windows/app.ico
