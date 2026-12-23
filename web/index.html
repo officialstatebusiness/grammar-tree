@@ -34,17 +34,31 @@
       <button class="tb" data-cmd="zoomIn" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><line x1="5" y1="10" x2="15" y2="10"/><line x1="10" y1="5" x2="10" y2="15"/></svg></button>
     </div>
     <div class="tb-group nodrag">
-      <button class="tb lab" data-cmd="exportMenu" title="Export the tree as a PNG picture, SVG or PDF" aria-label="Export" id="exportBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7H5.5v10h9V7H13"/><path d="M10 2.5v9M7 5.3 10 2.5l3 2.8"/></svg><span class="lbl">Export</span></button>
+      <button class="tb lab" data-cmd="exportMenu" title="Save the tree, or save it as a PDF or a picture (for a teacher: PDF)" aria-label="Save and Export" id="exportBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7H5.5v10h9V7H13"/><path d="M10 2.5v9M7 5.3 10 2.5l3 2.8"/></svg><span class="lbl">Save / Export</span></button>
       <button class="tb lab" data-cmd="toggleAdvanced" title="Show or hide the labelled-bracket text (for typing trees by hand)" aria-label="Advanced" id="advBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5H5v11h2M13 4.5h2v11h-2"/></svg><span class="lbl">Advanced</span></button>
       <button class="tb lab" data-cmd="actionsMenu" title="Every action in one list" aria-label="All Actions" id="actionsBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><circle cx="6.8" cy="10" r=".6"/><circle cx="10" cy="10" r=".6"/><circle cx="13.2" cy="10" r=".6"/></svg><span class="lbl">All Actions</span></button>
-      <button class="tb" data-cmd="toggleInspector" title="Show or hide the inspector" aria-label="Show or hide the inspector"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><line x1="12.5" y1="4" x2="12.5" y2="16"/></svg></button>
+      <button class="tb lab" data-cmd="help" title="Help: what the labels mean, keys, and bracket typing (F1)" aria-label="Help" id="helpBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M7.9 7.8a2.2 2.2 0 1 1 3.2 2c-.7.4-1.1.9-1.1 1.7v.4"/><circle cx="10" cy="14.3" r=".5"/></svg><span class="lbl">Help</span></button>
+      <button class="tb" data-cmd="toggleInspector" title="Show or hide the side panel (inspector)" aria-label="Show or hide the side panel"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><line x1="12.5" y1="4" x2="12.5" y2="16"/></svg></button>
     </div>
   </header>
 
   <div id="body">
     <aside id="sidebar">
       <div class="sb-scroll">
-        <div class="sb-head">Trees</div>
+        <div id="tips" class="tips" hidden role="note" aria-label="Quick tips">
+          <h3>Quick tips</h3>
+          <ol>
+            <li><b>Tap</b> a word or label to select it. Point at a label to see what it means.</li>
+            <li>Turn on <b>Select Several</b>, tap the words of a phrase, then <b>Make Phrase</b> and pick its label.</li>
+            <li><b>Right-click</b> (or press and hold) any node to see everything you can do with it.</li>
+            <li>Made a mistake? <b>Undo</b> (⌘Z / Ctrl+Z) takes back any step.</li>
+            <li><b>Help</b> (top right) says what CP, TP, NP… mean.</li>
+          </ol>
+          <div class="btnrow"><button class="primary" data-cmd="hideTips" aria-label="Got it">Got it</button></div>
+        </div>
+        <div class="sb-head">My trees</div>
+        <div id="treeList"></div>
+        <div class="sb-head">Examples and starters</div>
         <div id="sampleList"></div>
         <div class="sb-head">Outline</div>
         <div id="outline"></div>
@@ -59,7 +73,7 @@
       <div id="welcome" hidden>
         <div class="wl-card">
           <div class="wl-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="9" r="4"/><path d="M24 13 12 30M24 13l12 17"/><circle cx="12" cy="34" r="4"/><circle cx="36" cy="34" r="4"/></svg></div>
-          <h1>Make a syntax tree</h1>
+          <h1>Make a sentence tree (syntax tree)</h1>
           <p>Type a sentence once, then build the tree by tapping words and picking labels. No brackets to type.</p>
           <button class="big primary" data-cmd="newFromSentence" aria-label="Start from a sentence">Start from a sentence</button>
           <div class="wl-row">
@@ -68,23 +82,13 @@
           </div>
         </div>
       </div>
-      <div id="tips" class="tips" hidden role="note">
-        <h3>Quick tips</h3>
-        <ol>
-          <li><b>Tap</b> a word or label to select it.</li>
-          <li>Turn on <b>Select Several</b>, tap the words of a phrase, then <b>Make Phrase</b> and pick its label.</li>
-          <li><b>Right-click</b> (or press and hold) any node to see everything you can do with it.</li>
-          <li>Made a mistake? <b>Undo</b> (⌘Z / Ctrl+Z) takes back any step.</li>
-        </ol>
-        <div class="btnrow"><button class="primary" data-cmd="hideTips" aria-label="Got it">Got it</button></div>
-      </div>
       <div id="actionbar" role="toolbar" aria-label="Actions for the selection">
-        <div id="abMsg" aria-live="polite"></div>
+        <div id="abText"><div id="abMsg" aria-live="polite"></div><div id="toast" class="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" aria-label="Undo that">Undo</button></div></div>
         <div id="abBtns"></div>
       </div>
       <div id="splitter" title="Drag to resize"></div>
       <section id="editorPane">
-        <div class="pane-head"><span>Advanced: labelled brackets</span><button class="tb txt" data-ins="Ø" title="Type the empty symbol Ø" aria-label="Insert Ø">Ø</button><button class="tb txt" data-ins="PRO" title="Type PRO" aria-label="Insert PRO">PRO</button><button class="tb txt" data-ins="′" title="Type the bar prime ′" aria-label="Insert bar prime">X′</button><span id="status" class="ok">Ready</span><button class="link" data-cmd="tidyText" aria-label="Tidy bracket text" title="Lay out the bracket text neatly">Tidy text</button><button class="link" data-cmd="help" aria-label="Notation help">Notation help</button></div>
+        <div class="pane-head"><span>Advanced: labelled brackets</span><button class="tb txt" data-ins="Ø" title="Type the empty symbol Ø" aria-label="Insert Ø">Ø</button><button class="tb txt" data-ins="PRO" title="Type PRO" aria-label="Insert PRO">PRO</button><button class="tb txt" data-ins="′" title="Type the bar prime ′" aria-label="Insert bar prime">X′</button><span id="status" class="ok">Ready</span><button class="link" data-cmd="tidyText" aria-label="Tidy the bracket text" title="Lay out the bracket text neatly">Tidy the text</button><button class="link" data-cmd="help" aria-label="Help">Help</button></div>
         <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Labelled bracket text"></textarea>
       </section>
     </main>
@@ -92,13 +96,13 @@
     <aside id="inspector">
       <div class="insp-scroll">
         <section id="nodeSection" class="card">
-          <h3>Node</h3>
+          <h3>Selected part (node)</h3>
           <div class="empty" id="nodeEmpty">Click a node in the tree to edit it.</div>
           <div id="nodeFields" hidden>
             <div class="field-cap">Label</div>
             <button id="fLabelBtn" class="labelbtn" data-cmd="rename" aria-label="Change label">NP</button>
-            <label>Words <input id="fWords" placeholder="the, -ed, be +ing"></label>
-            <div class="btnrow emptyrow"><button data-word="Ø" title="Put Ø under this node" aria-label="Empty word Ø">Ø</button><button data-word="PRO" title="Put PRO under this node" aria-label="Empty word PRO">PRO</button><button data-word="t" title="Put a trace t under this node" aria-label="Empty word t">t</button></div>
+            <label>Words under this label <input id="fWords" placeholder="words"></label>
+            <div class="btnrow emptyrow"><button data-word="Ø" title="Ø: empty, nothing is said here" aria-label="Empty word Ø">Ø</button><button data-word="PRO" title="PRO: the unspoken subject of an -ing or to clause" aria-label="Unspoken subject PRO">PRO</button><button data-word="t" title="t: trace, the place a word moved from" aria-label="Trace t">t</button></div>
             <div class="btnrow"><button data-cmd="wrap">Make phrase above</button></div>
             <div class="btnrow">
               <button data-cmd="addChild">Add under</button>
@@ -109,11 +113,11 @@
               <button data-cmd="moveRight" title="Alt →">Move ▶</button>
             </div>
             <div class="btnrow">
-              <button data-cmd="lift" title="Delete this node but keep what is under it">Remove, keep children</button>
+              <button data-cmd="lift" title="Delete this label but keep what is under it">Remove label, keep what is under it</button>
             </div>
             <div class="btnrow"><button class="danger" data-cmd="delete">Delete node</button></div>
             <details class="more"><summary>More (typing)</summary>
-              <label>Label as text <input id="fLabel" placeholder="NP, T′, TP_{[-fin]}"></label>
+              <label>Label as text <input id="fLabel" placeholder="label"></label>
               <label>Tag for arrows <input id="fTag" placeholder="optional, e.g. t1"></label>
               <label class="check"><input type="checkbox" id="fTriangle"> Triangle over the words</label>
             </details>
@@ -128,9 +132,14 @@
           <div class="btnrow"><button class="danger" data-cmd="deleteArrow">Delete arrow</button></div>
         </section>
         <section class="card">
-          <h3>Caption</h3>
-          <input id="fCaption" placeholder="Surface form: …">
-          <label class="check"><input type="checkbox" id="sCaption"> Show caption</label>
+          <h3>Words under the tree (caption)</h3>
+          <input id="fCaption" placeholder="the sentence" aria-label="Words under the tree (caption)">
+          <label class="check"><input type="checkbox" id="sCaption"> Show the words under the tree</label>
+        </section>
+        <section class="card">
+          <h3>How new trees are built</h3>
+          <label>Noun phrases <select id="pDP" title="NP: the determiner sits inside the noun phrase. DP: the determiner heads its own phrase (DP) over the NP."><option value="false">NP (the inside the noun phrase)</option><option value="true">DP (the heads a DP over the NP)</option></select></label>
+          <label>Verbs <select id="pSurface" title="Endings: -ed, -s and be+ing sit in T and Prog, with arrows (affix hopping). Surface words: the words as you say them."><option value="false">Show endings: -ed, be+ing in T (affix hopping)</option><option value="true">Show the words as you say them (is cooking)</option></select></label>
         </section>
         <section class="card">
           <h3>Style</h3>
@@ -141,7 +150,7 @@
           <label>Space between nodes <span class="val" id="vGap"></span><input type="range" id="sGap" min="6" max="48" step="1"></label>
           <label>Word drop <span class="val" id="vWord"></span><input type="range" id="sWord" min="14" max="40" step="1"></label>
           <label class="check"><input type="checkbox" id="sItalic"> Words in italics</label>
-          <label class="check"><input type="checkbox" id="sLines"> Line between head and word</label>
+          <label class="check"><input type="checkbox" id="sLines"> Line from a label down to its word</label>
           <div class="btnrow"><button data-cmd="resetStyle">Default style</button></div>
         </section>
       </div>
@@ -151,7 +160,6 @@
 
 <div id="menu" class="popmenu" role="menu" hidden></div>
 <div id="picker" class="picker" role="dialog" aria-label="Pick a label" hidden></div>
-<div id="toast" class="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" aria-label="Undo that">Undo</button></div>
 <div id="sheet" class="sheet-back" hidden><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="fileInput" accept=".gtree,.txt,.json,text/plain,application/json" hidden>
 

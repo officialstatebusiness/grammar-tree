@@ -184,7 +184,7 @@
         if (h === A || h === B || (h.path.join() === A.path.join() && h.kind === A.kind) || (h.path.join() === B.path.join() && h.kind === B.kind)) continue;
         for (let t = 0.04; t < 0.97; t += 0.03) {
           const p = bez(c, t);
-          if (p[0] > h.x + 1 && p[0] < h.x + h.w - 1 && p[1] > h.y + 1 && p[1] < h.y + h.h - 1) { n++; break; }
+          if (p[0] > h.x - 2 && p[0] < h.x + h.w + 2 && p[1] > h.y - 2 && p[1] < h.y + h.h + 2) { n++; break; }
         }
       }
       return n;
@@ -196,7 +196,7 @@
       // the curve as asked for; when it runs over a word or a label, a deeper curve or the other side is used instead
       let best = curve(A, B, bend0, over0), bestN = crossings(best, A, B);
       if (bestN) {
-        for (const [bd, ov] of [[bend0 * 1.5, over0], [bend0 * 2.2, over0], [bend0, !over0], [bend0 * 1.6, !over0], [bend0 * 3, over0], [bend0 * 0.5, over0]]) {
+        for (const [bd, ov] of [[bend0 * 1.5, over0], [bend0 * 2.2, over0], [bend0 * 0.6, over0], [bend0, !over0], [bend0 * 1.6, !over0], [bend0 * 3, over0], [bend0 * 0.3, over0], [bend0 * 2.4, !over0]]) {
           const c = curve(A, B, Math.max(0.3, bd), ov), k = crossings(c, A, B);
           if (k < bestN) { best = c; bestN = k; }
           if (!k) break;
