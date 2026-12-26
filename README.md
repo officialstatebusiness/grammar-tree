@@ -4,7 +4,8 @@
 
 A desktop app for drawing X-bar syntax trees. Type a sentence once, then build the tree by tapping words and
 picking labels from a list. No bracket code is needed (it is still there, under **Advanced**, for people who like
-typing). Export a clean PNG, SVG or PDF. Version 1.2.0.
+typing). Or let the app **guess the whole tree** from the sentence, check it, and fix any word the app got wrong.
+Export a clean PNG, SVG or PDF. Version 1.2.0.
 
 The tree style it follows by default: NP (not DP), every word under its own node, no triangles, every clause a CP
 over a TP, an -ing clause with its own CP, PRO and Ø drawn upright, words in italics, and dashed arrows for affix
@@ -20,6 +21,8 @@ your computer; the app itself does not.
 
 ## Install and run
 
+- **In the browser:** https://officialstatebusiness.github.io/grammar-tree/ (published from `main` by the
+  [Web version workflow](.github/workflows/pages.yml); save and export download files there).
 - **No install:** download or clone this repository and open `web/index.html` in any modern browser.
 - **As a local page:** `./build.sh web` (needs Python 3), then open http://localhost:8766.
 - **Mac app:** `./build.sh install`; see [Mac](#mac).
@@ -33,10 +36,19 @@ without overlaps and exports to SVG and PDF, and that the word guesses and shape
 [CI workflow](.github/workflows/ci.yml) runs it on every push and pull request, and also checks that the Mac and
 Windows shells compile.
 
+`node tests/guess.test.js` checks the sentence guesser: hand-checked analyses of new sentences, both verb notations
+and DP, fixing one word's class, every evaluation sentence drawn in four notations without an error, and score floors
+on the evaluation set. `node tools/eval.js` prints the accuracy tables ([eval/RESULTS.md](eval/RESULTS.md));
+`node tools/eval.js --show E14` shows one sentence's guess beside the hand-drawn tree.
+
 ## How to make a tree
 
 1. **New Tree** (⌘N / Ctrl+N). Type or paste the sentence, press **Next**.
-2. **Pick a shape.** The app suggests one of five shapes and fills it in from your words: *Simple sentence*
+2. **Guess the whole tree, or pick a shape.** *Guess the whole tree* (see [The sentence guesser](#the-sentence-guesser))
+   draws the full tree for most plain sentences: relative clauses, *that* clauses, questions, joined verbs, adverbs
+   and prepositions included. Each word shows the class the app gave it; tap a wrong one and pick its class, and the
+   tree is guessed again around your choice. Later, **All Actions › Guess the Tree Again** (or right-click a word)
+   opens it again with your choices kept. Or pick one of five shapes and fills it in from your words: *Simple sentence*
    (helping verbs such as *will*, *did*, *has* and *not* go to T, Perf and Neg, never to "Main verb"), *Question*
    (wh- or yes/no: the question word moves to the CP, the helping verb to C, with solid movement arrows),
    *was / is + -ing* (progressive, with an optional "and + second verb"), *-ing words between commas* (in the middle
@@ -106,6 +118,37 @@ it to fix it. The interface is in English.
 | `caption: …` | caption under the tree |
 | `# …` | a note line, not drawn |
 
+## The sentence guesser
+
+![Step 2 of New Tree for "The boy who found the key opened the gate.": the "Guess the whole tree" card is chosen, each word shows its class (the D, boy N, who N, found V …), the classes a user can pick for "found" are open, and below is the guessed tree with the relative clause, its trace and the dashed -ed lowering arrows.](docs/guess.png)
+
+*Guess the whole tree* is a small hand-written grammar with costs (`web/js/guess.js`) and word lists
+(`web/js/lexicon.js`). No trained model and no outside data: the word lists, the rules and the costs were written
+for this app. For each sentence it tries every way the grammar allows to read it, word classes and tree together,
+and keeps the cheapest (dynamic programming, so a sentence takes a few milliseconds). Questions and relative
+clauses get their traces and movement arrows. When a word can be read two ways (*plant*, *saw*, *light*), the
+whole sentence decides; when the user fixes a word's class, only readings with that class are tried.
+
+**How well it does.** 200 new sentences were written for this app, with a hand-drawn tree each, following one style
+guide ([eval/GUIDE.md](eval/GUIDE.md)): ten groups from simple sentences to relative clauses, questions and joined
+verbs. 100 were used while building the guesser; 100 were kept back and scored once, at the end. On the kept-back
+100, the first and only scoring run gave:
+
+| Word classes right | Phrases right (F1) | All labels right (F1) | Whole tree exactly right |
+|---:|---:|---:|---:|
+| 98.9% | 97.9 | 97.8 | 87 of 100 |
+
+Every failure is listed in [eval/RESULTS.md](eval/RESULTS.md), with what went wrong. The main ones: which noun a
+*with* or *from* phrase belongs to, a noun used before another noun (*the swimming pool*, *the tool shed*) read as
+an adjective, and a fronted time phrase (*Last week, …*) that the grammar does not cover.
+
+**Limits.** The sentences were written by the same project that wrote the guesser, to the same style guide, so
+these numbers are likely higher than on sentences from elsewhere. Not covered: *how many* questions, fronted noun
+phrases of time, *more … than* and *as … as*, passives with a trace, ellipsis, and most idioms. A word not in
+the lists gets a guess from its ending. When no whole reading is found the app says so and shows the words it could
+not place under **?**. The guess follows one textbook style (the one in the guide); a course that draws trees
+another way will differ.
+
 ## How it is made
 
 The editor is plain HTML, CSS and JavaScript in `web/` with no third-party code. Each platform gets a small native
@@ -115,7 +158,8 @@ shell that shows the editor in the system's own web view and adds menus, file di
 - **Windows:** C# (`windows/`).
 - **Linux:** Python with GTK 3 (`linux/`).
 
-The tree layout and the PDF writer are this app's own code, so every platform draws exactly the same tree.
+The tree layout, the PDF writer and the sentence guesser are this app's own code, so every platform draws exactly
+the same tree.
 
 ## Building
 
@@ -156,7 +200,9 @@ Or run it without installing: `python3 grammartree.py`. The Linux shell has been
 a real Linux PC.
 
 ### Anywhere, no install
-Open `web/index.html` in a browser. Save and export then download files instead of using save dialogs.
+Open `web/index.html` in a browser, or the hosted copy (see [Install and run](#install-and-run)). Save and export
+then download files instead of using save dialogs. The hosted copy is `web/` as it is: the Web version workflow runs
+the tests and publishes the folder to GitHub Pages on every push to `main`.
 
 ## Command line (Mac)
 
@@ -170,9 +216,13 @@ The output type comes from the extension (.png, .svg, .pdf). Input is bracket te
 
 - `web/js/core.js` reading and writing labelled brackets · `layout.js` placing nodes and arrows · `render.js` SVG,
   canvas/PNG and PDF · `build.js` label list and meanings, label suggestions, sentence checks, word guesses and the
-  five shapes · `app.js` the window · `host.js` the message protocol to the shells · `samples.js` starting trees
+  five shapes · `guess.js` the sentence guesser · `lexicon.js` its word lists · `app.js` the window · `host.js`
+  the message protocol to the shells (or the plain-browser stand-ins) · `samples.js` starting trees
 - `mac/`, `windows/`, `linux/` the native shells · `tests/test.js` self-test · `samples/` the four example trees
-- `tools/render-demo.js` makes `docs/demo.png`, the picture at the top of this page
+- `tests/guess.test.js` guesser tests · `eval/` the style guide, the 200 hand-drawn trees and the results ·
+  `tools/eval.js` scores the guesser against them
+- `tools/render-demo.js` makes `docs/demo.png`, the picture at the top of this page; `tools/render-guess.js` makes
+  `docs/guess.png`
 - `ASSETS.md` fonts, icons, pictures and code used, with sources
 
 ## Licence

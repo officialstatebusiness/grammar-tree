@@ -46,6 +46,7 @@ has('Yesterday, the ferry left early.', '[TP [AdvP [Adv′ [Adv yesterday]]] [TP
 has('The lights went out because the wind was strong.', '[CP [C′ [C because]');
 has('Open the door.', '[TP [NP Ø] [T′ [T Ø] [VP [V′ [V open]');
 has('There is a mouse in the barn.', '[NP [N′ [N there]]] [T′ [T is');
+has('The barn is older than the house.', '[AdjP [Adj′ [Adj older] [PP [P′ [P than] [NP [D the] [N′ [N house]]]]]]]');
 has('Omar\'s bike is red.', '[NP [NP [N′ [N Omar\'s]]] [N′ [N bike]]]');
 // word classes are chosen together with the tree: watch is a verb here, a noun there
 ok(labels('The guards watch the gate.') === 'D N V D N', 'watch as a verb: ' + labels('The guards watch the gate.'));
