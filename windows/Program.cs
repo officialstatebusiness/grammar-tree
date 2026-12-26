@@ -52,7 +52,8 @@ sealed class MainForm : Form
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.AreBrowserAcceleratorKeysEnabled = false;   // Ctrl+R, Ctrl+P… belong to the app, not the browser
         core.WebMessageReceived += OnMessage;
-        core.NavigationCompleted += (_, _) => { if (startFile != null && File.Exists(startFile)) OpenPath(startFile); };
+        var toOpen = startFile;
+        core.NavigationCompleted += (_, _) => { if (toOpen != null && File.Exists(toOpen)) OpenPath(toOpen); toOpen = null; };
         core.Navigate("https://grammartree.local/index.html");
     }
 
@@ -65,8 +66,36 @@ sealed class MainForm : Form
 
     void OpenPath(string path)
     {
-        var args = new JsonArray(Path.GetFileName(path), path, File.ReadAllText(path));
-        web.CoreWebView2.ExecuteScriptAsync($"GT.openDocument.apply(null, {args.ToJsonString()})");
+        try
+        {
+            var args = new JsonArray(Path.GetFileName(path), path, File.ReadAllText(path));
+            web.CoreWebView2.ExecuteScriptAsync($"GT.openDocument.apply(null, {args.ToJsonString()})");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, "Grammar Tree", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    // Replace the file in one step: a failed write (disk full, unplugged drive) leaves the old file as it was.
+    static void WriteSafely(string path, byte[] data)
+    {
+        var full = Path.GetFullPath(path);
+        var tmp = Path.Combine(Path.GetDirectoryName(full)!, ".grammar-tree-" + Path.GetRandomFileName() + ".tmp");
+        try
+        {
+            using (var f = new FileStream(tmp, FileMode.CreateNew))
+            {
+                f.Write(data);
+                f.Flush(true);
+            }
+            if (File.Exists(full)) File.Replace(tmp, full, null);
+            else File.Move(tmp, full);
+        }
+        finally
+        {
+            if (File.Exists(tmp)) File.Delete(tmp);
+        }
     }
 
     void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
@@ -100,7 +129,7 @@ sealed class MainForm : Form
                         if (d.ShowDialog(this) != DialogResult.OK) { Reply(id, null); break; }
                         path = d.FileName;
                     }
-                    File.WriteAllText(path, text);
+                    WriteSafely(path, System.Text.Encoding.UTF8.GetBytes(text));
                     Reply(id, new JsonObject { ["name"] = Path.GetFileName(path), ["path"] = path });
                     break;
                 }
@@ -109,7 +138,7 @@ sealed class MainForm : Form
                     var ext = (string?)msg["ext"] ?? "png";
                     using var d = new SaveFileDialog { Filter = $"{ext.ToUpperInvariant()} file (*.{ext})|*.{ext}", FileName = (string?)msg["name"] ?? "tree." + ext };
                     if (d.ShowDialog(this) != DialogResult.OK) { Reply(id, null); break; }
-                    File.WriteAllBytes(d.FileName, Convert.FromBase64String((string?)msg["base64"] ?? ""));
+                    WriteSafely(d.FileName, Convert.FromBase64String((string?)msg["base64"] ?? ""));
                     Reply(id, new JsonObject { ["path"] = d.FileName });
                     break;
                 }
@@ -147,7 +176,7 @@ sealed class MainForm : Form
             // GT.saveThen() returns a promise; poll for its answer through a global
             await web.CoreWebView2.ExecuteScriptAsync("window.__gtSaved = undefined; GT.saveThen().then(v => window.__gtSaved = v)");
             string v = "null";
-            for (int i = 0; i < 600 && v == "null"; i++) { await Task.Delay(100); v = await web.CoreWebView2.ExecuteScriptAsync("window.__gtSaved === undefined ? null : window.__gtSaved"); }
+            while (v == "null" && !IsDisposed) { await Task.Delay(100); v = await web.CoreWebView2.ExecuteScriptAsync("window.__gtSaved === undefined ? null : window.__gtSaved"); }
             if (v != "true") return;
         }
         closingOK = true;

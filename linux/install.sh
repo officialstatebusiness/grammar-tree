@@ -10,7 +10,7 @@ python3 -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository impor
   echo "  Arch:          sudo pacman -S python-gobject gtk3 webkit2gtk-4.1"
   exit 1; }
 rm -rf "$DEST"; mkdir -p "$DEST" "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/256x256/apps"
-cp -R "$HERE/web" "$HERE/grammartree.py" "$DEST/"
+cp -R "$HERE/web" "$HERE/grammartree.py" "$HERE/safefile.py" "$DEST/"
 [ -f "$HERE/grammar-tree.png" ] && cp "$HERE/grammar-tree.png" "$DEST/" && cp "$HERE/grammar-tree.png" "$HOME/.local/share/icons/hicolor/256x256/apps/"
 ln -sf "$DEST/grammartree.py" "$HOME/.local/bin/grammar-tree"
 chmod +x "$DEST/grammartree.py"
