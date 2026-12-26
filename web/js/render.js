@@ -9,6 +9,28 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f2 = n => (Math.round(n * 100) / 100).toString();
 
+  /** One line of text as the things to draw: pieces of text, rules (struck through, underlined) and boxes.
+   *  All three outputs use it, so a style looks the same on screen, in a picture and in a PDF. */
+  GT.textParts = function (t, size, textItalic, font) {
+    const out = { texts: [], rules: [], boxes: [] };
+    let x = t.x, box = null;
+    for (const r of t.runs) {
+      const italic = GT.runItalic(r, textItalic), rs = GT.runSize(r, size), color = r.c || '';
+      const y = t.y + (r.sub ? size * 0.26 : r.sup ? -size * 0.36 : 0);
+      const w = GT.measureText(r.t, rs, italic, font, !!r.b);
+      out.texts.push({ x, y, size: rs, italic, bold: !!r.b, color, t: r.t });
+      if (r.s) out.rules.push({ x1: x - 0.5, x2: x + w + 0.5, y: y - rs * 0.25, w: Math.max(0.5, rs * 0.055), color });
+      if (r.u) out.rules.push({ x1: x, x2: x + w, y: y + rs * 0.14, w: Math.max(0.4, rs * 0.045), color });
+      if (r.box && box && box.color === color) box.w = x + w + 2 - box.x;
+      else if (r.box) { box = { x: x - 2, y: t.y - size * 0.9, w: w + 4, h: size * 1.18, color }; out.boxes.push(box); }
+      else box = null;
+      x += w;
+    }
+    return out;
+  };
+  const BOX_LINE = 0.6;
+  const thinWidth = st => Math.round(st.lineWidth * 60) / 100;      // the line down to a word on the bottom row
+
   // ------------------------------------------------------------------ SVG
   GT.toSVG = function (L, opt = {}) {
     const st = L.style, S = st.size, fam = GT.FONTS[st.font] || GT.FONTS['Times New Roman'];
@@ -17,7 +39,7 @@
     out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${L.width}pt" height="${L.height}pt" viewBox="0 0 ${L.width} ${L.height}" font-family="${esc(fam)}">`);
     if (bg) out.push(`<rect width="100%" height="100%" fill="${bg}"/>`);
     out.push(`<g stroke="${ink}" stroke-width="${st.lineWidth}" stroke-linecap="round" fill="none">`);
-    for (const l of L.lines) out.push(`<line x1="${f2(l.x1)}" y1="${f2(l.y1)}" x2="${f2(l.x2)}" y2="${f2(l.y2)}"/>`);
+    for (const l of L.lines) out.push(`<line x1="${f2(l.x1)}" y1="${f2(l.y1)}" x2="${f2(l.x2)}" y2="${f2(l.y2)}"${l.thin ? ` stroke-width="${thinWidth(st)}"` : ''}/>`);
     for (const t of L.tris) out.push(`<polygon points="${t.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ')}" stroke-linejoin="round"/>`);
     for (const a of L.arrows) {
       const dash = a.style === 'dashed' ? ' stroke-dasharray="4 3"' : a.style === 'dotted' ? ' stroke-dasharray="1 2.5"' : '';
@@ -28,15 +50,12 @@
     for (const a of L.arrows) out.push(`<polygon points="${a.head.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ')}"/>`);
     out.push('</g>');
     const text = (t, size, textItalic) => {
-      let x = t.x;
-      for (const r of t.runs) {
-        const italic = GT.runItalic(r, textItalic);
-        const rs = r.sub ? size * GT.SUB : size, y = t.y + (r.sub ? size * 0.26 : 0);
-        out.push(`<text x="${f2(x)}" y="${f2(y)}" font-size="${f2(rs)}"${italic ? ' font-style="italic"' : ''} fill="${ink}" xml:space="preserve">${esc(r.t)}</text>`);
-        x += GT.measureText(r.t, rs, italic, st.font);
-      }
+      const p = GT.textParts(t, size, textItalic, st.font);
+      for (const r of p.texts) out.push(`<text x="${f2(r.x)}" y="${f2(r.y)}" font-size="${f2(r.size)}"${r.italic ? ' font-style="italic"' : ''}${r.bold ? ' font-weight="bold"' : ''} fill="${esc(r.color || ink)}" xml:space="preserve">${esc(r.t)}</text>`);
+      for (const r of p.rules) out.push(`<line x1="${f2(r.x1)}" y1="${f2(r.y)}" x2="${f2(r.x2)}" y2="${f2(r.y)}" stroke="${esc(r.color || ink)}" stroke-width="${f2(r.w)}"/>`);
+      for (const b of p.boxes) out.push(`<rect x="${f2(b.x)}" y="${f2(b.y)}" width="${f2(b.w)}" height="${f2(b.h)}" fill="none" stroke="${esc(b.color || ink)}" stroke-width="${BOX_LINE}"/>`);
     };
-    for (const t of L.texts) text(t, S, t.italic);
+    for (const t of L.texts) text(t, t.size || S, t.italic);
     if (L.caption) text(L.caption, L.caption.size, false);
     out.push('</svg>');
     return out.join('\n');
@@ -51,9 +70,16 @@
     if (opt.background) { c.fillStyle = opt.background; c.fillRect(0, 0, L.width, L.height); }
     c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = st.lineWidth; c.lineCap = 'round'; c.lineJoin = 'round';
     c.beginPath();
-    for (const l of L.lines) { c.moveTo(l.x1, l.y1); c.lineTo(l.x2, l.y2); }
+    for (const l of L.lines) { if (!l.thin) { c.moveTo(l.x1, l.y1); c.lineTo(l.x2, l.y2); } }
     for (const t of L.tris) { c.moveTo(t[0][0], t[0][1]); c.lineTo(t[1][0], t[1][1]); c.lineTo(t[2][0], t[2][1]); c.closePath(); }
     c.stroke();
+    if (L.lines.some(l => l.thin)) {
+      c.lineWidth = thinWidth(st);
+      c.beginPath();
+      for (const l of L.lines) { if (l.thin) { c.moveTo(l.x1, l.y1); c.lineTo(l.x2, l.y2); } }
+      c.stroke();
+      c.lineWidth = st.lineWidth;
+    }
     for (const a of L.arrows) {
       c.setLineDash(a.style === 'dashed' ? [4, 3] : a.style === 'dotted' ? [1, 2.5] : []);
       c.strokeStyle = opt.arrowInk && opt.arrowInk(a.index) || ink;
@@ -64,21 +90,23 @@
     }
     c.fillStyle = ink; c.textBaseline = 'alphabetic';
     const text = (t, size, textItalic) => {
-      let x = t.x;
-      for (const r of t.runs) {
-        const italic = GT.runItalic(r, textItalic);
-        const rs = r.sub ? size * GT.SUB : size;
-        c.font = (italic ? 'italic ' : '') + rs + 'px ' + fam;
-        c.fillText(r.t, x, t.y + (r.sub ? size * 0.26 : 0));
-        x += GT.measureText(r.t, rs, italic, st.font);
+      const p = GT.textParts(t, size, textItalic, st.font);
+      for (const r of p.texts) {
+        c.font = (r.italic ? 'italic ' : '') + (r.bold ? 'bold ' : '') + r.size + 'px ' + fam;
+        c.fillStyle = r.color || ink;
+        c.fillText(r.t, r.x, r.y);
       }
+      c.setLineDash([]);
+      for (const r of p.rules) { c.strokeStyle = r.color || ink; c.lineWidth = r.w; c.beginPath(); c.moveTo(r.x1, r.y); c.lineTo(r.x2, r.y); c.stroke(); }
+      for (const b of p.boxes) { c.strokeStyle = b.color || ink; c.lineWidth = BOX_LINE; c.strokeRect(b.x, b.y, b.w, b.h); }
     };
-    for (const t of L.texts) text(t, S, t.italic);
+    for (const t of L.texts) text(t, t.size || S, t.italic);
     if (L.caption) text(L.caption, L.caption.size, false);
     c.restore();
   };
 
-  /** PNG as base64 (no data: prefix). dpi 300 by default: the layout's units are points (1/72 inch). */
+  /** PNG as base64 (no data: prefix). dpi 300 by default: the layout's units are points (1/72 inch).
+   *  background null leaves the picture clear (see-through) behind the tree. */
   GT.toPNG = function (L, dpi = 300, background = '#ffffff') {
     const scale = dpi / 72;
     const cv = document.createElement('canvas');
@@ -142,7 +170,7 @@
     const Y = y => f2(H - y);
     if (opt.background !== null) ops.push('1 g 0 0 ' + L.width + ' ' + H + ' re f');
     ops.push('0 G 0 g ' + st.lineWidth + ' w 1 J 1 j');
-    for (const l of L.lines) ops.push(`${f2(l.x1)} ${Y(l.y1)} m ${f2(l.x2)} ${Y(l.y2)} l S`);
+    for (const l of L.lines) ops.push(l.thin ? `${thinWidth(st)} w ${f2(l.x1)} ${Y(l.y1)} m ${f2(l.x2)} ${Y(l.y2)} l S ${st.lineWidth} w` : `${f2(l.x1)} ${Y(l.y1)} m ${f2(l.x2)} ${Y(l.y2)} l S`);
     for (const t of L.tris) ops.push(`${f2(t[0][0])} ${Y(t[0][1])} m ${f2(t[1][0])} ${Y(t[1][1])} l ${f2(t[2][0])} ${Y(t[2][1])} l h S`);
     for (const a of L.arrows) {
       ops.push(a.style === 'dashed' ? '[4 3] 0 d' : a.style === 'dotted' ? '[1 2.5] 0 d' : '[] 0 d');
@@ -150,20 +178,23 @@
       ops.push('[] 0 d');
       ops.push(`${f2(a.head[0][0])} ${Y(a.head[0][1])} m ${f2(a.head[1][0])} ${Y(a.head[1][1])} l ${f2(a.head[2][0])} ${Y(a.head[2][1])} l h f`);
     }
+    // a colour #rrggbb as the three numbers a PDF wants
+    const rgb = hex => [1, 3, 5].map(i => f2(parseInt(hex.slice(i, i + 2), 16) / 255)).join(' ');
     const text = (t, size, textItalic) => {
+      const parts = GT.textParts(t, size, textItalic, st.font);
       let x = t.x;
-      for (const r of t.runs) {
-        const italic = GT.runItalic(r, textItalic);
-        const rs = r.sub ? size * GT.SUB : size, y = t.y + (r.sub ? size * 0.26 : 0);
+      for (const r of parts.texts) {
+        const italic = r.italic, rs = r.size, y = r.y;
         // split the run where the font changes (Symbol for primes and Greek)
         let seg = [], segFont = null, segText = '';
         const flush = () => {
           if (!seg.length) return;
-          const fname = segFont === 'S' ? '/F3' : italic ? '/F2' : '/F1';
+          const fname = segFont === 'S' ? '/F3' : r.bold ? (italic ? '/F5' : '/F4') : italic ? '/F2' : '/F1';
           ops.push(`BT ${fname} ${f2(rs)} Tf 1 0 0 1 ${f2(x)} ${Y(y)} Tm ${pdfStr(seg)} Tj ET`);
-          x += GT.measureText(segText, rs, italic, st.font);
+          x += GT.measureText(segText, rs, italic, st.font, r.bold);
           seg = []; segText = '';
         };
+        if (r.color) ops.push(rgb(r.color) + ' rg');
         for (const ch of r.t) {
           const p = pdfCode(ch);
           if (p.missing) missing.add(p.missing);
@@ -171,9 +202,12 @@
           segFont = p.font; seg.push(p.code); segText += ch;
         }
         flush();
+        if (r.color) ops.push('0 g');
       }
+      for (const r of parts.rules) ops.push(`q ${r.color ? rgb(r.color) + ' RG ' : ''}${f2(r.w)} w 0 J ${f2(r.x1)} ${Y(r.y)} m ${f2(r.x2)} ${Y(r.y)} l S Q`);
+      for (const b of parts.boxes) ops.push(`q ${b.color ? rgb(b.color) + ' RG ' : ''}${BOX_LINE} w ${f2(b.x)} ${Y(b.y + b.h)} ${f2(b.w)} ${f2(b.h)} re S Q`);
     };
-    for (const t of L.texts) text(t, S, t.italic);
+    for (const t of L.texts) text(t, t.size || S, t.italic);
     if (L.caption) text(L.caption, L.caption.size, false);
     const content = ops.join('\n');
 
@@ -181,12 +215,14 @@
     const objs = [
       '<< /Type /Catalog /Pages 2 0 R >>',
       '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${L.width} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${L.width} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R /F4 9 0 R /F5 10 0 R >> >> /Contents 7 0 R >>`,
       fontObj(sans ? 'Helvetica' : 'Times-Roman'),
       fontObj(sans ? 'Helvetica-Oblique' : 'Times-Italic'),
       fontObj('Symbol'),
       `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
       `<< /Producer (Grammar Tree) /Title ${pdfStr([...(opt.title || 'Syntax tree')].map(ch => pdfCode(ch).code))} >>`,
+      fontObj(sans ? 'Helvetica-Bold' : 'Times-Bold'),                 // bold and bold italic (\b{…}) come last, so the
+      fontObj(sans ? 'Helvetica-BoldOblique' : 'Times-BoldItalic'),    // other objects keep their numbers
     ];
     let pdf = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
     const offs = [];

@@ -4,7 +4,8 @@
 
 **Type an English sentence and get its X-bar syntax tree, ready to correct.** If the app reads a word wrong, tap it
 and pick the right word class: the whole tree is worked out again around your choice. Then change anything by
-tapping, and export a clean PNG, SVG or PDF. For syntax students and teachers. Runs in a browser, and as a Mac,
+tapping, check your own tree against the rules, practise, and export a clean PNG, SVG, PDF or LaTeX file. Version 1.4.1.
+For syntax students and teachers. Runs in a browser, and as a Mac,
 Windows and Linux app.
 
 - **Its own parser, no AI model.** A hand-written English grammar and word lists, searched exactly for the cheapest
@@ -34,6 +35,25 @@ labels, phrases, the empty words Ø, PRO and t, and arrows. The [manual](docs/MA
 keys and the bracket notation.
 
 ![The editor: a sidebar of examples on the left, an X-bar tree of "The farm cat was watching the small bird and jumped." with dashed affix-lowering arrows in the middle, and the style settings on the right.](docs/demo.png)
+
+## Check, practise, draw
+
+- **Check My Tree** (⌘K / Ctrl+K) lists what breaks an X-bar rule (**Fix**), what is unusual (**Look**) and how
+  this app would draw it (**Tip**). Tap a line to go to that place.
+- **Compare with the app's tree** shows which phrases of your tree match the guesser's tree for the same sentence.
+- **Practice**: 24 sentences in four steps. You build each tree by tapping, then check and compare it.
+- **Draw by Hand** (⌘D on the Mac): a blank page with a pen, straight lines, typed text and ready-made labels; saves
+  a picture.
+- **Label styling** (bold, struck through, underlined, small capitals, raised text, colour, a box, a second line),
+  all words on one line at the bottom, and right-to-left drawing.
+- **In and out**: PNG with a clear background, LaTeX (for the `forest` package), and pasting a tree written in
+  brackets or parentheses by another tool.
+- **Saving**: the desktop apps write a file only where you chose it, in a Save or Open panel.
+
+Check cannot tell whether a tree is the one your course wants, and Compare only measures against the guesser, which
+can be wrong. The LaTeX output has not been compiled here, and its arrows are approximate. Right-to-left only mirrors
+the drawing, and PDF export has no Arabic or Hebrew letters. In the endings notation, a tree built by tapping keeps
+whole words (*slipped*), so Compare reports different words until you split them or switch the Verbs setting.
 
 ## The sentence guesser
 
@@ -68,6 +88,8 @@ list every wrong tree. The common failures:
 - a word that can be two classes read the wrong way (*the old radio still works*).
 
 **Limits.**
+- **Questions of taste:** where two trees are both reasonable (which word a PP belongs to), it picks one and does not
+  say that there was another.
 - **Inside the guide:** roughly 85% of whole trees are right, so check every tree. It is a first draft for a
   person to correct, not an answer key.
 - **Outside the guide:** *how many* questions, *more … than*, fragments (*Thanks for your help!*), *let's*,
@@ -87,7 +109,13 @@ node tests/properties.test.js  # rules every guess must keep, on all 200 sentenc
 node tests/eval.test.js        # the scorer itself, on trees worked out by hand
 node tests/ui.test.js          # the guess step in a real browser (needs Playwright; skipped without it)
 node tests/docs.test.js        # every link and picture in the Markdown files resolves
-python3 tests/test_safefile.py # the Linux shell saves through a temporary file (no GTK needed)
+node tests/check_test.js       # Check My Tree and Compare
+node tests/draw_test.js        # styling, right-to-left, LaTeX, pasted trees, and unchanged drawing of plain trees
+node tests/export_test.js      # PNG, PDF and SVG details
+node tests/practice_test.js    # every practice sentence has a whole tree that passes Check
+node tests/pad_test.js         # Draw by Hand
+node tests/tree_test.js        # reading and writing trees
+python3 tests/test_safefile.py # the Linux shell saves safely, and only where you chose (no GTK needed)
 ```
 
 `guess.test.js` checks analyses of sentences written for the tests (questions, relatives, contractions, passives
@@ -101,7 +129,7 @@ found a real bug when it was written. `eval.test.js` checks the scorer on small 
 accuracy table can be trusted.
 
 [CI](.github/workflows/ci.yml) runs everything on every push and pull request (the browser test in its own job,
-with Playwright), and checks that the Mac and Windows shells compile. Node 18 or newer; the app and every test
+with Playwright), and checks that the Mac and Windows shells compile and that their write rules hold. Node 18 or newer; the app and every test
 but the browser test need no packages.
 
 ## How it is made
@@ -112,7 +140,8 @@ Mac (`mac/`), C# on Windows (`windows/`), Python on Linux (`linux/`). The Window
 the Linux shell passes a syntax check; neither has been run on real hardware yet.
 
 - `web/js/core.js` bracket notation · `layout.js` node and arrow placement · `render.js` SVG, PNG and PDF ·
-  `build.js` labels, suggestions and the quick shapes · `guess.js` the sentence guesser · `lexicon.js` its word
+  `build.js` labels, suggestions and the quick shapes · `check.js` Check, Compare
+  and the practice list · `export.js` LaTeX out, other tools' trees in · `pad.js` Draw by Hand · `guess.js` the sentence guesser · `lexicon.js` its word
   lists · `app.js` the window · `host.js` the bridge to the native shells (or plain-browser stand-ins) ·
   `samples.js` starting trees
 - `eval/` the style guide, the 200 evaluation trees, the results and the blind check · `tools/eval.js` scores the

@@ -57,7 +57,7 @@
       inp.click();
     });
   }
-  const MIME = { png: 'image/png', svg: 'image/svg+xml', pdf: 'application/pdf', gtree: 'application/json', txt: 'text/plain' };
+  const MIME = { png: 'image/png', svg: 'image/svg+xml', pdf: 'application/pdf', gtree: 'application/json', txt: 'text/plain', tex: 'text/x-tex' };
 
   GT.host = {
     kind, platform,

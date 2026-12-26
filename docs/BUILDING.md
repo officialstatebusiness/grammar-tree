@@ -8,7 +8,7 @@ install, open `web/index.html` in a browser (see the [README](../README.md#try-i
 ```bash
 ./build.sh            # → build/Grammar Tree.app
 ./build.sh run        # build and open
-./build.sh check      # self-test + export the four example trees (PNG/PDF/SVG) to build/check
+./build.sh check      # all tests + export the four example trees (PNG/PDF/SVG) to build/check
 ./build.sh install    # copy to ~/Applications
 ./build.sh render samples/example-2.gtree out.png --dpi 600   # export with no window
 ./build.sh web        # the editor in a browser at http://localhost:8766

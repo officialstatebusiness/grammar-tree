@@ -34,7 +34,7 @@ jobs:
       - name: Other tests
         run: |
           shopt -s nullglob
-          for f in tests/*.test.js; do echo "== $f"; node "$f"; done
+          for f in tests/*.test.js tests/*_test.js; do echo "== $f"; node "$f"; done
       - name: Check the Linux shell and the shell scripts
         run: |
           python3 -m py_compile linux/grammartree.py
@@ -78,6 +78,10 @@ jobs:
       - name: Compile
         working-directory: mac
         run: swift build -c release
+      - name: Check where files may be written
+        run: |
+          swiftc -o "$RUNNER_TEMP/writegate" mac/Sources/GrammarTree/WriteGate.swift mac/tests/writegate/main.swift
+          "$RUNNER_TEMP/writegate"
 
   windows:
     name: Build the Windows shell
@@ -98,3 +102,5 @@ jobs:
           dotnet publish windows/GrammarTree.csproj -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableWindowsTargeting=true -o out
+      - name: Check where files may be written
+        run: dotnet run --project windows/tests/WriteGateTests.csproj

@@ -26,7 +26,7 @@
   // ------------------------------------------------------------------ My trees: every tree you make is kept in this list
   const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   function readTrees() { try { const a = JSON.parse(localStorage.getItem('gt.trees') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function writeTrees(list) { try { localStorage.setItem('gt.trees', JSON.stringify(list)); } catch (e) { hint('No room left to keep more trees: remove some from My trees'); } }
+  function writeTrees(list) { try { localStorage.setItem('gt.trees', JSON.stringify(list)); return true; } catch (e) { hint('No room left to keep more trees: remove some from My trees'); return false; } }
   function keepTree() {
     if (S.empty || !S.text.trim() || !S.treeId || (window.GT_HOST && window.GT_HOST.headless)) return;
     if (!S.keep && !isDirty()) return;
@@ -55,7 +55,9 @@
   const keepSoon = () => { clearTimeout(keepTimer); keepTimer = setTimeout(keepUI, 400); };
 
   // ------------------------------------------------------------------ text → tree
-  const snapshot = () => JSON.stringify({ t: S.text, s: S.style });
+  // the two newer settings are left out while they are off, so a tree saved before they existed still counts as unchanged
+  const slimStyle = st => { const o = Object.assign({}, st); if (!o.alignWords) delete o.alignWords; if (o.direction !== 'rtl') delete o.direction; return o; };
+  const snapshot = () => JSON.stringify({ t: S.text, s: slimStyle(S.style) });
   function setText(text, how = 'now') {
     S.text = text;
     if (src.value !== text) {
@@ -109,7 +111,7 @@
   function flushRecord() { if (S.recordTimer) record(); }
   function restore(snap) {
     const o = JSON.parse(snap);
-    S.style = o.s; syncStyleFields();
+    S.style = Object.assign({}, GT.DEFAULT_STYLE, o.s); syncStyleFields();
     setText(o.t, 'none');
   }
   function undo() { flushRecord(); if (S.hi > 0) { S.hi--; restore(S.hist[S.hi]); updateButtons(); } }
@@ -155,7 +157,7 @@
   /** New word text for a node; arrow tags stay on the words in the same places, so arrows keep working. */
   function setWordsKeepTags(n, text) {
     const old = n.words, tri = n.triangle;
-    GT.setWords(n, String(text).trim() ? String(text).trim().split(/\s+/).map(GT.escapeText) : []);
+    GT.setWords(n, GT.splitWords(text).map(GT.escapeText));
     n.words.forEach((w, i) => { if (!w.id && old[i] && old[i].id) w.id = old[i].id; });
     if (tri) n.triangle = true;
   }
@@ -383,7 +385,7 @@
   let toastTimer = 0;
   function done(msg, canUndo = true) {
     undoRemove = null;
-    $('hint').classList.remove('show');
+    $('hint').classList.remove('farm');
     $('toastMsg').textContent = msg;
     $('toastUndo').hidden = !canUndo;
     $('toast').hidden = false;
@@ -415,7 +417,7 @@
     if (S.empty) return;
     const at = { left: x, top: y };
     if (target && target.dataset && target.dataset.arrow !== undefined) { S.sel = { type: 'arrow', index: +target.dataset.arrow }; render(); return openMenuAt(at, arrowItems()); }
-    if (h && S.doc) return openMenuAt(at, nodeItems(h.path));
+    if (h && S.doc) return openMenuAt(at, nodeItems(h.path, h));
     openMenuAt(at, [{ head: 'Tree' },
       { label: 'New Tree from a Sentence…', run: () => GT.command('newFromSentence') },
       { label: S.pickMany ? 'Turn Off Select Several' : 'Select Several', run: () => GT.command('selectSeveral') },
@@ -423,7 +425,7 @@
       { label: 'Zoom to Fit', run: () => GT.command('zoomFit') },
       '-', { label: document.documentElement.classList.contains('advanced') ? 'Hide Advanced (Bracket Text)' : 'Show Advanced (Bracket Text)', run: () => GT.command('toggleAdvanced') }]);
   }
-  function nodeItems(p) {
+  function nodeItems(p, h) {
     const n = GT.at(S.doc.root, p); if (!n) return [];
     const items = [{ head: n.label ? 'Node ' + GT.plain(n.label, true) : 'Word ' + nameOf(n) }];
     if (S.multi.length) items.push({ label: 'Make Phrase from the ' + (S.multi.length + 1) + ' Selected…', key: 'G', run: ops.group });
@@ -438,10 +440,58 @@
     const sp = splitInfo(p);
     if (sp) items.push({ label: 'Split into T ' + sp.t + ' and V ' + sp.v, run: () => splitTense(p) });
     items.push({ label: 'Start an Arrow Here', key: 'A', run: () => arrowFrom(p) });
-    if (p.length) items.push({ label: 'Move Left', key: '⌥←', run: ops.moveLeft }, { label: 'Move Right', key: '⌥→', run: ops.moveRight });
+    items.push('-', ...styleItems(styleTarget(p, h)));
+    if (p.length) items.push('-', { label: 'Move Left', key: '⌥←', run: ops.moveLeft }, { label: 'Move Right', key: '⌥→', run: ops.moveRight });
     if (p.length) items.push('-', { label: 'Remove Node, Keep What Is Under It', run: ops.lift }, { label: 'Delete', key: '⌫', run: ops.delete });
     return items;
   }
+  // ---- text styles: bold, struck through, colour, a box, and a second line under a label or a word
+  /** What a style change is for: the word that was tapped, or else the label of the node. */
+  function styleTarget(p, h) {
+    const n = S.doc && p && GT.at(S.doc.root, p); if (!n) return null;
+    const wi = h && h.kind === 'word' ? h.wi : !h && S.sel && S.sel.type === 'node' && S.sel.path.join() === p.join() ? S.sel.wi : undefined;
+    if (n.label && wi === undefined) return { p, word: false, raw: n.label };
+    if (!n.words.length) return null;
+    const i = Math.min(wi || 0, n.words.length - 1);
+    return { p, word: true, wi: i, raw: n.words[i].text };
+  }
+  function setStyle(t, key, value, msg) {
+    if (!t) return hint('Tap a label or a word first');
+    if (edit(doc => {
+      const nd = GT.at(doc.root, t.p);
+      if (t.word) nd.words[t.wi].text = GT.restyle(nd.words[t.wi].text, key, value, true);
+      else nd.label = GT.restyle(nd.label, key, value, false);
+    })) done(msg);
+  }
+  function styleItems(t) {
+    if (!t) return [];
+    const cur = GT.styleOf(t.raw, t.word), what = t.word ? 'Word' : 'Label', mark = on => on ? '✓ ' : '';
+    return [{ head: 'Style of the ' + what.toLowerCase() },
+      { label: mark(cur.b) + 'Bold', run: () => setStyle(t, 'b', !cur.b, cur.b ? 'Bold is off' : what + ' is now bold') },
+      { label: mark(cur.s) + 'Strike Through (a moved copy)', run: () => setStyle(t, 's', !cur.s, cur.s ? 'Strike-through is off' : what + ' is now struck through') },
+      { label: 'Colour ▸', run: () => openMenuAt(menuAt.r, colourItems(t), menuAt.how) },
+      { label: mark(cur.box) + 'Box Around the ' + what, run: () => setStyle(t, 'box', !cur.box, cur.box ? 'Box removed' : 'Box added') },
+      { label: (cur.under ? 'Change the Line Under It' : 'Add a Line Under It') + ' (feature or gloss)…', run: () => lineUnder(t) }];
+  }
+  function colourItems(t) {
+    const cur = GT.styleOf(t.raw, t.word).c || '';
+    return [{ head: 'Colour of the ' + (t.word ? 'word' : 'label') },
+      ...GT.COLOUR_NAMES.map(c => ({ label: (cur === c ? '✓ ' : '') + c[0].toUpperCase() + c.slice(1), run: () => setStyle(t, 'c', c, 'Colour: ' + c) })),
+      '-', { label: (cur ? '' : '✓ ') + 'None (black)', run: () => setStyle(t, 'c', '', 'Colour removed') }];
+  }
+  async function lineUnder(t) {
+    if (!t) return hint('Tap a label or a word first');
+    const cur = GT.styleOf(t.raw, t.word).under.replace(/\\([\[\]])/g, '$1');
+    const r = await sheet(`<h2>${t.word ? 'A line under the word (a gloss)' : 'A line under the label (features)'}</h2>
+      <input class="big" id="sheetInput" aria-label="Line under it" placeholder="${t.word ? 'the meaning, for example: cat' : 'for example: [past]'}" value="${esc(cur)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="muted">It is drawn smaller, under the ${t.word ? 'word' : 'label'}. Leave it empty to take the line away.</p>`,
+    [['cancel', 'Cancel'], ['ok', 'OK', true]], 'sheetInput');
+    if (r.v !== 'ok') return;
+    setStyle(t, 'under', r.input, r.input.trim() ? 'Line added under it' : 'Line under it removed');
+  }
+  /** The same choices for the selected label or word, from the All Actions list. */
+  const styleCmd = fn => () => { const t = styleTarget(selPath()); if (!t) return hint('Tap a label or a word first'); fn(t, GT.styleOf(t.raw, t.word)); };
+
   function arrowItems() {
     const a = S.doc && S.sel && S.sel.type === 'arrow' && S.doc.arrows[S.sel.index]; if (!a) return [];
     const i = S.sel.index;
@@ -548,7 +598,7 @@
           abtn('arrowFromSel', 'Arrow', 'arrow'), abtn('delete', 'Delete', 'del', 'danger'), sev];
       }
     } else {
-      m = S.pickMany ? 'Tap the words of one phrase (for example <i>the</i> and <i>cat</i>), then <b>Make Phrase</b>.' : 'Tap a word or a label to select it. Right-click (or press and hold) for more.';
+      m = S.pickMany ? 'Tap the words of one phrase (for example <i>the</i> and <i>dog</i>), then <b>Make Phrase</b>.' : 'Tap a word or a label to select it. Right-click (or press and hold) for more.';
       b = [sev, abtn('newFromSentence', 'New Tree', 'new')];
     }
     msg.innerHTML = m;
@@ -708,10 +758,21 @@
   }
   function renderTrees() {
     const box = $('treeList'); if (!box) return;
-    const list = readTrees();
+    let list = readTrees();
+    $('backupTrees').hidden = list.length < 2;
+    // with many trees, a box to find one by its name or its words
+    const find = $('treeFind');
+    find.hidden = list.length < 7;
+    const want = find.hidden ? '' : find.value.trim().toLocaleLowerCase();
+    if (want) list = list.filter(t => (t.name + ' ' + t.text).toLocaleLowerCase().includes(want));
+    if (want && !list.length) { box.innerHTML = '<div class="sb-empty">No tree matches.</div>'; return; }
     if (!list.length) { box.innerHTML = '<div class="sb-empty">Trees you make are kept here.</div>'; return; }
-    box.innerHTML = list.map(t => `<div class="row tree${t.id === S.treeId ? ' sel' : ''}" role="button" tabindex="0" data-tree="${esc(t.id)}" aria-label="Open my tree ${esc(t.name)}" title="${esc(t.name)}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3" r="1.6"/><path d="M8 4.6 4 10M8 4.6l4 5.4"/><circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/></svg><span class="nm">${esc(t.name)}</span><button class="rm" data-rmtree="${esc(t.id)}" aria-label="Remove ${esc(t.name)} from My trees" title="Remove from My trees">×</button></div>`).join('');
+    box.innerHTML = list.map(t => `<div class="row tree${t.id === S.treeId ? ' sel' : ''}" role="button" tabindex="0" data-tree="${esc(t.id)}" aria-label="Open my tree ${esc(t.name)}" title="${esc(t.name)}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3" r="1.6"/><path d="M8 4.6 4 10M8 4.6l4 5.4"/><circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/></svg><span class="nm">${esc(t.name)}</span><button class="rm" data-cptree="${esc(t.id)}" aria-label="Make a copy of ${esc(t.name)}" title="Make a copy">⧉</button><button class="rm" data-rmtree="${esc(t.id)}" aria-label="Remove ${esc(t.name)} from My trees" title="Remove from My trees">×</button></div>`).join('');
   }
+  $('treeFind').addEventListener('input', renderTrees);
+  $('treeFind').addEventListener('keydown', e => {      // Escape empties the box; pressed again it goes back to the tree
+    if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ''; renderTrees(); }
+  });
   async function openTree(id) {
     if (id === S.treeId) return;
     const t = readTrees().find(x => x.id === id); if (!t) return;
@@ -731,6 +792,40 @@
     undoRemove = () => { const l = readTrees(); l.splice(Math.min(i, l.length), 0, gone); writeTrees(l); if (id === S.treeId) S.keep = true; renderTrees(); };
   }
   let undoRemove = null;
+  /** A second tree with the same words, to try another analysis without losing the first. */
+  function copyTree(id) {
+    if (id === S.treeId) keepTree();         // the copy starts from what is on screen now
+    const list = readTrees(), i = list.findIndex(x => x.id === id); if (i < 0) return;
+    const { file, ...rest } = list[i];       // the copy has no file yet, so saving it cannot overwrite the first one
+    let name = rest.name + ' copy', n = 2;
+    while (list.some(t => t.name === name)) name = rest.name + ' copy ' + n++;
+    list.splice(i + 1, 0, { ...rest, id: newId(), name, saved: '', updated: Date.now() });
+    const kept = writeTrees(list);
+    renderTrees();
+    if (kept) hint('Made “' + name + '”');   // otherwise the “No room” message stays up
+  }
+  // My trees live inside the app, so they can be saved to one file and brought back from it
+  async function backupTrees() {
+    keepTree();
+    const trees = readTrees().map(t => ({ name: t.name, text: t.text, style: t.style }));
+    if (!trees.length) return;
+    const r = await GT.host.save('', 'My trees.gtree', JSON.stringify({ format: 'grammar-tree-collection', trees }, null, 1));
+    if (r) hint('Saved ' + trees.length + ' trees. Open that file to get them back.');
+  }
+  /** Adds the trees from such a file to the list, leaving out any that are already there. */
+  function restoreTrees(trees) {
+    const list = readTrees(), have = new Set(list.map(t => JSON.stringify([t.name, t.text])));
+    let added = 0;
+    for (const t of trees) {
+      if (!t || typeof t.name !== 'string' || typeof t.text !== 'string' || have.has(JSON.stringify([t.name, t.text]))) continue;
+      have.add(JSON.stringify([t.name, t.text]));
+      list.push({ id: newId(), name: t.name, text: t.text, style: t.style, saved: '', updated: Date.now() });
+      added++;
+    }
+    const kept = writeTrees(list);
+    renderTrees();
+    if (kept) hint(added ? 'Added ' + added + (added === 1 ? ' tree' : ' trees') + ' to My trees' : 'Those trees are already in My trees');
+  }
   function renderOutline() {
     const box = $('outline');
     if (!S.doc) return;
@@ -782,6 +877,7 @@
     const st = S.style;
     $('sFont').value = st.font; $('sSpacing').value = st.spacing || 'even'; $('sSize').value = st.size; $('sLevel').value = st.levelGap; $('sGap').value = st.siblingGap;
     $('sWord').value = st.wordGap; $('sItalic').checked = st.italicWords; $('sLines').checked = st.wordLines; $('sCaption').checked = st.showCaption;
+    $('sAlign').checked = !!st.alignWords; $('sDir').value = st.direction === 'rtl' ? 'rtl' : 'ltr';
     $('pDP').value = String(!!S.prefs.dp); $('pSurface').value = String(!!S.prefs.surface);
     $('vSize').textContent = st.size + ' pt'; $('vLevel').textContent = st.levelGap; $('vGap').textContent = st.siblingGap; $('vWord').textContent = st.wordGap;
   }
@@ -800,6 +896,8 @@
     styleField('sItalic', 'italicWords', e => e.checked);
     styleField('sLines', 'wordLines', e => e.checked);
     styleField('sCaption', 'showCaption', e => e.checked);
+    styleField('sAlign', 'alignWords', e => e.checked);
+    styleField('sDir', 'direction', e => e.value);
     $('pDP').addEventListener('change', () => GT.command('setPref', 'dp=' + $('pDP').value));
     $('pSurface').addEventListener('change', () => GT.command('setPref', 'surface=' + $('pSurface').value));
     const nodeField = (id, fn) => $(id).addEventListener('input', () => {
@@ -960,11 +1058,13 @@
   document.addEventListener('keydown', e => {
     const mod = MOD_MAC ? e.metaKey : e.ctrlKey;
     const typing = e.target === src || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+    // the Windows app has no menu bar: close from here (the Linux app catches these keys itself)
+    if (e.ctrlKey && !e.altKey && GT.host.kind === 'webview2' && /^[wq]$/i.test(e.key)) { e.preventDefault(); window.close(); return; }
     // on the Mac app the menu bar owns the ⌘ shortcuts
     if (mod && !(GT.host.kind === 'webkit' && MOD_MAC)) {
       const k = e.key.toLowerCase();
       const map = { z: e.shiftKey ? 'redo' : 'undo', y: 'redo', s: e.shiftKey ? 'saveAs' : 'save', o: 'open', n: 'newFromSentence',
-        e: e.shiftKey ? 'exportPDF' : 'exportPNG', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomFit', g: 'group' };
+        e: e.shiftKey ? 'exportPDF' : 'exportPNG', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomFit', g: 'group', k: 'checkTree' };
       if (map[k] && !(typing && e.target !== src && (k === 'z' || k === 'y'))) { e.preventDefault(); GT.command(map[k]); return; }
     }
     if (mod && e.target === src && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); return; }
@@ -1015,7 +1115,7 @@
     const h = $('hint');
     clearTimeout(hintTimer);
     if (!S.empty && $('sheet').hidden) {
-      h.classList.remove('show');
+      h.classList.remove('farm');
       if (!msg) { if ($('toastUndo').hidden) hideToast(); return; }
       if (S.arrowMode) return;                       // the bar already says what to tap
       clearTimeout(toastTimer);
@@ -1023,8 +1123,8 @@
       if (!drag) toastTimer = setTimeout(hideToast, 3200);
       return;
     }
-    h.textContent = msg; h.classList.toggle('show', !!msg);
-    if (msg && !drag) hintTimer = setTimeout(() => h.classList.remove('show'), 3200);
+    h.textContent = msg; h.classList.toggle('farm', !!msg);
+    if (msg && !drag) hintTimer = setTimeout(() => h.classList.remove('farm'), 3200);
   }
 
   // ------------------------------------------------------------------ the text editor
@@ -1074,12 +1174,19 @@
   function projectText() { return JSON.stringify({ format: 'grammar-tree', version: 1, text: S.text, style: S.style }, null, 2) + '\n'; }
   /** Open a tree. o.keep: put it in My trees straight away (made by you); o.id: an entry of My trees. */
   function loadDocument(name, path, text, o = {}) {
+    try {
+      const many = JSON.parse(text);
+      if (many && many.format === 'grammar-tree-collection' && Array.isArray(many.trees)) return restoreTrees(many.trees);
+    } catch (e) { /* one tree */ }
     keepTree();                                   // the tree on screen stays in My trees
+    S.practice = null;
     let body = text, style = null;
     try {
       const j = JSON.parse(text);
       if (j && j.format === 'grammar-tree') { body = j.text; style = j.style; }
     } catch (e) { /* plain bracket text */ }
+    // a tree from another tool, written with parentheses: (S (NP the dog) (VP barked))
+    if (/^\s*\(/.test(body)) { try { body = GT.importBrackets(body); } catch (e) { /* the text box will show what is wrong */ } }
     // a tree without its own style gets the default style, not the last tree's
     S.style = Object.assign({}, GT.DEFAULT_STYLE, style || o.style || {});
     syncStyleFields();
@@ -1111,24 +1218,27 @@
     hint(GT.host.native ? 'Saved' : 'Downloaded ' + safeFile(S.file.name) + '.gtree');
     return true;
   }
-  async function exportAs(ext, dpi) {
+  async function exportAs(ext, dpi, clear) {
     if (!S.L) return hint('Nothing to export yet');
     let b64;
-    if (ext === 'png') b64 = GT.toPNG(S.L, dpi || 300);
+    if (ext === 'png') b64 = GT.toPNG(S.L, dpi || 300, clear ? null : '#ffffff');
+    else if (ext === 'tex') b64 = GT.textToBase64(GT.toForest(S.doc, S.style));
     else if (ext === 'svg') b64 = GT.textToBase64('<?xml version="1.0" encoding="UTF-8"?>\n' + GT.toSVG(S.L));
     else if (ext === 'pdf') {
       const p = GT.toPDF(S.L, { title: S.file.name.replace(/…$/, '') });
       if (p.missing.length) hint('The PDF fonts have no ' + p.missing.join(' ') + ' — use SVG or PNG for those');
       b64 = GT.binToBase64(p.data);
     }
-    const r = await GT.host.export(safeFile(S.file.name) + (ext === 'png' && dpi && dpi !== 300 ? '-' + dpi + 'dpi' : '') + '.' + ext, ext, b64);
+    const r = await GT.host.export(safeFile(S.file.name) + (ext === 'png' && dpi && dpi !== 300 ? '-' + dpi + 'dpi' : '') + (clear ? '-clear' : '') + '.' + ext, ext, b64);
     if (r && GT.host.native) hint('Exported ' + (r.path || '').replace(/^.*[\\/]/, ''));
   }
 
   // ------------------------------------------------------------------ menus and sheets
   function openMenu(anchor, items) { openMenuAt(anchor.getBoundingClientRect(), items, 'below'); }
+  let menuAt = null;                       // where the open menu is, for a second menu in the same place (Colour ▸)
   function openMenuAt(r, items, how) {
     const m = $('menu');
+    menuAt = { r, how };
     m.innerHTML = items.map((it, i) => it === '-' ? '<div class="sep"></div>' : it.head ? `<div class="mh">${esc(it.head)}</div>` : `<div class="mi" role="menuitem" tabindex="-1" aria-label="${esc(it.label)}" data-i="${i}"><span>${esc(it.label)}</span><span class="k">${esc(it.key || '')}</span></div>`).join('');
     m.hidden = false;
     if (how === 'below') {
@@ -1153,11 +1263,38 @@
       { label: 'Save as picture (PNG) for papers and documents', key: K + 'E', run: () => exportAs('png', 300) },
       { label: 'Save as picture (PNG) for slides', run: () => exportAs('png', 150) },
       { label: 'Save as picture (PNG), extra sharp for print', run: () => exportAs('png', 600) },
+      { label: 'Save as picture (PNG), clear background', run: () => exportAs('png', 300, true) },
       { label: 'Save as drawing (SVG) for drawing programs', run: () => exportAs('svg') },
+      { label: 'Save as LaTeX file (.tex)…', run: () => exportAs('tex') },
       '-',
       { label: 'Copy as picture (paste into a document)', run: copyImage },
+      { label: 'Copy as LaTeX code', run: copyLaTeX },
       { label: 'Copy the bracket text (Advanced)', run: () => { navigator.clipboard.writeText(S.text).then(() => hint('Bracket text copied')); } },
+      '-',
+      { label: 'Paste a tree from another tool (brackets or parentheses)', run: pasteTree },
     ]);
+  }
+  function copyLaTeX() {
+    if (!S.doc) return hint('Nothing to copy yet');
+    navigator.clipboard.writeText(GT.toForest(S.doc, S.style)).then(() => hint('LaTeX code copied — paste it into your LaTeX file'), () => hint('Copying is not allowed here: use Save as LaTeX file instead'));
+  }
+  /** A tree copied from another tool (labelled brackets or parentheses): taken from the clipboard, or pasted into a box. */
+  async function pasteTree() {
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch (e) { /* not allowed here: ask for the text */ }
+    if (!/^\s*[(\[]/.test(text || '')) {
+      const r = await sheet(`<h2>Paste a tree from another tool</h2>
+        <textarea class="big" id="sheetInput" rows="6" aria-label="Tree as text" placeholder="[S [NP the dog] [VP barked]]   or   (S (NP the dog) (VP barked))" autocapitalize="off" spellcheck="false"></textarea>
+        <p class="muted">Paste labelled brackets or parentheses here, then press Open.</p>`,
+      [['cancel', 'Cancel'], ['ok', 'Open', true]], 'sheetInput');
+      if (r.v !== 'ok') return;
+      text = r.input;
+    }
+    let body;
+    try { body = GT.importBrackets(text); GT.parse(body); } catch (e) { return hint('That text is not a tree: ' + e.message); }
+    if (!(await confirmDiscard('opening the pasted tree'))) return;
+    loadDocument('Pasted tree', '', body, { keep: true });
+    done('Pasted tree opened', false);
   }
   async function copyImage() {
     if (!S.L) return;
@@ -1205,16 +1342,26 @@
       ['-> t1 v1', 'On its own line: a dashed arrow from @t1 to @v1 (affix lowering).'],
       ['-> a b solid bend=1.5 over', 'Arrow options: solid / dashed / dotted, curve depth, curve above.'],
       ['[Prog be +ing]', 'A piece starting with + joins the piece before it: be+ing.'],
-      ['[NP ^the farm cat]', 'A triangle over several words (optional shorthand).'],
+      ['[NP ^the farm cat]', 'A triangle over several words (for courses that allow it).'],
       ['~word', 'Switch italics off (or on) for one word.'],
+      ['\\b{dog}   \\s{dog}   \\u{dog}', 'Bold, struck through (a copy that moved away), underlined.'],
+      ['\\sc{past}   \\box{NP}   x^{2}', 'Small capitals, a box around it, raised text.'],
+      ['\\c{red}{dog}', 'Colour: red, blue, green, orange, purple, gray, or a code such as #aa3300.'],
+      ['T\\n{[past]}   gato\\ncat', 'A second, smaller line: features under a label, or a gloss (meaning) under a word. Use { } when it has spaces or brackets.'],
       ['caption: …', 'On its own line: words under the tree (the caption).'],
       ['# note', 'A line starting with # is a note and is not drawn.'],
     ];
     sheet('<h2>What the labels mean</h2><p class="muted">A label ending in P is a whole phrase. A label with ′ (bar) is the middle level. A label with no mark is the head: one word.</p>' +
       tr(labels.map(g => [g.join('  '), meaning(g[0])])) +
-      '<h2 class="sp">Special words in the tree</h2>' + tr(words) +
+      '<h2 class="sp">Special words in the tree</h2>' + tr(words.concat([['Op', 'The unspoken who or which of a relative clause (the book Op that Kim read).']])) +
+      '<h2 class="sp">Help from the app</h2>' + tr([['Guess the whole tree', 'In New Tree, the app works out every word’s class and the phrases. Tap a word to fix its class and the tree is worked out again. A word it cannot place is marked “?”.'],
+        ['Check', 'Reads your tree and lists what breaks a rule (Fix), what is unusual (Look) and how this app draws it (Tip). Tap a line to go to that place.'],
+        ['Compare with the app’s tree', 'Shows which phrases of your tree match the tree the app would draw for the same sentence.'],
+        ['Practice', 'Sentences from easy to hard. You build, the app checks and compares.']]) +
       '<h2 class="sp">Choices in the Style panel</h2>' + tr([['Noun phrases: NP or DP', 'NP: the, a… sit inside the noun phrase. DP: the determiner heads its own phrase over the NP. Both are used in syntax books; ask which one your course uses.'],
-        ['Verbs: endings or surface words', 'Endings: -ed, -s, be+ing sit in T and Prog, with arrows (affix hopping). Surface words: the words as you say them (is cooking).']]) +
+        ['Verbs: endings or surface words', 'Endings: -ed, -s, be+ing sit in T and Prog, with arrows (affix hopping). Surface words: the words as you say them (is cooking).'],
+        ['All words on one line at the bottom', 'Every word drops to one line under the tree, with a thin line up to its label.'],
+        ['Reading direction', 'Right to left draws the tree mirrored, for languages such as Arabic and Hebrew.']]) +
       '<h2 class="sp">Using the keyboard</h2>' + tr(keys) +
       '<h2 class="sp">Advanced: typing trees as bracket text</h2>' + tr(notation),
     [['ok', 'Done', true]]);
@@ -1314,6 +1461,8 @@
           catch (e) { text = ''; prev = '<div class="muted">These words do not fit this shape yet.</div>'; }
         }
         html += `<div class="preview" aria-label="Preview of the tree">${prev}</div>
+`;
+        html += `
           <div class="btnrow"><button data-v="back">Back</button><span class="spacer"></span><button data-v="cancel">Cancel</button>${noFit ? `<button data-v="make"${text ? '' : ' disabled'}>Make Tree with this shape</button><button data-v="flat" class="primary">Build it myself</button>` : `<button data-v="make" class="primary"${text ? '' : ' disabled'}>Make Tree</button>`}</div>`;
         body.innerHTML = html;
       };
@@ -1334,8 +1483,10 @@
           done('The app guessed this tree: check it. Tap any label to change it, or All Actions › Guess the Tree Again to fix a word’s class.', false);
         } else if (v === 'make') {
           loadDocument(titleFrom(sentence), '', text, { keep: true });
-          const T = GT.TEMPLATES.find(t => t.id === tpl);
-          done('Tree made from the “' + T.name + '” shape. Tap any label to change it.', false);
+          {
+            const T = GT.TEMPLATES.find(t => t.id === tpl);
+            done('Tree made from the “' + T.name + '” shape. Tap any label to change it.', false);
+          }
         } else if (v === 'flat') startFlat(sentence, info);
         else if (v === 'starter') {
           const st = GT.SAMPLES[arg];
@@ -1392,20 +1543,74 @@
     if ((await shapeStep(sentence, { guess: true, fix })) === 'back') await sentenceStep(sentence);
   }
   function startFlat(sentence, info) {
-    loadDocument(titleFrom(sentence), '', GT.flatTree(GT.tokens(sentence), sentence, info || {}), { keep: true });
+    loadDocument(titleFrom(sentence), '', GT.flatTree(GT.tokens(sentence), sentence, Object.assign({}, info, buildOpts())), { keep: true });
     S.pickMany = true; S.sel = null; render();
     hint('Tap the words of one phrase, then Make Phrase');
+  }
+  // ------------------------------------------------------------------ Check My Tree, Compare, Practice
+  const LEVEL_WORD = { error: 'Fix', warn: 'Look', tip: 'Tip' };
+  async function checkTree() {
+    if (S.empty) return hint('Make or open a tree first');
+    if (!S.doc) return hint('The bracket text has a mistake: fix that first (see Advanced)');
+    let f = [];
+    try { f = GT.checkTree(S.doc, buildOpts()); } catch (e) { return hint('The check could not read this tree'); }
+    const sum = GT.checkSummary(f);
+    const order = { error: 0, warn: 1, tip: 2 };
+    f = f.map((x, i) => Object.assign({ i }, x)).sort((a, b) => order[a.level] - order[b.level] || a.i - b.i);
+    let html = '<h2>Check My Tree</h2>';
+    html += f.length ? `<p><b>${esc(sum.text)}</b> Tap a line to go to that place in the tree.</p>` : '<p><b>Nothing to fix.</b> The tree follows the rules this app knows. It cannot tell whether it is the tree your course wants.</p>';
+    html += '<div class="findings">' + f.map((x, k) => `<button class="finding ${x.level}" data-v="f${k}"><i>${LEVEL_WORD[x.level]}</i><span>${esc(x.msg)}</span></button>`).join('') + '</div>';
+    html += '<p class="muted">Fix: breaks a rule of tree drawing. Look: unusual, may be right. Tip: how this app draws it. Set NP or DP and the verb style in the Style panel; the check follows them.</p>';
+    const r = await sheet(html, [['close', 'Close'], ['compare', 'Compare with the app’s tree'], ['ok', 'Done', true]]);
+    if (typeof r === 'string' && r[0] === 'f') { const x = f[+r.slice(1)]; if (x && Array.isArray(x.path) && GT.at(S.doc.root, x.path)) selectPath(x.path); hint(x.msg); }
+    else if (r === 'compare') compareTree();
+  }
+  async function compareTree() {
+    if (S.empty || !S.doc) return hint('Make or open a tree first');
+    const sentence = (S.practice && S.practice.sentence) || S.doc.caption || '';
+    if (!sentence) return hint('This tree has no sentence under it (a caption), so the app cannot work out its own tree to compare');
+    const said = sentence.replace(/^surface form:\s*/i, '').trim();
+    const ans = guessNow(said, S.guessed && S.guessed.sentence === said ? S.guessed.fix : {});
+    if (!ans || !ans.text || ans.unsure) return hint('The app cannot find a whole tree for this sentence, so there is nothing to compare with');
+    const r = GT.compareTrees(S.doc, GT.parse(ans.text));
+    const piece = x => `<b>${esc(x.label)}</b> over ${x.words ? '“' + esc(x.words) + '”' : 'an empty place'}`;
+    let html = `<h2>Your tree and the app’s tree</h2><p><b>${r.score}% the same.</b> ${r.score === 100 ? 'Every phrase matches.' : 'The lists show where they differ.'}</p>`;
+    if (!r.sameWords) html += '<div class="warn">The two trees do not have the same words, so the match is rough. Check the verb style in the Style panel (endings or surface words).</div>';
+    if (r.missing.length) html += '<h2 class="sp">In the app’s tree, not in yours</h2><ul class="cmp">' + r.missing.slice(0, 30).map(x => `<li>${piece(x)}</li>`).join('') + '</ul>';
+    if (r.extra.length) html += '<h2 class="sp">In your tree, not in the app’s (tap to go there)</h2><div class="findings">' + r.extra.slice(0, 30).map((x, k) => `<button class="finding tip" data-v="x${k}"><span>${piece(x)}</span></button>`).join('') + '</div>';
+    html += '<p class="muted">The app’s tree is one good answer, not the only one. Where the two differ, follow your course.</p>';
+    const v = await sheet(html, [['close', 'Close'], ['open', 'Open the app’s tree'], ['ok', 'Done', true]]);
+    if (typeof v === 'string' && v[0] === 'x') { const x = r.extra[+v.slice(1)]; if (x && Array.isArray(x.path) && GT.at(S.doc.root, x.path)) selectPath(x.path); }
+    else if (v === 'open') {
+      loadDocument(titleFrom(sentence) + ' (app)', '', ans.text, { keep: true });
+      done('This is the app’s tree. Yours is kept in My trees in the sidebar.', false);
+    }
+  }
+  async function practice() {
+    if (!(await confirmDiscard('starting practice'))) return;
+    const html = '<h2>Practice</h2><p class="muted">Pick a sentence. You build the tree yourself by tapping words. When you are done, press <b>Check</b>, then <b>Compare with the app’s tree</b>.</p>' +
+      GT.PRACTICE.map((g, a) => `<h2 class="sp">${a + 1}. ${esc(g.name)}</h2><div class="findings">` + g.list.map((s, b) => `<button class="finding plain" data-v="p${a}.${b}"><span>${esc(s)}</span></button>`).join('') + '</div>').join('');
+    const v = await sheet(html, [['close', 'Close', true]]);
+    if (typeof v !== 'string' || v[0] !== 'p') return;
+    const [a, b] = v.slice(1).split('.').map(Number), sentence = GT.PRACTICE[a].list[b];
+    startFlat(sentence, GT.guessRoles(GT.tokens(sentence), sentence).info);
+    S.practice = { sentence };
+    hint('Practice: tap the words of one phrase, then Make Phrase. Press Check when you are done.');
   }
   function actionsMenu() {
     const it = (label, cmd, key) => ({ label, key, run: () => GT.command(cmd) });
     openMenu($('actionsBtn'), [
       { head: 'Help' }, it('Help: what the labels mean', 'help', 'F1'), it('Show Quick Tips', 'showTips'),
+      '-', { head: 'Learn' }, it('Check My Tree', 'checkTree', K + 'K'), it('Compare with the App’s Tree', 'compareTree'), it('Practice…', 'practice'),
       '-', { head: 'File' }, it('New Tree from a Sentence…', 'newFromSentence', K + 'N'), it('Guess the Tree Again (fix a word)…', 'guessAgain'), it('New Empty Tree (skeleton)', 'newBlank'), it('Open a File…', 'open', K + 'O'),
       it('Save the Tree…', 'save', K + 'S'), it('Save As…', 'saveAs', K + '⇧S'), it('Save as PDF (for a teacher)…', 'exportPDF', K + '⇧E'),
       it('Save as Picture (PNG)…', 'exportPNG', K + 'E'), it('Save as Picture (PNG), extra sharp…', 'exportPNG600'), it('Save as Drawing (SVG)…', 'exportSVG'), it('Copy as Picture', 'copyImage'),
+      it('Save as Picture (PNG), clear background…', 'exportPNGClear'), it('Save as LaTeX File (.tex)…', 'exportTeX'), it('Copy as LaTeX Code', 'copyLaTeX'), it('Paste a Tree from Another Tool…', 'pasteTree'),
       '-', { head: 'Tree' }, it('Change Label…', 'rename', 'Return'), it('Make Phrase from Selection…', 'group', 'G'), it('Select Several (on/off)', 'selectSeveral'), it('Select the Next Word Too', 'extendRight', '⇧→'), it('Select the Word Before Too', 'extendLeft', '⇧←'), it('Add Node Under…', 'addChild', 'U'),
       it('Add Sister…', 'addSibling', '⇧Return'), it('Make Phrase Above…', 'wrap'), it('Move Left', 'moveLeft', '⌥←'), it('Move Right', 'moveRight', '⌥→'),
       it('Delete Node', 'delete', 'Delete'), it('Remove This Label, Keep What Is Under It', 'lift'), it('Draw an Arrow', 'arrowTool', 'A'), it('Tidy the Bracket Text (Advanced)', 'tidyText'),
+      '-', { head: 'Style of the selected label or word' }, it('Bold (on/off)', 'styleBold'), it('Strike Through, a moved copy (on/off)', 'styleStrike'), it('Colour…', 'styleColour'),
+      it('Box Around It (on/off)', 'styleBox'), it('Add a Line Under It (feature or gloss)…', 'styleLine'),
       '-', { head: 'Edit' }, it('Undo', 'undo', K + 'Z'), it('Redo', 'redo', MOD_MAC ? '⇧⌘Z' : 'Ctrl+Y'),
       '-', { head: 'View' }, it('Zoom In', 'zoomIn', K + '+'), it('Zoom Out', 'zoomOut', K + '−'), it('Zoom to Fit', 'zoomFit', K + '0'),
       it('Show/Hide Sidebar', 'toggleSidebar'), it('Show/Hide Side Panel (inspector)', 'toggleInspector'), it('Show/Hide Advanced (Bracket Text)', 'toggleAdvanced'),
@@ -1418,7 +1623,13 @@
     open: async () => { if (!(await confirmDiscard('opening another file'))) return; const r = await GT.host.open(); if (r) loadDocument(r.name, r.path, r.text, { keep: true }); },
     save: () => save(false), saveAs: () => save(true),
     exportMenu, exportPNG: () => exportAs('png', 300), exportPNG600: () => exportAs('png', 600), exportSVG: () => exportAs('svg'), exportPDF: () => exportAs('pdf'),
-    copyImage, undo, redo, help,
+    copyImage, undo, redo, help, checkTree, compareTree, practice,
+    exportPNGClear: () => exportAs('png', 300, true), exportTeX: () => exportAs('tex'), copyLaTeX, pasteTree,
+    styleBold: styleCmd((t, cur) => setStyle(t, 'b', !cur.b, cur.b ? 'Bold is off' : 'Now bold')),
+    styleStrike: styleCmd((t, cur) => setStyle(t, 's', !cur.s, cur.s ? 'Strike-through is off' : 'Now struck through')),
+    styleBox: styleCmd((t, cur) => setStyle(t, 'box', !cur.box, cur.box ? 'Box removed' : 'Box added')),
+    styleColour: styleCmd(t => openMenu($('actionsBtn'), colourItems(t))), styleLine: styleCmd(t => lineUnder(t)),
+    backupTrees,
     zoomIn: () => setZoom(S.zoom * 1.2), zoomOut: () => setZoom(S.zoom / 1.2), zoomFit: () => { S.fit = true; S.readable = false; S.fitKey = ''; render(); }, zoomActual: () => setZoom(1),
     toggleSidebar: () => { document.documentElement.classList.toggle('no-sidebar'); if (S.fit) render(); keepSoon(); sendDragRects(); },
     toggleInspector: () => { document.documentElement.classList.toggle('no-inspector'); if (S.fit) render(); keepSoon(); sendDragRects(); },
@@ -1450,6 +1661,8 @@
   GT.renderFile = (text, ext, dpi) => {
     let body = text, style = S.style;
     try { const j = JSON.parse(text); if (j.format === 'grammar-tree') { body = j.text; style = Object.assign({}, GT.DEFAULT_STYLE, j.style); } } catch (e) { /* brackets */ }
+    if (/^\s*\(/.test(body)) body = GT.importBrackets(body);
+    if (ext === 'tex') return GT.textToBase64(GT.toForest(GT.parse(body), style));
     const L = GT.layout(GT.parse(body), style);
     if (ext === 'png') return GT.toPNG(L, dpi || 300);
     if (ext === 'svg') return GT.textToBase64('<?xml version="1.0" encoding="UTF-8"?>\n' + GT.toSVG(L));
@@ -1464,6 +1677,8 @@
     if (ew && !ew.disabled) { const p = selPath(); if (p) setEmptyWord(p, ew.dataset.word); return; }
     const ins = e.target.closest('[data-ins]');
     if (ins) { insertText(ins.dataset.ins); return; }
+    const cp = e.target.closest('[data-cptree]');
+    if (cp) { e.stopPropagation(); copyTree(cp.dataset.cptree); return; }
     const rm = e.target.closest('[data-rmtree]');
     if (rm) { e.stopPropagation(); removeTree(rm.dataset.rmtree); return; }
     const tr = e.target.closest('[data-tree]');
@@ -1488,6 +1703,35 @@
     if (!(await confirmDiscard('opening the example'))) return;
     loadDocument(niceName(s), '', s.text);
   }
+
+  // ------------------------------------------------------------------ a file dropped on the window
+  // Left alone, the web view would show the dropped file in place of the app.
+  const hasFiles = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  window.addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  window.addEventListener('drop', async e => {
+    if (!hasFiles(e)) return;                     // dragged text still drops into the text box
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (!f) return;
+    if (!/\.(gtree|txt|json)$/i.test(f.name) || f.size > 2e6) return hint('Drop a .gtree or .txt tree file');
+    if (!$('sheet').hidden) return;               // a question is open: answer it first
+    const text = (await f.text()).replace(/^\uFEFF/, '');
+    if (!(await confirmDiscard('opening ' + f.name))) return;
+    loadDocument(f.name, '', text, { keep: true });
+  });
+
+  // Ctrl or ⌘ with the scroll wheel zooms the tree (a trackpad pinch arrives the same way)
+  stage.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey) || S.empty) return;
+    e.preventDefault();
+    const step = Math.max(-50, Math.min(50, e.deltaMode ? e.deltaY * 16 : e.deltaY));
+    // keep the part of the tree under the pointer where it is
+    const before = paper.getBoundingClientRect(), was = S.zoom;
+    setZoom(S.zoom * Math.exp(-step / 200));
+    const after = paper.getBoundingClientRect(), k = S.zoom / was;
+    stage.scrollLeft += after.left + (e.clientX - before.left) * k - e.clientX;
+    stage.scrollTop += after.top + (e.clientY - before.top) * k - e.clientY;
+  }, { passive: false });
 
   // ------------------------------------------------------------------ split between tree and text
   (function () {

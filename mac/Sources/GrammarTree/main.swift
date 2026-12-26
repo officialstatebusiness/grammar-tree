@@ -76,6 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     }
     func openURL(_ url: URL) {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return }
+        chose([url])                                     // opened from the Finder: the person chose this file
         NSDocumentController.shared.noteNewRecentDocumentURL(url)
         call("GT.openDocument", [url.lastPathComponent, url.path, text])
     }
@@ -101,13 +102,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             p.allowsMultipleSelection = false
             p.beginSheetModal(for: window) { r in
                 guard r == .OK, let url = p.url, let text = try? String(contentsOf: url, encoding: .utf8) else { return self.reply(id, NSNull()) }
+                self.chose([url])
                 NSDocumentController.shared.noteNewRecentDocumentURL(url)
                 self.reply(id, ["name": url.lastPathComponent, "path": url.path, "text": text])
             }
         case "save":
             let text = msg["text"] as? String ?? ""
             let path = msg["path"] as? String ?? ""
-            if !path.isEmpty {
+            // straight back to its own file only when the person chose that file (or it is in the support folder);
+            // any other path: the Save panel, ready at that place and name, so the person decides
+            if !path.isEmpty, WriteGate.mayWrite(path, chosen: chosen, own: ownFolders) {
                 let url = URL(fileURLWithPath: path)
                 do { try text.write(to: url, atomically: true, encoding: .utf8); reply(id, ["name": url.lastPathComponent, "path": url.path]) }
                 catch { fail(error); reply(id, NSNull()) }
@@ -115,9 +119,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             }
             let p = NSSavePanel()
             p.allowedContentTypes = [gtreeType]
-            p.nameFieldStringValue = msg["name"] as? String ?? "Untitled.gtree"
+            p.nameFieldStringValue = path.isEmpty ? (msg["name"] as? String ?? "Untitled.gtree") : (path as NSString).lastPathComponent
+            if path.hasPrefix("/") { p.directoryURL = URL(fileURLWithPath: (path as NSString).deletingLastPathComponent, isDirectory: true) }
             p.beginSheetModal(for: window) { r in
                 guard r == .OK, let url = p.url else { return self.reply(id, NSNull()) }
+                self.chose([url])
                 do {
                     try text.write(to: url, atomically: true, encoding: .utf8)
                     NSDocumentController.shared.noteNewRecentDocumentURL(url)
@@ -144,6 +150,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         default: break
         }
     }
+    // ---- where the page may have files written (WriteGate.swift)
+    /// Files the person chose (Save and Open panels, the Finder), kept between launches so a tree opened last week
+    /// can still be saved back to its own file. Only these, and the support folder, are written to without a panel.
+    static let chosenKey = "chosenFiles.v1"
+    lazy var chosen = Set(UserDefaults.standard.stringArray(forKey: Self.chosenKey) ?? [])
+    func chose(_ urls: [URL]) {
+        let list = WriteGate.remember(UserDefaults.standard.stringArray(forKey: Self.chosenKey) ?? [], urls.filter(\.isFileURL).map(\.path))
+        UserDefaults.standard.set(list, forKey: Self.chosenKey)
+        chosen = Set(list)
+    }
+    var ownFolders: [String] {
+        [FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Grammar Tree").path]
+    }
+
     func reply(_ id: Int, _ result: Any) {
         guard id != 0 else { return }
         let json = (try? JSONSerialization.data(withJSONObject: ["r": result])).flatMap { String(data: $0, encoding: .utf8) } ?? "{\"r\":null}"
@@ -233,7 +253,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         let export = NSMenuItem(title: "Save as PDF or Picture", action: nil, keyEquivalent: "")
         let em = NSMenu(title: "Save as PDF or Picture")
         [cmd("PDF (for a teacher)…", "exportPDF", "e", [.command, .shift]), cmd("Picture (PNG) for documents…", "exportPNG", "e"),
-         cmd("Picture (PNG), extra sharp…", "exportPNG600"), cmd("Drawing (SVG) for drawing programs…", "exportSVG")].forEach(em.addItem)
+         cmd("Picture (PNG), extra sharp…", "exportPNG600"), cmd("Picture (PNG), clear background…", "exportPNGClear"),
+         cmd("Drawing (SVG) for drawing programs…", "exportSVG"), cmd("LaTeX file (.tex)…", "exportTeX")].forEach(em.addItem)
         export.submenu = em
         let examples = NSMenuItem(title: "Open Example", action: nil, keyEquivalent: "")
         let exm = NSMenu(title: "Open Example")
@@ -243,11 +264,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             exm.addItem(cmd(t, "sample:\(i + 1)", i < 4 ? "\(i + 1)" : "", [.command, .option]))
         }
         examples.submenu = exm
-        menu("File", [cmd("New Tree from Sentence…", "newFromSentence", "n"), cmd("New Empty Tree (Skeleton)", "newBlank", "n", [.command, .shift]),
+        menu("File", [cmd("New Tree from Sentence…", "newFromSentence", "n"), cmd("New Empty Tree (Skeleton)", "newBlank", "n", [.command, .shift]), cmd("Draw by Hand", "drawPad", "d"),
                       cmd("Open…", "open", "o"), examples, sep(),
                       std("Close", #selector(NSWindow.performClose(_:)), "w"),
                       cmd("Save the Tree…", "save", "s"), cmd("Save As…", "saveAs", "s", [.command, .shift]), sep(),
-                      export, cmd("Copy as Picture", "copyImage", "c", [.command, .option])])
+                      export, cmd("Copy as Picture", "copyImage", "c", [.command, .option]), cmd("Copy as LaTeX Code", "copyLaTeX"),
+                      cmd("Paste a Tree from Another Tool…", "pasteTree")])
         menu("Edit", [cmd("Undo", "undo", "z"), cmd("Redo", "redo", "z", [.command, .shift]), sep(),
                       std("Cut", #selector(NSText.cut(_:)), "x"), std("Copy", #selector(NSText.copy(_:)), "c"),
                       std("Paste", #selector(NSText.paste(_:)), "v"), std("Select All", #selector(NSText.selectAll(_:)), "a"), sep(),
@@ -263,6 +285,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                       cmd("Delete Node", "delete", "\u{8}", [.command, .shift]), cmd("Remove Label, Keep What Is Under It", "lift"), cmd("Delete Arrow", "deleteArrow"), sep(),
                       cmd("Select Top Node", "selectAll", "a", [.command, .option]), cmd("Deselect", "deselect", "d", [.command, .shift]), sep(),
                       cmd("Draw an Arrow", "arrowTool", "a", [.command, .shift]), cmd("Tidy the Bracket Text (Advanced)", "tidyText", "t", [.command, .option])])
+        menu("Learn", [cmd("Check My Tree", "checkTree", "k"), cmd("Compare with the App’s Tree", "compareTree", "k", [.command, .shift]), sep(),
+                       cmd("Practice…", "practice")])
         menu("View", [cmd("Show/Hide Sidebar", "toggleSidebar", "s", [.command, .control]),
                       cmd("Show/Hide Side Panel (Inspector)", "toggleInspector", "i", [.command, .option]),
                       cmd("Show/Hide Advanced (Bracket Text)", "toggleAdvanced", "b", [.command, .option]), sep(),
