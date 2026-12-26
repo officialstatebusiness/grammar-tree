@@ -1,0 +1,62 @@
+# D: Copula, linking verbs, adjective predicates, there is
+
+D01 dev  The soup is too salty.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N soup]]] [T′ [T is] [VP [V′ [V t] [AdjP [AdvP [Adv′ [Adv too]]] [Adj′ [Adj salty]]]]]]]]]
+
+D02 test  Farid was a baker for many years.
+[CP [C′ [C Ø] [TP [NP [N′ [N Farid]]] [T′ [T was] [VP [V′ [V′ [V t] [NP [D a] [N′ [N baker]]]] [PP [P′ [P for] [NP [D many] [N′ [N years]]]]]]]]]]]
+
+D03 dev  The keys are in the pocket of your coat.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N keys]]] [T′ [T are] [VP [V′ [V t] [PP [P′ [P in] [NP [D the] [N′ [N pocket] [PP [P′ [P of] [NP [D your] [N′ [N coat]]]]]]]]]]]]]]]
+
+D04 test  Ingrid seems very tired today.
+[CP [C′ [C Ø] [TP [NP [N′ [N Ingrid]]] [T′ [T Ø] [VP [V′ [V′ [V seems] [AdjP [AdvP [Adv′ [Adv very]]] [Adj′ [Adj tired]]]] [AdvP [Adv′ [Adv today]]]]]]]]]
+
+D05 dev  My brother is afraid of large dogs.
+[CP [C′ [C Ø] [TP [NP [D my] [N′ [N brother]]] [T′ [T is] [VP [V′ [V t] [AdjP [Adj′ [Adj afraid] [PP [P′ [P of] [NP [N′ [AdjP [Adj′ [Adj large]]] [N′ [N dogs]]]]]]]]]]]]]]
+
+D06 test  The old bridge looks rather unsafe.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj old]]] [N′ [N bridge]]]] [T′ [T Ø] [VP [V′ [V looks] [AdjP [AdvP [Adv′ [Adv rather]]] [Adj′ [Adj unsafe]]]]]]]]]
+
+D07 dev  Our classroom became quiet after the announcement.
+[CP [C′ [C Ø] [TP [NP [D our] [N′ [N classroom]]] [T′ [T Ø] [VP [V′ [V′ [V became] [AdjP [Adj′ [Adj quiet]]]] [PP [P′ [P after] [NP [D the] [N′ [N announcement]]]]]]]]]]]
+
+D08 test  The bucket was full of rainwater.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N bucket]]] [T′ [T was] [VP [V′ [V t] [AdjP [Adj′ [Adj full] [PP [P′ [P of] [NP [N′ [N rainwater]]]]]]]]]]]]]
+
+D09 dev  Sofia is always kind to new pupils.
+[CP [C′ [C Ø] [TP [NP [N′ [N Sofia]]] [T′ [T is] [VP [V′ [AdvP [Adv′ [Adv always]]] [V′ [V t] [AdjP [Adj′ [Adj kind] [PP [P′ [P to] [NP [N′ [AdjP [Adj′ [Adj new]]] [N′ [N pupils]]]]]]]]]]]]]]]
+
+D10 test  Kenji is not ready for the exam.
+[CP [C′ [C Ø] [TP [NP [N′ [N Kenji]]] [T′ [T is] [NegP [Neg′ [Neg not] [VP [V′ [V t] [AdjP [Adj′ [Adj ready] [PP [P′ [P for] [NP [D the] [N′ [N exam]]]]]]]]]]]]]]]
+
+D11 dev  There is a spider in the bathtub.
+[CP [C′ [C Ø] [TP [NP [N′ [N there]]] [T′ [T is] [VP [V′ [V t] [NP [D a] [N′ [N spider]]] [PP [P′ [P in] [NP [D the] [N′ [N bathtub]]]]]]]]]]]
+
+D12 test  The children are eager to see the puppies.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N children]]] [T′ [T are] [VP [V′ [V t] [AdjP [Adj′ [Adj eager] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V see] [NP [D the] [N′ [N puppies]]]]]]]]]]]]]]]]]
+
+D13 dev  That rattle in the engine sounds really odd.
+[CP [C′ [C Ø] [TP [NP [D that] [N′ [N′ [N rattle]] [PP [P′ [P in] [NP [D the] [N′ [N engine]]]]]]] [T′ [T Ø] [VP [V′ [V sounds] [AdjP [AdvP [Adv′ [Adv really]]] [Adj′ [Adj odd]]]]]]]]]
+
+D14 test  There are two ripe pears on the windowsill.
+[CP [C′ [C Ø] [TP [NP [N′ [N there]]] [T′ [T are] [VP [V′ [V t] [NP [D two] [N′ [AdjP [Adj′ [Adj ripe]]] [N′ [N pears]]]] [PP [P′ [P on] [NP [D the] [N′ [N windowsill]]]]]]]]]]]
+
+D15 dev  Omar felt quite proud of his little garden.
+[CP [C′ [C Ø] [TP [NP [N′ [N Omar]]] [T′ [T Ø] [VP [V′ [V felt] [AdjP [AdvP [Adv′ [Adv quite]]] [Adj′ [Adj proud] [PP [P′ [P of] [NP [D his] [N′ [AdjP [Adj′ [Adj little]]] [N′ [N garden]]]]]]]]]]]]]]
+
+D16 test  The weather stayed so mild all week.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N weather]]] [T′ [T Ø] [VP [V′ [V′ [V stayed] [AdjP [AdvP [Adv′ [Adv so]]] [Adj′ [Adj mild]]]] [NP [D all] [N′ [N week]]]]]]]]]
+
+D17 dev  Leila was happy to carry the heavy boxes.
+[CP [C′ [C Ø] [TP [NP [N′ [N Leila]]] [T′ [T was] [VP [V′ [V t] [AdjP [Adj′ [Adj happy] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V carry] [NP [D the] [N′ [AdjP [Adj′ [Adj heavy]]] [N′ [N boxes]]]]]]]]]]]]]]]]]]
+
+D18 test  The bus driver is not very talkative in the mornings.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N [N bus] [N driver]]]] [T′ [T is] [NegP [Neg′ [Neg not] [VP [V′ [V′ [V t] [AdjP [AdvP [Adv′ [Adv very]]] [Adj′ [Adj talkative]]]] [PP [P′ [P in] [NP [D the] [N′ [N mornings]]]]]]]]]]]]]
+
+D19 dev  The dough gets sticky in warm weather.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N dough]]] [T′ [T Ø] [VP [V′ [V′ [V gets] [AdjP [Adj′ [Adj sticky]]]] [PP [P′ [P in] [NP [N′ [AdjP [Adj′ [Adj warm]]] [N′ [N weather]]]]]]]]]]]]
+
+D20 test  The tall woman near the door is our new coach.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [AdjP [Adj′ [Adj tall]]] [N′ [N woman]]] [PP [P′ [P near] [NP [D the] [N′ [N door]]]]]]] [T′ [T is] [VP [V′ [V t] [NP [D our] [N′ [AdjP [Adj′ [Adj new]]] [N′ [N coach]]]]]]]]]]
+

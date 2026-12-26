@@ -1,0 +1,61 @@
+# Questions
+
+E01 dev  Can your little brother reach the biscuit tin?
+[CP [C′ [C can] [TP [NP [D your] [N′ [AdjP [Adj′ [Adj little]]] [N′ [N brother]]]] [T′ [T t] [VP [V′ [V reach] [NP [D the] [N′ [N [N biscuit] [N tin]]]]]]]]]]
+
+E02 test  Did the plumber call this morning?
+[CP [C′ [C did] [TP [NP [D the] [N′ [N plumber]]] [T′ [T t] [VP [V′ [V′ [V call]] [NP [D this] [N′ [N morning]]]]]]]]]
+
+E03 dev  Has Priya watered the tomatoes yet?
+[CP [C′ [C has] [TP [NP [N′ [N Priya]]] [T′ [T t] [VP [V′ [V′ [V watered] [NP [D the] [N′ [N tomatoes]]]] [AdvP [Adv′ [Adv yet]]]]]]]]]
+
+E04 test  Are the spare keys in the kitchen drawer?
+[CP [C′ [C are] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj spare]]] [N′ [N keys]]]] [T′ [T t] [VP [V′ [V t] [PP [P′ [P in] [NP [D the] [N′ [N [N kitchen] [N drawer]]]]]]]]]]]]
+
+E05 dev  How did Bao mend the torn net?
+[CP [AdvP [Adv′ [Adv how]]] [C′ [C did] [TP [NP [N′ [N Bao]]] [T′ [T t] [VP [V′ [V′ [V mend] [NP [D the] [N′ [AdjP [Adj′ [Adj torn]]] [N′ [N net]]]]] [AdvP t]]]]]]]
+
+E06 test  Will it snow before the match starts?
+[CP [C′ [C will] [TP [NP [N′ [N it]]] [T′ [T t] [VP [V′ [V′ [V snow]] [CP [C′ [C before] [TP [NP [D the] [N′ [N match]]] [T′ [T Ø] [VP [V′ [V starts]]]]]]]]]]]]]
+
+E07 dev  Was the lentil soup very salty?
+[CP [C′ [C was] [TP [NP [D the] [N′ [N [N lentil] [N soup]]]] [T′ [T t] [VP [V′ [V t] [AdjP [AdvP [Adv′ [Adv very]]] [Adj′ [Adj salty]]]]]]]]]
+
+E08 test  Should we move the flower pots into the greenhouse tonight?
+[CP [C′ [C should] [TP [NP [N′ [N we]]] [T′ [T t] [VP [V′ [V′ [V move] [NP [D the] [N′ [N [N flower] [N pots]]]] [PP [P′ [P into] [NP [D the] [N′ [N greenhouse]]]]]] [AdvP [Adv′ [Adv tonight]]]]]]]]]
+
+E09 dev  Is Mateo still waiting for the bus?
+[CP [C′ [C is] [TP [NP [N′ [N Mateo]]] [T′ [T t] [VP [V′ [AdvP [Adv′ [Adv still]]] [V′ [V waiting] [PP [P′ [P for] [NP [D the] [N′ [N bus]]]]]]]]]]]]
+
+E10 test  What did Hana buy at the fish market?
+[CP [NP [N′ [N what]]] [C′ [C did] [TP [NP [N′ [N Hana]]] [T′ [T t] [VP [V′ [V′ [V buy] [NP t]] [PP [P′ [P at] [NP [D the] [N′ [N [N fish] [N market]]]]]]]]]]]]
+
+E11 dev  Who did you talk to after the meeting?
+[CP [NP [N′ [N who]]] [C′ [C did] [TP [NP [N′ [N you]]] [T′ [T t] [VP [V′ [V′ [V talk] [PP [P′ [P to] [NP t]]]] [PP [P′ [P after] [NP [D the] [N′ [N meeting]]]]]]]]]]]
+
+E12 test  Who broke the handle of the blue mug?
+[CP [NP [N′ [N who]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V broke] [NP [D the] [N′ [N handle] [PP [P′ [P of] [NP [D the] [N′ [AdjP [Adj′ [Adj blue]]] [N′ [N mug]]]]]]]]]]]]]]
+
+E13 dev  What woke the baby so early?
+[CP [NP [N′ [N what]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V′ [V woke] [NP [D the] [N′ [N baby]]]] [AdvP [AdvP [Adv′ [Adv so]]] [Adv′ [Adv early]]]]]]]]]
+
+E14 test  Which bus goes to the swimming pool?
+[CP [NP [D which] [N′ [N bus]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V goes] [PP [P′ [P to] [NP [D the] [N′ [N [N swimming] [N pool]]]]]]]]]]]]
+
+E15 dev  Whose muddy boots are on the stairs?
+[CP [NP [D whose] [N′ [AdjP [Adj′ [Adj muddy]]] [N′ [N boots]]]] [C′ [C Ø] [TP [NP t] [T′ [T are] [VP [V′ [V t] [PP [P′ [P on] [NP [D the] [N′ [N stairs]]]]]]]]]]]
+
+E16 test  Whom did Ingrid invite to the garden party?
+[CP [NP [N′ [N whom]]] [C′ [C did] [TP [NP [N′ [N Ingrid]]] [T′ [T t] [VP [V′ [V′ [V invite] [NP t]] [PP [P′ [P to] [NP [D the] [N′ [N [N garden] [N party]]]]]]]]]]]]
+
+E17 dev  Where did Sofia park the delivery van?
+[CP [AdvP [Adv′ [Adv where]]] [C′ [C did] [TP [NP [N′ [N Sofia]]] [T′ [T t] [VP [V′ [V′ [V park] [NP [D the] [N′ [N [N delivery] [N van]]]]] [AdvP t]]]]]]]
+
+E18 test  When does the library close on Sundays?
+[CP [AdvP [Adv′ [Adv when]]] [C′ [C does] [TP [NP [D the] [N′ [N library]]] [T′ [T t] [VP [V′ [V′ [V′ [V close]] [PP [P′ [P on] [NP [N′ [N Sundays]]]]]] [AdvP t]]]]]]]
+
+E19 dev  Why is the kettle making that strange noise?
+[CP [AdvP [Adv′ [Adv why]]] [C′ [C is] [TP [NP [D the] [N′ [N kettle]]] [T′ [T t] [VP [V′ [V′ [V making] [NP [D that] [N′ [AdjP [Adj′ [Adj strange]]] [N′ [N noise]]]]] [AdvP t]]]]]]]
+
+E20 test  Did Yusuf not lock the shed door?
+[CP [C′ [C did] [TP [NP [N′ [N Yusuf]]] [T′ [T t] [NegP [Neg′ [Neg not] [VP [V′ [V lock] [NP [D the] [N′ [N [N shed] [N door]]]]]]]]]]]]
