@@ -1,0 +1,61 @@
+# Clauses inside clauses
+
+F01 dev  The coach said the pitch was too wet.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N coach]]] [T′ [T Ø] [VP [V′ [V said] [CP [C′ [C Ø] [TP [NP [D the] [N′ [N pitch]]] [T′ [T was] [VP [V′ [V t] [AdjP [AdvP [Adv′ [Adv too]]] [Adj′ [Adj wet]]]]]]]]]]]]]]]
+
+F02 test  I think that our bus is running late.
+[CP [C′ [C Ø] [TP [NP [N′ [N I]]] [T′ [T Ø] [VP [V′ [V think] [CP [C′ [C that] [TP [NP [D our] [N′ [N bus]]] [T′ [T is] [VP [V′ [V′ [V running]] [AdvP [Adv′ [Adv late]]]]]]]]]]]]]]]
+
+F03 dev  Leila hopes her beans will grow tall.
+[CP [C′ [C Ø] [TP [NP [N′ [N Leila]]] [T′ [T Ø] [VP [V′ [V hopes] [CP [C′ [C Ø] [TP [NP [D her] [N′ [N beans]]] [T′ [T will] [VP [V′ [V grow] [AdjP [Adj′ [Adj tall]]]]]]]]]]]]]]]
+
+F04 test  We know that the baker starts work before dawn.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]] [T′ [T Ø] [VP [V′ [V know] [CP [C′ [C that] [TP [NP [D the] [N′ [N baker]]] [T′ [T Ø] [VP [V′ [V′ [V starts] [NP [N′ [N work]]]] [PP [P′ [P before] [NP [N′ [N dawn]]]]]]]]]]]]]]]]]
+
+F05 dev  Pavel noticed that somebody had moved the ladder.
+[CP [C′ [C Ø] [TP [NP [N′ [N Pavel]]] [T′ [T Ø] [VP [V′ [V noticed] [CP [C′ [C that] [TP [NP [N′ [N somebody]]] [T′ [T had] [VP [V′ [V moved] [NP [D the] [N′ [N ladder]]]]]]]]]]]]]]]
+
+F06 test  My aunt is sure that it will rain.
+[CP [C′ [C Ø] [TP [NP [D my] [N′ [N aunt]]] [T′ [T is] [VP [V′ [V t] [AdjP [Adj′ [Adj sure] [CP [C′ [C that] [TP [NP [N′ [N it]]] [T′ [T will] [VP [V′ [V rain]]]]]]]]]]]]]]]
+
+F07 dev  The news that the ferry was cancelled upset everyone.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N news] [CP [C′ [C that] [TP [NP [D the] [N′ [N ferry]]] [T′ [T was] [VP [V′ [V cancelled]]]]]]]]] [T′ [T Ø] [VP [V′ [V upset] [NP [N′ [N everyone]]]]]]]]]
+
+F08 test  Kofi wants to paint the garden fence on Saturday.
+[CP [C′ [C Ø] [TP [NP [N′ [N Kofi]]] [T′ [T Ø] [VP [V′ [V wants] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V′ [V paint] [NP [D the] [N′ [N [N garden] [N fence]]]]] [PP [P′ [P on] [NP [N′ [N Saturday]]]]]]]]]]]]]]]]]
+
+F09 dev  The children decided to build a small raft.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N children]]] [T′ [T Ø] [VP [V′ [V decided] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V build] [NP [D a] [N′ [AdjP [Adj′ [Adj small]]] [N′ [N raft]]]]]]]]]]]]]]]]
+
+F10 test  Ines tried to open the jar with a spoon.
+[CP [C′ [C Ø] [TP [NP [N′ [N Ines]]] [T′ [T Ø] [VP [V′ [V tried] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V′ [V open] [NP [D the] [N′ [N jar]]]] [PP [P′ [P with] [NP [D a] [N′ [N spoon]]]]]]]]]]]]]]]]]
+
+F11 dev  Grandma asked Leo to water the herbs.
+[CP [C′ [C Ø] [TP [NP [N′ [N Grandma]]] [T′ [T Ø] [VP [V′ [V asked] [CP [C′ [C Ø] [TP [NP [N′ [N Leo]]] [T′ [T to] [VP [V′ [V water] [NP [D the] [N′ [N herbs]]]]]]]]]]]]]]]
+
+F12 test  Her father wants her to practise the violin daily.
+[CP [C′ [C Ø] [TP [NP [D her] [N′ [N father]]] [T′ [T Ø] [VP [V′ [V wants] [CP [C′ [C Ø] [TP [NP [N′ [N her]]] [T′ [T to] [VP [V′ [V′ [V practise] [NP [D the] [N′ [N violin]]]] [AdvP [Adv′ [Adv daily]]]]]]]]]]]]]]]
+
+F13 dev  Ravi went out to buy some fresh bread.
+[CP [C′ [C Ø] [TP [NP [N′ [N Ravi]]] [T′ [T Ø] [VP [V′ [V′ [V went] [PP [P′ [P out]]]] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V buy] [NP [D some] [N′ [AdjP [Adj′ [Adj fresh]]] [N′ [N bread]]]]]]]]]]]]]]]]
+
+F14 test  We stopped at the farm to pick strawberries.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]] [T′ [T Ø] [VP [V′ [V′ [V′ [V stopped]] [PP [P′ [P at] [NP [D the] [N′ [N farm]]]]]] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V pick] [NP [N′ [N strawberries]]]]]]]]]]]]]]]
+
+F15 dev  Nobody knows whether the shop will open tomorrow.
+[CP [C′ [C Ø] [TP [NP [N′ [N nobody]]] [T′ [T Ø] [VP [V′ [V knows] [CP [C′ [C whether] [TP [NP [D the] [N′ [N shop]]] [T′ [T will] [VP [V′ [V′ [V open]] [AdvP [Adv′ [Adv tomorrow]]]]]]]]]]]]]]]
+
+F16 test  Zanele asked where the gardener kept the hose.
+[CP [C′ [C Ø] [TP [NP [N′ [N Zanele]]] [T′ [T Ø] [VP [V′ [V asked] [CP [AdvP [Adv′ [Adv where]]] [C′ [C Ø] [TP [NP [D the] [N′ [N gardener]]] [T′ [T Ø] [VP [V′ [V′ [V kept] [NP [D the] [N′ [N hose]]]] [AdvP t]]]]]]]]]]]]]
+
+F17 dev  I wonder why the goats are so noisy today.
+[CP [C′ [C Ø] [TP [NP [N′ [N I]]] [T′ [T Ø] [VP [V′ [V wonder] [CP [AdvP [Adv′ [Adv why]]] [C′ [C Ø] [TP [NP [D the] [N′ [N goats]]] [T′ [T are] [VP [V′ [V′ [V′ [V t] [AdjP [AdvP [Adv′ [Adv so]]] [Adj′ [Adj noisy]]]] [AdvP [Adv′ [Adv today]]]] [AdvP t]]]]]]]]]]]]]
+
+F18 test  Emil said that his sister thinks the puzzle is easy.
+[CP [C′ [C Ø] [TP [NP [N′ [N Emil]]] [T′ [T Ø] [VP [V′ [V said] [CP [C′ [C that] [TP [NP [D his] [N′ [N sister]]] [T′ [T Ø] [VP [V′ [V thinks] [CP [C′ [C Ø] [TP [NP [D the] [N′ [N puzzle]]] [T′ [T is] [VP [V′ [V t] [AdjP [Adj′ [Adj easy]]]]]]]]]]]]]]]]]]]]]
+
+F19 dev  The boys were happy to carry our heavy boxes.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N boys]]] [T′ [T were] [VP [V′ [V t] [AdjP [Adj′ [Adj happy] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V carry] [NP [D our] [N′ [AdjP [Adj′ [Adj heavy]]] [N′ [N boxes]]]]]]]]]]]]]]]]]]
+
+F20 test  Mira has forgotten what she ordered for lunch.
+[CP [C′ [C Ø] [TP [NP [N′ [N Mira]]] [T′ [T has] [VP [V′ [V forgotten] [CP [NP [N′ [N what]]] [C′ [C Ø] [TP [NP [N′ [N she]]] [T′ [T Ø] [VP [V′ [V′ [V ordered] [NP t]] [PP [P′ [P for] [NP [N′ [N lunch]]]]]]]]]]]]]]]]]

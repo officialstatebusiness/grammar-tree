@@ -1,0 +1,61 @@
+# Adjuncts
+
+I01 dev  Nikhil stirred the soup slowly.
+[CP [C′ [C Ø] [TP [NP [N′ [N Nikhil]]] [T′ [T Ø] [VP [V′ [V′ [V stirred] [NP [D the] [N′ [N soup]]]] [AdvP [Adv′ [Adv slowly]]]]]]]]]
+
+I02 test  The gardener waters the roses carefully every evening.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N gardener]]] [T′ [T Ø] [VP [V′ [V′ [V′ [V waters] [NP [D the] [N′ [N roses]]]] [AdvP [Adv′ [Adv carefully]]]] [NP [D every] [N′ [N evening]]]]]]]]]
+
+I03 dev  Amara often borrows my ladder.
+[CP [C′ [C Ø] [TP [NP [N′ [N Amara]]] [T′ [T Ø] [VP [V′ [AdvP [Adv′ [Adv often]]] [V′ [V borrows] [NP [D my] [N′ [N ladder]]]]]]]]]]
+
+I04 test  Our neighbours painted their fence yesterday.
+[CP [C′ [C Ø] [TP [NP [D our] [N′ [N neighbours]]] [T′ [T Ø] [VP [V′ [V′ [V painted] [NP [D their] [N′ [N fence]]]] [AdvP [Adv′ [Adv yesterday]]]]]]]]]
+
+I05 dev  The mechanic quickly replaced the flat tyre.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N mechanic]]] [T′ [T Ø] [VP [V′ [AdvP [Adv′ [Adv quickly]]] [V′ [V replaced] [NP [D the] [N′ [AdjP [Adj′ [Adj flat]]] [N′ [N tyre]]]]]]]]]]]
+
+I06 test  Leila will call her uncle tomorrow.
+[CP [C′ [C Ø] [TP [NP [N′ [N Leila]]] [T′ [T will] [VP [V′ [V′ [V call] [NP [D her] [N′ [N uncle]]]] [AdvP [Adv′ [Adv tomorrow]]]]]]]]]
+
+I07 dev  The children played quietly in the attic all afternoon.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N children]]] [T′ [T Ø] [VP [V′ [V′ [V′ [V′ [V played]] [AdvP [Adv′ [Adv quietly]]]] [PP [P′ [P in] [NP [D the] [N′ [N attic]]]]]] [NP [D all] [N′ [N afternoon]]]]]]]]]
+
+I08 test  Yesterday the bakery closed early.
+[CP [C′ [C Ø] [TP [AdvP [Adv′ [Adv yesterday]]] [TP [NP [D the] [N′ [N bakery]]] [T′ [T Ø] [VP [V′ [V′ [V closed]] [AdvP [Adv′ [Adv early]]]]]]]]]]
+
+I09 dev  After the storm, the farmers repaired the barn roof.
+[CP [C′ [C Ø] [TP [PP [P′ [P after] [NP [D the] [N′ [N storm]]]]] [TP [NP [D the] [N′ [N farmers]]] [T′ [T Ø] [VP [V′ [V repaired] [NP [D the] [N′ [N [N barn] [N roof]]]]]]]]]]]
+
+I10 test  Soon the kettle will boil.
+[CP [C′ [C Ø] [TP [AdvP [Adv′ [Adv soon]]] [TP [NP [D the] [N′ [N kettle]]] [T′ [T will] [VP [V′ [V boil]]]]]]]]
+
+I11 dev  We cancelled the picnic because the wind was fierce.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]] [T′ [T Ø] [VP [V′ [V′ [V cancelled] [NP [D the] [N′ [N picnic]]]] [CP [C′ [C because] [TP [NP [D the] [N′ [N wind]]] [T′ [T was] [VP [V′ [V t] [AdjP [Adj′ [Adj fierce]]]]]]]]]]]]]]]
+
+I12 test  Hana waters the ferns when the soil feels dry.
+[CP [C′ [C Ø] [TP [NP [N′ [N Hana]]] [T′ [T Ø] [VP [V′ [V′ [V waters] [NP [D the] [N′ [N ferns]]]] [CP [C′ [C when] [TP [NP [D the] [N′ [N soil]]] [T′ [T Ø] [VP [V′ [V feels] [AdjP [Adj′ [Adj dry]]]]]]]]]]]]]]]
+
+I13 dev  Although the bus was late, Dmitri arrived on time.
+[CP [C′ [C Ø] [TP [CP [C′ [C although] [TP [NP [D the] [N′ [N bus]]] [T′ [T was] [VP [V′ [V t] [AdjP [Adj′ [Adj late]]]]]]]]] [TP [NP [N′ [N Dmitri]]] [T′ [T Ø] [VP [V′ [V′ [V arrived]] [PP [P′ [P on] [NP [N′ [N time]]]]]]]]]]]]
+
+I14 test  If the rain stops, we will wash the car.
+[CP [C′ [C Ø] [TP [CP [C′ [C if] [TP [NP [D the] [N′ [N rain]]] [T′ [T Ø] [VP [V′ [V stops]]]]]]] [TP [NP [N′ [N we]]] [T′ [T will] [VP [V′ [V wash] [NP [D the] [N′ [N car]]]]]]]]]]
+
+I15 dev  The baby slept soundly in the car until the engine stopped.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N baby]]] [T′ [T Ø] [VP [V′ [V′ [V′ [V′ [V slept]] [AdvP [Adv′ [Adv soundly]]]] [PP [P′ [P in] [NP [D the] [N′ [N car]]]]]] [CP [C′ [C until] [TP [NP [D the] [N′ [N engine]]] [T′ [T Ø] [VP [V′ [V stopped]]]]]]]]]]]]]
+
+I16 test  Mateo always sweeps his stall before the market opens.
+[CP [C′ [C Ø] [TP [NP [N′ [N Mateo]]] [T′ [T Ø] [VP [V′ [V′ [AdvP [Adv′ [Adv always]]] [V′ [V sweeps] [NP [D his] [N′ [N stall]]]]] [CP [C′ [C before] [TP [NP [D the] [N′ [N market]]] [T′ [T Ø] [VP [V′ [V opens]]]]]]]]]]]]]
+
+I17 dev  Humming a tune, Farid peeled the potatoes.
+[CP [C′ [C Ø] [TP [CP [C′ [C Ø] [TP [NP PRO] [T′ [T Ø] [VP [V′ [V humming] [NP [D a] [N′ [N tune]]]]]]]]] [TP [NP [N′ [N Farid]]] [T′ [T Ø] [VP [V′ [V peeled] [NP [D the] [N′ [N potatoes]]]]]]]]]]
+
+I18 test  Last week our team lost two matches.
+[CP [C′ [C Ø] [TP [NP [N′ [AdjP [Adj′ [Adj last]]] [N′ [N week]]]] [TP [NP [D our] [N′ [N team]]] [T′ [T Ø] [VP [V′ [V lost] [NP [D two] [N′ [N matches]]]]]]]]]]
+
+I19 dev  Carrying a heavy basket, Ines crossed the square very slowly.
+[CP [C′ [C Ø] [TP [CP [C′ [C Ø] [TP [NP PRO] [T′ [T Ø] [VP [V′ [V carrying] [NP [D a] [N′ [AdjP [Adj′ [Adj heavy]]] [N′ [N basket]]]]]]]]]] [TP [NP [N′ [N Ines]]] [T′ [T Ø] [VP [V′ [V′ [V crossed] [NP [D the] [N′ [N square]]]] [AdvP [AdvP [Adv′ [Adv very]]] [Adv′ [Adv slowly]]]]]]]]]]
+
+I20 test  In the evenings, my grandfather usually reads in the kitchen after dinner.
+[CP [C′ [C Ø] [TP [PP [P′ [P in] [NP [D the] [N′ [N evenings]]]]] [TP [NP [D my] [N′ [N grandfather]]] [T′ [T Ø] [VP [V′ [V′ [V′ [AdvP [Adv′ [Adv usually]]] [V′ [V reads]]] [PP [P′ [P in] [NP [D the] [N′ [N kitchen]]]]]] [PP [P′ [P after] [NP [N′ [N dinner]]]]]]]]]]]]

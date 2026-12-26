@@ -1,0 +1,81 @@
+# Simple one-clause statements
+
+A01 dev  My little sister snores loudly.
+[CP [C′ [C Ø] [TP [NP [D my] [N′ [AdjP [Adj′ [Adj little]]] [N′ [N sister]]]]
+  [T′ [T Ø] [VP [V′ [V′ [V snores]] [AdvP [Adv′ [Adv loudly]]]]]]]]]
+
+A02 test  The old kettle hissed.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj old]]] [N′ [N kettle]]]]
+  [T′ [T Ø] [VP [V′ [V hissed]]]]]]]
+
+A03 dev  Priyanka waters the tomatoes every morning.
+[CP [C′ [C Ø] [TP [NP [N′ [N Priyanka]]]
+  [T′ [T Ø] [VP [V′ [V′ [V waters] [NP [D the] [N′ [N tomatoes]]]] [NP [D every] [N′ [N morning]]]]]]]]]
+
+A04 test  Our neighbour repairs bicycles in his garage.
+[CP [C′ [C Ø] [TP [NP [D our] [N′ [N neighbour]]]
+  [T′ [T Ø] [VP [V′ [V′ [V repairs] [NP [N′ [N bicycles]]]] [PP [P′ [P in] [NP [D his] [N′ [N garage]]]]]]]]]]]
+
+A05 dev  Those noisy ducks followed us home.
+[CP [C′ [C Ø] [TP [NP [D those] [N′ [AdjP [Adj′ [Adj noisy]]] [N′ [N ducks]]]]
+  [T′ [T Ø] [VP [V′ [V followed] [NP [N′ [N us]]] [AdvP [Adv′ [Adv home]]]]]]]]]
+
+A06 test  Yusuf handed the hungry child a warm bun.
+[CP [C′ [C Ø] [TP [NP [N′ [N Yusuf]]]
+  [T′ [T Ø] [VP [V′ [V handed] [NP [D the] [N′ [AdjP [Adj′ [Adj hungry]]] [N′ [N child]]]] [NP [D a] [N′ [AdjP [Adj′ [Adj warm]]] [N′ [N bun]]]]]]]]]]
+
+A07 dev  She sent her cousin a long letter.
+[CP [C′ [C Ø] [TP [NP [N′ [N she]]]
+  [T′ [T Ø] [VP [V′ [V sent] [NP [D her] [N′ [N cousin]]] [NP [D a] [N′ [AdjP [Adj′ [Adj long]]] [N′ [N letter]]]]]]]]]]
+
+A08 test  Anouk Ferreira sells ripe mangoes at the market.
+[CP [C′ [C Ø] [TP [NP [N′ [N [N Anouk] [N Ferreira]]]]
+  [T′ [T Ø] [VP [V′ [V′ [V sells] [NP [N′ [AdjP [Adj′ [Adj ripe]]] [N′ [N mangoes]]]]] [PP [P′ [P at] [NP [D the] [N′ [N market]]]]]]]]]]]
+
+A09 dev  The cat's tail knocked over a small glass.
+[CP [C′ [C Ø] [TP [NP [NP [D the] [N′ [N cat's]]] [N′ [N tail]]]
+  [T′ [T Ø] [VP [V′ [V knocked] [PP [P′ [P over]]] [NP [D a] [N′ [AdjP [Adj′ [Adj small]]] [N′ [N glass]]]]]]]]]]
+
+A10 test  Every student in the class owns a blue notebook.
+[CP [C′ [C Ø] [TP [NP [D every] [N′ [N′ [N student]] [PP [P′ [P in] [NP [D the] [N′ [N class]]]]]]]
+  [T′ [T Ø] [VP [V′ [V owns] [NP [D a] [N′ [AdjP [Adj′ [Adj blue]]] [N′ [N notebook]]]]]]]]]]
+
+A11 dev  He picked up the heavy crate of onions.
+[CP [C′ [C Ø] [TP [NP [N′ [N he]]]
+  [T′ [T Ø] [VP [V′ [V picked] [PP [P′ [P up]]] [NP [D the] [N′ [AdjP [Adj′ [Adj heavy]]] [N′ [N crate] [PP [P′ [P of] [NP [N′ [N onions]]]]]]]]]]]]]]
+
+A12 test  Several tired passengers slept on the night bus.
+[CP [C′ [C Ø] [TP [NP [D several] [N′ [AdjP [Adj′ [Adj tired]]] [N′ [N passengers]]]]
+  [T′ [T Ø] [VP [V′ [V′ [V slept]] [PP [P′ [P on] [NP [D the] [N′ [N [N night] [N bus]]]]]]]]]]]]
+
+A13 dev  We put the muddy boots by the kitchen door.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]]
+  [T′ [T Ø] [VP [V′ [V put] [NP [D the] [N′ [AdjP [Adj′ [Adj muddy]]] [N′ [N boots]]]] [PP [P′ [P by] [NP [D the] [N′ [N [N kitchen] [N door]]]]]]]]]]]]
+
+A14 test  Their clever puppy chews my left slipper every night.
+[CP [C′ [C Ø] [TP [NP [D their] [N′ [AdjP [Adj′ [Adj clever]]] [N′ [N puppy]]]]
+  [T′ [T Ø] [VP [V′ [V′ [V chews] [NP [D my] [N′ [AdjP [Adj′ [Adj left]]] [N′ [N slipper]]]]] [NP [D every] [N′ [N night]]]]]]]]]
+
+A15 dev  This recipe needs two large eggs and some flour.
+[CP [C′ [C Ø] [TP [NP [D this] [N′ [N recipe]]]
+  [T′ [T Ø] [VP [V′ [V needs] [NP [NP [D two] [N′ [AdjP [Adj′ [Adj large]]] [N′ [N eggs]]]] [Conj and] [NP [D some] [N′ [N flour]]]]]]]]]]
+
+A16 test  Ingrid quietly closed the greenhouse window.
+[CP [C′ [C Ø] [TP [NP [N′ [N Ingrid]]]
+  [T′ [T Ø] [VP [V′ [AdvP [Adv′ [Adv quietly]]] [V′ [V closed] [NP [D the] [N′ [N [N greenhouse] [N window]]]]]]]]]]]
+
+A17 dev  Amara walked her elderly aunt to the bus stop.
+[CP [C′ [C Ø] [TP [NP [N′ [N Amara]]]
+  [T′ [T Ø] [VP [V′ [V walked] [NP [D her] [N′ [AdjP [Adj′ [Adj elderly]]] [N′ [N aunt]]]] [PP [P′ [P to] [NP [D the] [N′ [N [N bus] [N stop]]]]]]]]]]]]
+
+A18 test  I lent Rashid my spare umbrella yesterday.
+[CP [C′ [C Ø] [TP [NP [N′ [N I]]]
+  [T′ [T Ø] [VP [V′ [V′ [V lent] [NP [N′ [N Rashid]]] [NP [D my] [N′ [AdjP [Adj′ [Adj spare]]] [N′ [N umbrella]]]]] [AdvP [Adv′ [Adv yesterday]]]]]]]]]
+
+A19 dev  No customer bought the expensive copper pan last week.
+[CP [C′ [C Ø] [TP [NP [D no] [N′ [N customer]]]
+  [T′ [T Ø] [VP [V′ [V′ [V bought] [NP [D the] [N′ [AdjP [Adj′ [Adj expensive]]] [N′ [N [N copper] [N pan]]]]]] [NP [N′ [AdjP [Adj′ [Adj last]]] [N′ [N week]]]]]]]]]]
+
+A20 test  Hana gave up sugar in January.
+[CP [C′ [C Ø] [TP [NP [N′ [N Hana]]]
+  [T′ [T Ø] [VP [V′ [V′ [V gave] [PP [P′ [P up]]] [NP [N′ [N sugar]]]] [PP [P′ [P in] [NP [N′ [N January]]]]]]]]]]]

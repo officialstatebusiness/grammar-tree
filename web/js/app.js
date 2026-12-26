@@ -434,6 +434,7 @@
     if (takesEmpty(n)) items.push('-', ...GT.EMPTY_WORDS.map(e => ({ label: 'Put ' + e.w + ' Under It', run: () => setEmptyWord(p, e.w) })));
     items.push('-');
     if (n.words.length) items.push({ label: 'Edit the Word…', run: () => startInline({ type: 'node', path: p }, 'word') });
+    if (n.words.length && S.doc.caption) items.push({ label: 'Guess the Tree Again (fix a word)…', run: () => GT.command('guessAgain') });
     const sp = splitInfo(p);
     if (sp) items.push({ label: 'Split into T ' + sp.t + ' and V ' + sp.v, run: () => splitTense(p) });
     items.push({ label: 'Start an Arrow Here', key: 'A', run: () => arrowFrom(p) });
@@ -1084,7 +1085,7 @@
     syncStyleFields();
     S.file = { name: (name || 'Untitled').replace(/\.(gtree|txt|json)$/i, ''), path: path || '' };
     S.sel = null; S.multi = []; S.fit = true; S.readable = true; S.fitKey = ''; S.hist = []; S.hi = -1; S.pickMany = false;
-    S.treeId = o.id || newId(); S.keep = !!o.keep;
+    S.treeId = o.id || newId(); S.keep = !!o.keep; S.guessed = null;
     leaveEmpty();
     setText(body, 'now');
     S.saved = o.saved !== undefined ? o.saved : snapshot();
@@ -1223,12 +1224,15 @@
   const titleFrom = s => GT.titleFrom(s);
   async function newFromSentence() {
     if (!(await confirmDiscard('starting a new tree'))) return;
-    let sentence = '';
+    await sentenceStep('');
+  }
+  /** Step 1: the sentence (filled in with `sentence`), then step 2; Back in step 2 comes back here. */
+  async function sentenceStep(sentence) {
     for (;;) {
       const kept = !S.empty && (S.keep || isDirty()) ? ' The tree you have now stays in <b>My trees</b> in the sidebar.' : '';
       const r = await sheet(`<div class="steps">Step 1 of 2</div><h2>New tree: type or paste the sentence</h2>
         <input class="big" id="sheetInput" aria-label="Sentence" placeholder="Type a sentence" value="${esc(sentence)}" autocomplete="off" spellcheck="false">
-        <p class="muted">Next you pick a shape for the tree (the app fills it in from your words), or build it yourself by tapping words.${kept}</p>`,
+        <p class="muted">Next the app draws the tree for it: check it and fix any word, or pick a quick shape or build it yourself.${kept}</p>`,
       [['cancel', 'Cancel'], ['blank', 'Empty tree (skeleton)'], ['next', 'Next', true]], 'sheetInput');
       if (r.v === 'blank') return loadDocument('Untitled', '', BLANK, { keep: true });
       if (r.v !== 'next') return;
@@ -1239,31 +1243,68 @@
   }
   const ROLE_COL = { subject: '#0a7aff', aux: '#d6409f', verb: '#e5484d', rest: '#30a46c', be: '#f76b15', ing: '#8e4ec6', ingRest: '#12a594', second: '#a18072', wh: '#b08800' };
   const STARTER_FOR = { wh: 'wh', control: 'control', modal: 'modal' };
-  function shapeStep(sentence) {
+  // word classes in the guess step: one colour each
+  const CLASS_COL = { N: '#0a7aff', V: '#e5484d', Aux: '#d6409f', D: '#30a46c', Adj: '#f76b15', Adv: '#8e4ec6', P: '#12a594', C: '#b08800', Conj: '#a18072', Neg: '#6e56cf' };
+  const guessNow = (sentence, fix) => { try { return GT.guessTree(sentence, Object.assign({ fix }, buildOpts())); } catch (e) { console.error(e); return null; } };
+  function shapeStep(sentence, start = {}) {
     return new Promise(res => {
       const toks = GT.tokens(sentence), guess = GT.guessRoles(toks, sentence), roles = guess.roles, info = guess.info;
-      // no shape is starred when none fits: then "Build it myself" is the suggestion
-      let tpl = guess.best === 'flat' ? (info.question ? 'question' : 'simple') : guess.best, active = null, text = '';
+      // the whole-tree guess, rebuilt each time the user fixes a word's class
+      const fix = Object.assign({}, start.fix || {});
+      let g = guessNow(sentence, fix), wordAt = null, kept = '';   // kept: why the last choice was not used
+      const guessOK = !!(g && g.text && !g.unsure);
+      // the guess is the suggestion when it found a whole tree; otherwise a shape, or "Build it myself" when none fits
+      let tpl = (start.guess || guessOK) ? 'guess' : guess.best === 'flat' ? (info.question ? 'question' : 'simple') : guess.best, active = null, text = '';
       const starters = info.starters.map(k => GT.SAMPLES.findIndex(x => x.key === STARTER_FOR[k])).filter(i => i >= 0);
       const back = $('sheet'), body = $('sheetBody');
       body.classList.add('wide');
       let picked = false;
+      const guessCard = () => `<button class="tplcard${tpl === 'guess' ? ' on' : ''}" data-tpl="guess" aria-label="Let the app guess the whole tree"><b>Guess the whole tree</b><em>any sentence</em>${guessOK ? '<span class="star">★ Suggested for this sentence</span>' : ''}<span>The app works out every word's class and the phrases. You check it and fix any word.</span></button>`;
+      const svgOf = t => { const L = GT.layout(GT.parse(t), GT.DEFAULT_STYLE); return GT.toSVG(L).replace(/ width="[^"]*" height="[^"]*"/, ` width="${L.width}" height="${L.height}" preserveAspectRatio="xMidYMid meet"`); };
+      const drawGuess = () => {
+        // the guess first; the quick shapes and "build it myself" stay one tap away, as a short row
+        let html = `<div class="steps">Step 2 of 2</div><h2>The app’s tree for “${esc(sentence)}”</h2>` +
+          '<div class="others"><span class="muted">Or instead:</span> ' + GT.TEMPLATES.map(t => `<button class="link" data-tpl="${t.id}" aria-label="Use the shape ${esc(t.name)} (${esc(t.term)})">${esc(t.name)}</button>`).join(' · ') +
+          ' · <button class="link" data-tpl="flat">Build it myself</button></div>';
+        if (kept) html += `<div class="warn" role="alert">${esc(kept)}</div>`;
+        if (!g || !g.text) html += '<div class="warn" role="alert">The app could not read these words. Try a shape, or build it yourself.</div>';
+        else if (g.unsure) html += '<div class="warn" role="alert">The app found no whole tree for these words, so the words it could not place are under “?”. Fix a word below, or pick a shape.</div>';
+        html += '<p class="muted">Each word shows the class the app gave it. If one is wrong, tap it and pick the right class: the tree is guessed again around your choice.</p><div class="words">' +
+          (g ? g.words : []).map((w, i) => { const c = CLASS_COL[w.role]; return `<button class="wchip${wordAt === i ? ' on' : ''}${w.fixed ? ' fixed' : ''}" data-gi="${i}" aria-label="Word ${esc(w.w)}, ${esc(w.label)}${w.fixed ? ', chosen by you' : ''}" aria-expanded="${wordAt === i}" style="${c ? `border-color:${c};background:${c}22` : 'opacity:.6'}">${esc(w.w)}<small>${esc(w.label)}${w.fixed ? ' ✓' : ''}</small></button>`; }).join('') + '</div>';
+        if (wordAt !== null && g && g.words[wordAt]) {
+          const w = g.words[wordAt];
+          html += `<div class="classes" role="group" aria-label="Class of ${esc(w.w)}"><span class="muted">“${esc(w.w)}” is a:</span> ` +
+            `<button class="role${fix[wordAt] ? '' : ' on'}" data-cls="">Let the app choose</button>` +
+            GT.GUESS_ROLES.map(r => `<button class="role${fix[wordAt] === r.role ? ' on' : ''}" data-cls="${r.role}"><i style="background:${CLASS_COL[r.role]}"></i>${esc(r.name)}</button>`).join('') + '</div>';
+        }
+        text = g && g.text ? g.text : '';
+        let prev = '<div class="muted">No tree yet.</div>';
+        if (text) { try { prev = svgOf(text); } catch (e) { text = ''; } }
+        html += `<div class="preview" aria-label="Preview of the tree">${prev}</div>
+          <div class="btnrow"><button data-v="back">Back</button><span class="spacer"></span><button data-v="cancel">Cancel</button><button data-v="make" class="primary"${text ? '' : ' disabled'}>Make Tree</button></div>`;
+        body.innerHTML = html;
+      };
+      // in the guess step, focus goes to Make Tree (so Enter makes the tree), or to the other choices when there is none
+      const guessFocus = () => body.querySelector('button.primary:not(:disabled)') || body.querySelector('.others button');
       const draw = () => {
+        if (tpl === 'guess') return drawGuess();
         const noFit = guess.best === 'flat' && !picked;      // nothing fits: Return builds it by tapping
         const T = GT.TEMPLATES.find(t => t.id === tpl), R = roles[tpl];
         if (!active || !T.roles.includes(active)) active = T.roles[0];
         const roleOf = i => T.roles.find(r => (R[r] || []).includes(i));
         let html = `<div class="steps">Step 2 of 2</div><h2>Pick a shape for “${esc(sentence)}”</h2>`;
         if (info.warning) html += `<div class="warn" role="alert">${esc(info.warning)}</div>`;
-        html += '<div class="tplcards">' +
-          GT.TEMPLATES.map(t => `<button class="tplcard${t.id === tpl ? ' on' : ''}" data-tpl="${t.id}" aria-label="Shape ${esc(t.name)} (${esc(t.term)})"><b>${esc(t.name)}</b><em>${esc(t.term)}</em>${t.id === guess.best ? '<span class="star">★ Suggested for this sentence</span>' : ''}<span>${esc(t.example)}</span></button>`).join('') +
-          `<button class="tplcard${guess.best === 'flat' ? ' sugg' : ''}" data-tpl="flat" aria-label="Build it myself"><b>Build it myself</b>${guess.best === 'flat' ? '<span class="star">★ Suggested for this sentence</span>' : ''}<span>Every word gets a label (“?” when the app does not know it). Tap words to group them into phrases.</span></button></div>`;
+        html += '<div class="tplcards">' + guessCard() +
+          GT.TEMPLATES.map(t => `<button class="tplcard${t.id === tpl ? ' on' : ''}" data-tpl="${t.id}" aria-label="Shape ${esc(t.name)} (${esc(t.term)})"><b>${esc(t.name)}</b><em>${esc(t.term)}</em>${t.id === guess.best && !guessOK ? '<span class="star">★ Suggested for this sentence</span>' : ''}<span>${esc(t.example)}</span></button>`).join('') +
+          `<button class="tplcard${guess.best === 'flat' && !guessOK ? ' sugg' : ''}" data-tpl="flat" aria-label="Build it myself"><b>Build it myself</b>${guess.best === 'flat' && !guessOK ? '<span class="star">★ Suggested for this sentence</span>' : ''}<span>Every word gets a label (“?” when the app does not know it). Tap words to group them into phrases.</span></button></div>`;
         if (starters.length) html += '<div class="starters"><span class="muted">Or start from a starter tree that may fit:</span> ' + starters.map(i => `<button class="link" data-starter="${i}">${esc(GT.SAMPLES[i].name)}</button>`).join(' · ') + '</div>';
         html += '<p class="muted">Check which words are which: tap a colour, then tap the words that belong to it.</p><div class="roles">' +
           T.roles.map(r => `<button class="role${r === active ? ' on' : ''}" data-role="${r}" aria-label="Part ${esc(GT.ROLE_NAMES[r])}"><i style="background:${ROLE_COL[r]}"></i>${esc(GT.ROLE_NAMES[r])}</button>`).join('') +
           '</div><div class="words">' +
           toks.map((t, i) => { const r = roleOf(i); return `<button class="wchip" data-wi="${i}" aria-label="Word ${esc(t.w)}" style="${r ? `border-color:${ROLE_COL[r]};background:${ROLE_COL[r]}22` : 'opacity:.6'}">${esc(t.w)}<small>${r ? esc(GT.ROLE_NAMES[r]) : 'not in tree'}</small></button>`; }).join('') + '</div>';
-        const b = GT.buildTemplate(tpl, toks, R, sentence, buildOpts());
+        // a shape that cannot take these words (an odd word read as an -ing verb) shows a message, not a broken dialog
+        let b;
+        try { b = GT.buildTemplate(tpl, toks, R, sentence, buildOpts()); } catch (e) { console.error(e); b = { text: '', missing: [] }; }
         text = b.text;
         let prev;
         if (b.missing.length) prev = `<div class="muted">Tap a word for: ${b.missing.map(r => esc(GT.ROLE_NAMES[r])).join(', ')}</div>`;
@@ -1277,14 +1318,21 @@
         body.innerHTML = html;
       };
       const key = e => {
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish('cancel'); }
-        else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON' && !e.target.closest('.btnrow'))) { e.preventDefault(); e.stopPropagation(); finish(guess.best === 'flat' && !picked ? 'flat' : 'make'); }
+        if (e.key === 'Escape' && tpl === 'guess' && wordAt !== null) {     // Escape closes the class list first
+          e.preventDefault(); e.stopPropagation(); const i = wordAt; wordAt = null; draw();
+          const el = body.querySelector(`[data-gi="${i}"]`); if (el) el.focus({ preventScroll: true });
+        } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish('cancel'); }
+        else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON' && !e.target.closest('.btnrow'))) { e.preventDefault(); e.stopPropagation(); finish(tpl !== 'guess' && guess.best === 'flat' && !picked ? 'flat' : 'make'); }
       };
       const finish = (v, arg) => {
         if (v === 'make' && !text) return;
         back.hidden = true; body.classList.remove('wide'); body.onclick = null;
         document.removeEventListener('keydown', key, true);
-        if (v === 'make') {
+        if (v === 'make' && tpl === 'guess') {
+          loadDocument(titleFrom(sentence), '', text, { keep: true });
+          S.guessed = { sentence, fix: Object.assign({}, fix) };   // for Guess Again
+          done('The app guessed this tree: check it. Tap any label to change it, or All Actions › Guess the Tree Again to fix a word’s class.', false);
+        } else if (v === 'make') {
           loadDocument(titleFrom(sentence), '', text, { keep: true });
           const T = GT.TEMPLATES.find(t => t.id === tpl);
           done('Tree made from the “' + T.name + '” shape. Tap any label to change it.', false);
@@ -1298,9 +1346,25 @@
       };
       body.onclick = e => {
         const t = e.target.closest('[data-tpl]');
-        const again = sel => { draw(); const el = body.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
-        if (t) { if (t.dataset.tpl === 'flat') finish('flat'); else { tpl = t.dataset.tpl; picked = true; again(`[data-tpl="${tpl}"]`); } return; }
+        const again = sel => { draw(); const el = sel ? body.querySelector(sel) : guessFocus(); if (el) el.focus({ preventScroll: true }); };
+        if (t) { if (t.dataset.tpl === 'flat') finish('flat'); else { tpl = t.dataset.tpl; picked = true; again(tpl === 'guess' ? null : `[data-tpl="${tpl}"]`); } return; }
         const st = e.target.closest('[data-starter]'); if (st) { finish('starter', +st.dataset.starter); return; }
+        const gw = e.target.closest('[data-gi]');
+        if (gw) { const i = +gw.dataset.gi; wordAt = wordAt === i ? null : i; again(wordAt === null ? `[data-gi="${i}"]` : '[data-cls].on'); return; }
+        const cl = e.target.closest('[data-cls]');
+        if (cl) {
+          const i = wordAt, before = g, had = fix[i];
+          if (cl.dataset.cls) fix[i] = cl.dataset.cls; else delete fix[i];
+          g = guessNow(sentence, fix); wordAt = null; kept = '';
+          // a class that leaves no whole tree: keep the last good guess rather than a row of "?"
+          if (cl.dataset.cls && (!g || g.unsure) && before && !before.unsure) {
+            if (had) fix[i] = had; else delete fix[i];
+            const name = (GT.GUESS_ROLES.find(r => r.role === cl.dataset.cls) || { name: '' }).name.replace(/\s*\(.*$/, '').toLowerCase();
+            kept = `No whole tree has “${before.words[i].w}” as a ${name}, so the app kept its last guess.`;
+            g = before;
+          }
+          again(`[data-gi="${i}"]`); return;
+        }
         const r = e.target.closest('[data-role]'); if (r) { active = r.dataset.role; again(`[data-role="${active}"]`); return; }
         const w = e.target.closest('[data-wi]');
         if (w) {
@@ -1315,8 +1379,17 @@
       back.hidden = false;
       draw();
       body.scrollTop = 0;
-      const first = body.querySelector(guess.best === 'flat' ? '.tplcard.sugg' : '.tplcard.on'); if (first) first.focus({ preventScroll: true });
+      const first = tpl === 'guess' ? guessFocus() : body.querySelector(guess.best === 'flat' ? '.tplcard.sugg' : '.tplcard.on');
+      if (first) first.focus({ preventScroll: true });
     });
+  }
+  /** Step 2 again, in guess mode, for the sentence of the tree that is open (its caption), keeping the word classes fixed so far. */
+  async function guessAgain() {
+    const sentence = (S.doc && S.doc.caption || '').replace(/^surface form:\s*/i, '').trim() || (S.guessed ? S.guessed.sentence : '');
+    if (!sentence || !GT.tokens(sentence).length) return hint('This tree has no sentence under it to guess from: use New Tree from a Sentence');
+    const fix = S.guessed && S.guessed.sentence === sentence ? S.guessed.fix : {};
+    if (!(await confirmDiscard('guessing the tree again'))) return;
+    if ((await shapeStep(sentence, { guess: true, fix })) === 'back') await sentenceStep(sentence);
   }
   function startFlat(sentence, info) {
     loadDocument(titleFrom(sentence), '', GT.flatTree(GT.tokens(sentence), sentence, info || {}), { keep: true });
@@ -1327,7 +1400,7 @@
     const it = (label, cmd, key) => ({ label, key, run: () => GT.command(cmd) });
     openMenu($('actionsBtn'), [
       { head: 'Help' }, it('Help: what the labels mean', 'help', 'F1'), it('Show Quick Tips', 'showTips'),
-      '-', { head: 'File' }, it('New Tree from a Sentence…', 'newFromSentence', K + 'N'), it('New Empty Tree (skeleton)', 'newBlank'), it('Open a File…', 'open', K + 'O'),
+      '-', { head: 'File' }, it('New Tree from a Sentence…', 'newFromSentence', K + 'N'), it('Guess the Tree Again (fix a word)…', 'guessAgain'), it('New Empty Tree (skeleton)', 'newBlank'), it('Open a File…', 'open', K + 'O'),
       it('Save the Tree…', 'save', K + 'S'), it('Save As…', 'saveAs', K + '⇧S'), it('Save as PDF (for a teacher)…', 'exportPDF', K + '⇧E'),
       it('Save as Picture (PNG)…', 'exportPNG', K + 'E'), it('Save as Picture (PNG), extra sharp…', 'exportPNG600'), it('Save as Drawing (SVG)…', 'exportSVG'), it('Copy as Picture', 'copyImage'),
       '-', { head: 'Tree' }, it('Change Label…', 'rename', 'Return'), it('Make Phrase from Selection…', 'group', 'G'), it('Select Several (on/off)', 'selectSeveral'), it('Select the Next Word Too', 'extendRight', '⇧→'), it('Select the Word Before Too', 'extendLeft', '⇧←'), it('Add Node Under…', 'addChild', 'U'),
@@ -1356,7 +1429,7 @@
     addChild: ops.addChild, addSibling: ops.addSibling, wrap: ops.wrap, delete: ops.delete, lift: ops.lift,
     extendRight: () => extend(1), extendLeft: () => extend(-1),
     moveLeft: ops.moveLeft, moveRight: ops.moveRight, deleteArrow: ops.deleteArrow, rename: ops.rename, group: ops.group,
-    newFromSentence, actionsMenu, newBlank: async () => { if (await confirmDiscard('starting a new tree')) loadDocument('Untitled', '', BLANK, { keep: true }); },
+    newFromSentence, guessAgain, actionsMenu, newBlank: async () => { if (await confirmDiscard('starting a new tree')) loadDocument('Untitled', '', BLANK, { keep: true }); },
     sample: n => openSample(+n - 1), insert: t => insertText(t), selectAll: () => { if (S.doc) { S.sel = { type: 'node', path: [] }; render(); } },
     deselect: () => { S.sel = null; S.multi = []; setArrowMode(false); },
     toggleAdvanced: () => { const on = document.documentElement.classList.toggle('advanced'); $('advBtn').classList.toggle('on', on); if (S.fit) render(); keepSoon(); sendDragRects(); if (on) hint('Advanced: type labelled brackets below. Notation help explains the signs.'); },

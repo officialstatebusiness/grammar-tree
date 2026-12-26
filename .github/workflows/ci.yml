@@ -1,9 +1,17 @@
 name: CI
 
+# Pull requests and main only: a push to a branch with an open pull request would otherwise run everything twice,
+# and the Mac job waits for a shared macOS runner
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+# a newer push to the same pull request replaces a run still in progress
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -30,6 +38,7 @@ jobs:
       - name: Check the Linux shell and the shell scripts
         run: |
           python3 -m py_compile linux/grammartree.py
+          python3 tests/test_safefile.py
           bash -n build.sh
           bash -n linux/install.sh
       - name: Keep the exported trees
@@ -42,9 +51,28 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  ui:
+    name: The guess step in a browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Playwright drives the test browser only; it is not part of the app
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Browser test
+        run: node tests/ui.test.js
+        env:
+          UI_TEST: required
+
   mac:
     name: Build the Mac shell
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - name: Compile

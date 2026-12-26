@@ -1,7 +1,7 @@
 /* Grammar Tree — talking to the desktop shell around the page.
  *
  * One small message protocol for every platform:
- *   Mac (WKWebView) and Linux (WebKitGTK): window.webkit.messageHandlers.gt.postMessage(msg)
+ *   Mac and Linux (the system web view): window.webkit.messageHandlers.gt.postMessage(msg)
  *   Windows (WebView2):                     window.chrome.webview.postMessage(msg)
  *   plain browser:                          no shell; downloads and a file picker instead
  * The shell answers by calling GT.hostReply(id, result) and sends menu commands with GT.command(name).

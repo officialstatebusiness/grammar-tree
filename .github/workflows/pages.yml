@@ -1,0 +1,47 @@
+name: Web version
+
+# Publishes web/ as a static site. With no desktop shell around it, the app uses its plain-browser mode
+# (web/js/host.js): downloads instead of save dialogs, a file picker to open.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one deployment at a time; a running deployment is allowed to finish
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # ci.yml runs these on the same push; running them here too means a broken main is never published
+      - name: Test before publishing
+        run: |
+          node tests/test.js "$RUNNER_TEMP/check"
+          for f in tests/*.test.js; do node "$f"; done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # only the job that publishes gets permission to
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
