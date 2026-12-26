@@ -1,0 +1,62 @@
+# C: Prepositional phrases
+
+C01 dev  Nadia put the clean plates on the highest shelf.
+[CP [C′ [C Ø] [TP [NP [N′ [N Nadia]]] [T′ [T Ø] [VP [V′ [V put] [NP [D the] [N′ [AdjP [Adj′ [Adj clean]]] [N′ [N plates]]]] [PP [P′ [P on] [NP [D the] [N′ [AdjP [Adj′ [Adj highest]]] [N′ [N shelf]]]]]]]]]]]]
+
+C02 test  My uncle relies on an old bicycle for his errands.
+[CP [C′ [C Ø] [TP [NP [D my] [N′ [N uncle]]] [T′ [T Ø] [VP [V′ [V′ [V relies] [PP [P′ [P on] [NP [D an] [N′ [AdjP [Adj′ [Adj old]]] [N′ [N bicycle]]]]]]] [PP [P′ [P for] [NP [D his] [N′ [N errands]]]]]]]]]]]
+
+C03 dev  The children walked to the library after lunch.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N children]]] [T′ [T Ø] [VP [V′ [V′ [V walked] [PP [P′ [P to] [NP [D the] [N′ [N library]]]]]] [PP [P′ [P after] [NP [N′ [N lunch]]]]]]]]]]]
+
+C04 test  Tomasz listens to the radio in the kitchen.
+[CP [C′ [C Ø] [TP [NP [N′ [N Tomasz]]] [T′ [T Ø] [VP [V′ [V′ [V listens] [PP [P′ [P to] [NP [D the] [N′ [N radio]]]]]] [PP [P′ [P in] [NP [D the] [N′ [N kitchen]]]]]]]]]]]
+
+C05 dev  A grey cat climbed onto the roof of the shed.
+[CP [C′ [C Ø] [TP [NP [D a] [N′ [AdjP [Adj′ [Adj grey]]] [N′ [N cat]]]] [T′ [T Ø] [VP [V′ [V climbed] [PP [P′ [P onto] [NP [D the] [N′ [N roof] [PP [P′ [P of] [NP [D the] [N′ [N shed]]]]]]]]]]]]]]]
+
+C06 test  Priya gave a jar of honey to her neighbour.
+[CP [C′ [C Ø] [TP [NP [N′ [N Priya]]] [T′ [T Ø] [VP [V′ [V gave] [NP [D a] [N′ [N jar] [PP [P′ [P of] [NP [N′ [N honey]]]]]]] [PP [P′ [P to] [NP [D her] [N′ [N neighbour]]]]]]]]]]]
+
+C07 dev  The cost of the repair depends on the age of the boiler.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N cost] [PP [P′ [P of] [NP [D the] [N′ [N repair]]]]]]] [T′ [T Ø] [VP [V′ [V depends] [PP [P′ [P on] [NP [D the] [N′ [N age] [PP [P′ [P of] [NP [D the] [N′ [N boiler]]]]]]]]]]]]]]]
+
+C08 test  After dinner, Kofi went outside.
+[CP [C′ [C Ø] [TP [PP [P′ [P after] [NP [N′ [N dinner]]]]] [TP [NP [N′ [N Kofi]]] [T′ [T Ø] [VP [V′ [V went] [PP [P′ [P outside]]]]]]]]]]
+
+C09 dev  The bus to the harbour leaves at noon.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N bus]] [PP [P′ [P to] [NP [D the] [N′ [N harbour]]]]]]] [T′ [T Ø] [VP [V′ [V′ [V leaves]] [PP [P′ [P at] [NP [N′ [N noon]]]]]]]]]]]
+
+C10 test  Mei came back before sunset.
+[CP [C′ [C Ø] [TP [NP [N′ [N Mei]]] [T′ [T Ø] [VP [V′ [V′ [V came] [PP [P′ [P back]]]] [PP [P′ [P before] [NP [N′ [N sunset]]]]]]]]]]]
+
+C11 dev  Lucas picked up the broken umbrella near the gate.
+[CP [C′ [C Ø] [TP [NP [N′ [N Lucas]]] [T′ [T Ø] [VP [V′ [V′ [V picked] [PP [P′ [P up]]] [NP [D the] [N′ [AdjP [Adj′ [Adj broken]]] [N′ [N umbrella]]]]] [PP [P′ [P near] [NP [D the] [N′ [N gate]]]]]]]]]]]
+
+C12 test  The twins hid their boots under the bed in the spare room.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N twins]]] [T′ [T Ø] [VP [V′ [V′ [V hid] [NP [D their] [N′ [N boots]]]] [PP [P′ [P under] [NP [D the] [N′ [N′ [N bed]] [PP [P′ [P in] [NP [D the] [N′ [AdjP [Adj′ [Adj spare]]] [N′ [N room]]]]]]]]]]]]]]]]
+
+C13 dev  Amara waited for the ferry with her sister.
+[CP [C′ [C Ø] [TP [NP [N′ [N Amara]]] [T′ [T Ø] [VP [V′ [V′ [V waited] [PP [P′ [P for] [NP [D the] [N′ [N ferry]]]]]] [PP [P′ [P with] [NP [D her] [N′ [N sister]]]]]]]]]]]
+
+C14 test  The painter hung his ladder on the back of the door.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N painter]]] [T′ [T Ø] [VP [V′ [V hung] [NP [D his] [N′ [N ladder]]] [PP [P′ [P on] [NP [D the] [N′ [N back] [PP [P′ [P of] [NP [D the] [N′ [N door]]]]]]]]]]]]]]]
+
+C15 dev  In the evening, Hassan walks his dog along the river.
+[CP [C′ [C Ø] [TP [PP [P′ [P in] [NP [D the] [N′ [N evening]]]]] [TP [NP [N′ [N Hassan]]] [T′ [T Ø] [VP [V′ [V′ [V walks] [NP [D his] [N′ [N dog]]]] [PP [P′ [P along] [NP [D the] [N′ [N river]]]]]]]]]]]]
+
+C16 test  The recipe in the blue folder belongs to my aunt.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N recipe]] [PP [P′ [P in] [NP [D the] [N′ [AdjP [Adj′ [Adj blue]]] [N′ [N folder]]]]]]]] [T′ [T Ø] [VP [V′ [V belongs] [PP [P′ [P to] [NP [D my] [N′ [N aunt]]]]]]]]]]]
+
+C17 dev  We ate soup from wooden bowls at the market on Sunday.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]] [T′ [T Ø] [VP [V′ [V′ [V′ [V′ [V ate] [NP [N′ [N soup]]]] [PP [P′ [P from] [NP [N′ [AdjP [Adj′ [Adj wooden]]] [N′ [N bowls]]]]]]] [PP [P′ [P at] [NP [D the] [N′ [N market]]]]]] [PP [P′ [P on] [NP [N′ [N Sunday]]]]]]]]]]]
+
+C18 test  Elif lent her spare key to the tenant on the upper floor.
+[CP [C′ [C Ø] [TP [NP [N′ [N Elif]]] [T′ [T Ø] [VP [V′ [V lent] [NP [D her] [N′ [AdjP [Adj′ [Adj spare]]] [N′ [N key]]]] [PP [P′ [P to] [NP [D the] [N′ [N′ [N tenant]] [PP [P′ [P on] [NP [D the] [N′ [AdjP [Adj′ [Adj upper]]] [N′ [N floor]]]]]]]]]]]]]]]]
+
+C19 dev  The frog jumped into the pond from a flat stone.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N frog]]] [T′ [T Ø] [VP [V′ [V′ [V jumped] [PP [P′ [P into] [NP [D the] [N′ [N pond]]]]]] [PP [P′ [P from] [NP [D a] [N′ [AdjP [Adj′ [Adj flat]]] [N′ [N stone]]]]]]]]]]]]
+
+C20 test  Diego fixed the leak under the sink with a roll of tape.
+[CP [C′ [C Ø] [TP [NP [N′ [N Diego]]] [T′ [T Ø] [VP [V′ [V′ [V fixed] [NP [D the] [N′ [N′ [N leak]] [PP [P′ [P under] [NP [D the] [N′ [N sink]]]]]]]] [PP [P′ [P with] [NP [D a] [N′ [N roll] [PP [P′ [P of] [NP [N′ [N tape]]]]]]]]]]]]]]]
+

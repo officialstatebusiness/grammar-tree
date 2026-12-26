@@ -1,0 +1,61 @@
+# Mixed everyday sentences
+
+J01 dev  The girl who sits beside me has borrowed my red pencil twice.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N girl]] [CP [NP [N′ [N who]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V′ [V sits]] [PP [P′ [P beside] [NP [N′ [N me]]]]]]]]]]]]] [T′ [T has] [VP [V′ [V′ [V borrowed] [NP [D my] [N′ [AdjP [Adj′ [Adj red]]] [N′ [N pencil]]]]] [AdvP [Adv′ [Adv twice]]]]]]]]]
+
+J02 test  My brother said that the shop on the corner sells fresh bread.
+[CP [C′ [C Ø] [TP [NP [D my] [N′ [N brother]]] [T′ [T Ø] [VP [V′ [V said] [CP [C′ [C that] [TP [NP [D the] [N′ [N′ [N shop]] [PP [P′ [P on] [NP [D the] [N′ [N corner]]]]]]] [T′ [T Ø] [VP [V′ [V sells] [NP [N′ [AdjP [Adj′ [Adj fresh]]] [N′ [N bread]]]]]]]]]]]]]]]]
+
+J03 dev  Put the wet towels in the basket under the sink.
+[CP [C′ [C Ø] [TP [NP Ø] [T′ [T Ø] [VP [V′ [V put] [NP [D the] [N′ [AdjP [Adj′ [Adj wet]]] [N′ [N towels]]]] [PP [P′ [P in] [NP [D the] [N′ [N′ [N basket]] [PP [P′ [P under] [NP [D the] [N′ [N sink]]]]]]]]]]]]]]]
+
+J04 test  Omar's cousin repairs old bicycles in his garage on weekends.
+[CP [C′ [C Ø] [TP [NP [NP [N′ [N Omar's]]] [N′ [N cousin]]] [T′ [T Ø] [VP [V′ [V′ [V′ [V repairs] [NP [N′ [AdjP [Adj′ [Adj old]]] [N′ [N bicycles]]]]] [PP [P′ [P in] [NP [D his] [N′ [N garage]]]]]] [PP [P′ [P on] [NP [N′ [N weekends]]]]]]]]]]]
+
+J05 dev  Her plans change daily.
+[CP [C′ [C Ø] [TP [NP [D her] [N′ [N plans]]] [T′ [T Ø] [VP [V′ [V′ [V change]] [AdvP [Adv′ [Adv daily]]]]]]]]]
+
+J06 test  The workers watch the clock.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N workers]]] [T′ [T Ø] [VP [V′ [V watch] [NP [D the] [N′ [N clock]]]]]]]]]
+
+J07 dev  The bus that we usually catch was cancelled this morning.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N bus]] [CP [C′ [C that] [TP [NP [N′ [N we]]] [T′ [T Ø] [VP [V′ [AdvP [Adv′ [Adv usually]]] [V′ [V catch] [NP t]]]]]]]]]] [T′ [T was] [VP [V′ [V′ [V cancelled]] [NP [D this] [N′ [N morning]]]]]]]]]
+
+J08 test  Yuki's little sister can already swim across the whole pool.
+[CP [C′ [C Ø] [TP [NP [NP [N′ [N Yuki's]]] [N′ [AdjP [Adj′ [Adj little]]] [N′ [N sister]]]] [T′ [T can] [VP [V′ [AdvP [Adv′ [Adv already]]] [V′ [V swim] [PP [P′ [P across] [NP [D the] [N′ [AdjP [Adj′ [Adj whole]]] [N′ [N pool]]]]]]]]]]]]]
+
+J09 dev  Remember to water the tomatoes before you leave for school.
+[CP [C′ [C Ø] [TP [NP Ø] [T′ [T Ø] [VP [V′ [V remember] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V′ [V water] [NP [D the] [N′ [N tomatoes]]]] [CP [C′ [C before] [TP [NP [N′ [N you]]] [T′ [T Ø] [VP [V′ [V′ [V leave]] [PP [P′ [P for] [NP [N′ [N school]]]]]]]]]]]]]]]]]]]]]]]
+
+J10 test  Rashid is going to fix the broken gate after lunch.
+[CP [C′ [C Ø] [TP [NP [N′ [N Rashid]]] [T′ [T is] [VP [V′ [V going] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP [V′ [V′ [V fix] [NP [D the] [N′ [AdjP [Adj′ [Adj broken]]] [N′ [N gate]]]]] [PP [P′ [P after] [NP [N′ [N lunch]]]]]]]]]]]]]]]]]
+
+J11 dev  The old dog sleeps while the cat chases moths in the garden.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj old]]] [N′ [N dog]]]] [T′ [T Ø] [VP [V′ [V′ [V sleeps]] [CP [C′ [C while] [TP [NP [D the] [N′ [N cat]]] [T′ [T Ø] [VP [V′ [V′ [V chases] [NP [N′ [N moths]]]] [PP [P′ [P in] [NP [D the] [N′ [N garden]]]]]]]]]]]]]]]]]
+
+J12 test  Our teacher wants us to bring some old newspapers for the art project.
+[CP [C′ [C Ø] [TP [NP [D our] [N′ [N teacher]]] [T′ [T Ø] [VP [V′ [V wants] [CP [C′ [C Ø] [TP [NP [N′ [N us]]] [T′ [T to] [VP [V′ [V′ [V bring] [NP [D some] [N′ [AdjP [Adj′ [Adj old]]] [N′ [N newspapers]]]]] [PP [P′ [P for] [NP [D the] [N′ [N [N art] [N project]]]]]]]]]]]]]]]]]]
+
+J13 dev  Hang your coat on the hook behind the kitchen door.
+[CP [C′ [C Ø] [TP [NP Ø] [T′ [T Ø] [VP [V′ [V hang] [NP [D your] [N′ [N coat]]] [PP [P′ [P on] [NP [D the] [N′ [N′ [N hook]] [PP [P′ [P behind] [NP [D the] [N′ [N [N kitchen] [N door]]]]]]]]]]]]]]]]
+
+J14 test  We could not find the key that my aunt had hidden.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]] [T′ [T could] [NegP [Neg′ [Neg not] [VP [V′ [V find] [NP [D the] [N′ [N′ [N key]] [CP [C′ [C that] [TP [NP [D my] [N′ [N aunt]]] [T′ [T had] [VP [V′ [V hidden] [NP t]]]]]]]]]]]]]]]]]
+
+J15 dev  The price of apples has risen again.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N price] [PP [P′ [P of] [NP [N′ [N apples]]]]]]] [T′ [T has] [VP [V′ [V′ [V risen]] [AdvP [Adv′ [Adv again]]]]]]]]]
+
+J16 test  Feed the rabbit and clean its cage before dinner.
+[CP [C′ [C Ø] [TP [NP Ø] [T′ [T′ [T Ø] [VP [V′ [V feed] [NP [D the] [N′ [N rabbit]]]]]] [Conj and] [T′ [T Ø] [VP [V′ [V′ [V clean] [NP [D its] [N′ [N cage]]]] [PP [P′ [P before] [NP [N′ [N dinner]]]]]]]]]]]]
+
+J17 dev  The nurses book their holidays early.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N nurses]]] [T′ [T Ø] [VP [V′ [V′ [V book] [NP [D their] [N′ [N holidays]]]] [AdvP [Adv′ [Adv early]]]]]]]]]
+
+J18 test  Everyone thinks that Priya will win the baking contest on Saturday.
+[CP [C′ [C Ø] [TP [NP [N′ [N everyone]]] [T′ [T Ø] [VP [V′ [V thinks] [CP [C′ [C that] [TP [NP [N′ [N Priya]]] [T′ [T will] [VP [V′ [V′ [V win] [NP [D the] [N′ [N [N baking] [N contest]]]]] [PP [P′ [P on] [NP [N′ [N Saturday]]]]]]]]]]]]]]]]]
+
+J19 dev  The man who sells flowers near the station gave me a free rose.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N man]] [CP [NP [N′ [N who]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V′ [V sells] [NP [N′ [N flowers]]]] [PP [P′ [P near] [NP [D the] [N′ [N station]]]]]]]]]]]]] [T′ [T Ø] [VP [V′ [V gave] [NP [N′ [N me]]] [NP [D a] [N′ [AdjP [Adj′ [Adj free]]] [N′ [N rose]]]]]]]]]]
+
+J20 test  Since the lift does not work, we must use the stairs today.
+[CP [C′ [C Ø] [TP [CP [C′ [C since] [TP [NP [D the] [N′ [N lift]]] [T′ [T does] [NegP [Neg′ [Neg not] [VP [V′ [V work]]]]]]]]] [TP [NP [N′ [N we]]] [T′ [T must] [VP [V′ [V′ [V use] [NP [D the] [N′ [N stairs]]]] [AdvP [Adv′ [Adv today]]]]]]]]]]

@@ -1,0 +1,86 @@
+# Relative clauses (guide rules 24-27).
+
+G01 dev  The woman who repairs our roof keeps bees.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N woman]] [CP [NP [N′ [N who]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V repairs] [NP [D our] [N′ [N roof]]]]]]]]]]]
+  [T′ [T Ø] [VP [V′ [V keeps] [NP [N′ [N bees]]]]]]]]]
+
+G02 test  Yusuf found the glove that his sister dropped.
+[CP [C′ [C Ø] [TP [NP [N′ [N Yusuf]]]
+  [T′ [T Ø] [VP [V′ [V found] [NP [D the] [N′ [N′ [N glove]] [CP [C′ [C that] [TP [NP [D his] [N′ [N sister]]] [T′ [T Ø] [VP [V′ [V dropped] [NP t]]]]]]]]]]]]]]]
+
+G03 dev  The soup that Mei cooked looks wonderful.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N soup]] [CP [C′ [C that] [TP [NP [N′ [N Mei]]] [T′ [T Ø] [VP [V′ [V cooked] [NP t]]]]]]]]]
+  [T′ [T Ø] [VP [V′ [V looks] [AdjP [Adj′ [Adj wonderful]]]]]]]]]
+
+G04 test  We thanked the driver who waited for us.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]]
+  [T′ [T Ø] [VP [V′ [V thanked] [NP [D the] [N′ [N′ [N driver]] [CP [NP [N′ [N who]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V waited] [PP [P′ [P for] [NP [N′ [N us]]]]]]]]]]]]]]]]]]]
+
+G05 dev  The kite Arjun built flew across the field.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N kite]] [CP [C′ [C Ø] [TP [NP [N′ [N Arjun]]] [T′ [T Ø] [VP [V′ [V built] [NP t]]]]]]]]]
+  [T′ [T Ø] [VP [V′ [V flew] [PP [P′ [P across] [NP [D the] [N′ [N field]]]]]]]]]]]
+
+G06 test  Ingrid borrowed a ladder from the man whom she trusts.
+[CP [C′ [C Ø] [TP [NP [N′ [N Ingrid]]]
+  [T′ [T Ø] [VP [V′ [V′ [V borrowed] [NP [D a] [N′ [N ladder]]]]
+    [PP [P′ [P from] [NP [D the] [N′ [N′ [N man]] [CP [NP [N′ [N whom]]] [C′ [C Ø] [TP [NP [N′ [N she]]] [T′ [T Ø] [VP [V′ [V trusts] [NP t]]]]]]]]]]]]]]]]]
+
+G07 dev  The bus which stops near our gate is late.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N bus]] [CP [NP [N′ [N which]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V′ [V stops]] [PP [P′ [P near] [NP [D our] [N′ [N gate]]]]]]]]]]]]]
+  [T′ [T is] [VP [V′ [V t] [AdjP [Adj′ [Adj late]]]]]]]]]
+
+G08 test  My neighbour has a parrot that can count.
+[CP [C′ [C Ø] [TP [NP [D my] [N′ [N neighbour]]]
+  [T′ [T Ø] [VP [V′ [V has] [NP [D a] [N′ [N′ [N parrot]] [CP [C′ [C that] [TP [NP t] [T′ [T can] [VP [V′ [V count]]]]]]]]]]]]]]]
+
+G09 dev  The children fed the goat that was chewing the fence.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N children]]]
+  [T′ [T Ø] [VP [V′ [V fed] [NP [D the] [N′ [N′ [N goat]] [CP [C′ [C that] [TP [NP t] [T′ [T was] [VP [V′ [V chewing] [NP [D the] [N′ [N fence]]]]]]]]]]]]]]]]]
+
+G10 test  Hana stood beside the boy who was holding the umbrella.
+[CP [C′ [C Ø] [TP [NP [N′ [N Hana]]]
+  [T′ [T Ø] [VP [V′ [V′ [V stood]]
+    [PP [P′ [P beside] [NP [D the] [N′ [N′ [N boy]] [CP [NP [N′ [N who]]] [C′ [C Ø] [TP [NP t] [T′ [T was] [VP [V′ [V holding] [NP [D the] [N′ [N umbrella]]]]]]]]]]]]]]]]]]]
+
+G11 dev  The bench that we sat on was wet.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N bench]] [CP [C′ [C that] [TP [NP [N′ [N we]]] [T′ [T Ø] [VP [V′ [V′ [V sat]] [PP [P′ [P on] [NP t]]]]]]]]]]]
+  [T′ [T was] [VP [V′ [V t] [AdjP [Adj′ [Adj wet]]]]]]]]]
+
+G12 test  The jacket Zofia wanted was too small.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N jacket]] [CP [C′ [C Ø] [TP [NP [N′ [N Zofia]]] [T′ [T Ø] [VP [V′ [V wanted] [NP t]]]]]]]]]
+  [T′ [T was] [VP [V′ [V t] [AdjP [AdvP [Adv′ [Adv too]]] [Adj′ [Adj small]]]]]]]]]
+
+G13 dev  I know a man who has been painting the same boat for years.
+[CP [C′ [C Ø] [TP [NP [N′ [N I]]]
+  [T′ [T Ø] [VP [V′ [V know] [NP [D a] [N′ [N′ [N man]] [CP [NP [N′ [N who]]] [C′ [C Ø] [TP [NP t]
+    [T′ [T has] [AuxP [Aux′ [Aux been] [VP [V′ [V′ [V painting] [NP [D the] [N′ [AdjP [Adj′ [Adj same]]] [N′ [N boat]]]]] [PP [P′ [P for] [NP [N′ [N years]]]]]]]]]]]]]]]]]]]]]
+
+G14 test  The teacher praised the poem which the youngest pupil had written.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N teacher]]]
+  [T′ [T Ø] [VP [V′ [V praised] [NP [D the] [N′ [N′ [N poem]] [CP [NP [N′ [N which]]] [C′ [C Ø] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj youngest]]] [N′ [N pupil]]]]
+    [T′ [T had] [VP [V′ [V written] [NP t]]]]]]]]]]]]]]]
+
+G15 dev  The shop that sells seeds will close in March.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N shop]] [CP [C′ [C that] [TP [NP t] [T′ [T Ø] [VP [V′ [V sells] [NP [N′ [N seeds]]]]]]]]]]]
+  [T′ [T will] [VP [V′ [V′ [V close]] [PP [P′ [P in] [NP [N′ [N March]]]]]]]]]]]
+
+G16 test  Everyone who came to the picnic brought a blanket.
+[CP [C′ [C Ø] [TP [NP [N′ [N′ [N everyone]] [CP [NP [N′ [N who]]] [C′ [C Ø] [TP [NP t] [T′ [T Ø] [VP [V′ [V came] [PP [P′ [P to] [NP [D the] [N′ [N picnic]]]]]]]]]]]]]
+  [T′ [T Ø] [VP [V′ [V brought] [NP [D a] [N′ [N blanket]]]]]]]]]
+
+G17 dev  Kofi is the player whom the coach chose first.
+[CP [C′ [C Ø] [TP [NP [N′ [N Kofi]]]
+  [T′ [T is] [VP [V′ [V t] [NP [D the] [N′ [N′ [N player]] [CP [NP [N′ [N whom]]] [C′ [C Ø] [TP [NP [D the] [N′ [N coach]]]
+    [T′ [T Ø] [VP [V′ [V′ [V chose] [NP t]] [AdvP [Adv′ [Adv first]]]]]]]]]]]]]]]]]
+
+G18 test  The recipe my aunt sent me uses three eggs.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N recipe]] [CP [C′ [C Ø] [TP [NP [D my] [N′ [N aunt]]] [T′ [T Ø] [VP [V′ [V sent] [NP [N′ [N me]]] [NP t]]]]]]]]]
+  [T′ [T Ø] [VP [V′ [V uses] [NP [D three] [N′ [N eggs]]]]]]]]]
+
+G19 dev  The shelf that Ana put the jar on is loose.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N shelf]] [CP [C′ [C that] [TP [NP [N′ [N Ana]]] [T′ [T Ø] [VP [V′ [V put] [NP [D the] [N′ [N jar]]] [PP [P′ [P on] [NP t]]]]]]]]]]]
+  [T′ [T is] [VP [V′ [V t] [AdjP [Adj′ [Adj loose]]]]]]]]]
+
+G20 test  The dog that barked at the postman belongs to Sven.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N dog]] [CP [C′ [C that] [TP [NP t] [T′ [T Ø] [VP [V′ [V′ [V barked]] [PP [P′ [P at] [NP [D the] [N′ [N postman]]]]]]]]]]]]]
+  [T′ [T Ø] [VP [V′ [V belongs] [PP [P′ [P to] [NP [N′ [N Sven]]]]]]]]]]]
