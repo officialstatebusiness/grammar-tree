@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Grammar Tree — scoring the sentence → tree guesser against the hand-drawn gold trees in eval/gold/.
+/* Grammar Tree — scoring the sentence → tree guesser against the gold trees in eval/gold/.
  *
  *   node tools/eval.js --check        check every gold tree (parse, words, labels, X-bar shape) and stop
  *   node tools/eval.js                score the guesser, print the table (dev and test)
