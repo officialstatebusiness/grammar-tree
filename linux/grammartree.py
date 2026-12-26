@@ -17,7 +17,10 @@ import sys
 
 import gi
 
+import safefile
+
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")   # GTK 4 is often installed too; unpinned, Gdk would load 4.0 and the app could not start
 for v in ("4.1", "4.0"):
     try:
         gi.require_version("WebKit2", v)
@@ -75,8 +78,10 @@ class App(Gtk.Window):
             self.open_path(p)
 
     def open_path(self, path):
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
+        try:
+            text = safefile.read_text(path)
+        except (OSError, ValueError) as e:
+            return self.warn(str(e))
         self.js("GT.openDocument.apply(null, %s)" % json.dumps([os.path.basename(path), path, text]))
 
     def on_message(self, ucm, result):
@@ -99,22 +104,19 @@ class App(Gtk.Window):
                 path = self.choose(Gtk.FileChooserAction.OPEN, None, [("Grammar Tree", "*.gtree"), ("Bracket text", "*.txt"), ("All files", "*")])
                 if not path:
                     return self.reply(mid, None)
-                with open(path, encoding="utf-8") as f:
-                    self.reply(mid, {"name": os.path.basename(path), "path": path, "text": f.read()})
+                self.reply(mid, {"name": os.path.basename(path), "path": path, "text": safefile.read_text(path)})
             elif cmd == "save":
                 path = msg.get("path") or self.choose(Gtk.FileChooserAction.SAVE, msg.get("name", "Untitled.gtree"), [("Grammar Tree", "*.gtree")])
                 if not path:
                     return self.reply(mid, None)
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write(msg.get("text", ""))
+                safefile.write_bytes(path, msg.get("text", "").encode("utf-8"))
                 self.reply(mid, {"name": os.path.basename(path), "path": path})
             elif cmd == "export":
                 ext = msg.get("ext", "png")
                 path = self.choose(Gtk.FileChooserAction.SAVE, msg.get("name", "tree." + ext), [(ext.upper(), "*." + ext)])
                 if not path:
                     return self.reply(mid, None)
-                with open(path, "wb") as f:
-                    f.write(base64.b64decode(msg.get("base64", "")))
+                safefile.write_bytes(path, base64.b64decode(msg.get("base64", "")))
                 self.reply(mid, {"path": path})
             elif cmd == "copyImage":
                 loader = GdkPixbuf.PixbufLoader.new_with_type("png")
@@ -123,10 +125,13 @@ class App(Gtk.Window):
                 Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_image(loader.get_pixbuf())
                 self.reply(mid, True)
         except Exception as e:  # show the problem instead of failing silently
-            d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING,
-                                  buttons=Gtk.ButtonsType.OK, text=str(e))
-            d.run(); d.destroy()
+            self.warn(str(e))
             self.reply(mid, None)
+
+    def warn(self, text):
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING,
+                              buttons=Gtk.ButtonsType.OK, text=text)
+        d.run(); d.destroy()
 
     def choose(self, action, name, filters):
         d = Gtk.FileChooserNative.new("Save" if action == Gtk.FileChooserAction.SAVE else "Open", self, action, None, None)

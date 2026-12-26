@@ -25,6 +25,23 @@ for (const bad of ['[NP the', '[NP the]]', '[]', 'NP', '[NP x@a]\n-> a b']) {
   ok(threw, 'error for ' + JSON.stringify(bad));
 }
 
+// typed words and labels with [ ] { } \ # -> in them survive saving and opening again
+{
+  const strip2 = n => ({ l: n.label, w: n.words.map(w => w.text), k: n.kids.map(strip2) });
+  for (const w of ['a]b', 'x[y', '{a', 'b}', 'end\\', '#1', '->', 'caption:', 't_{i}', '\\theta']) {
+    const leaf = { label: 'N', id: '', kids: [], words: [], triangle: false }; GT.setWords(leaf, [GT.escapeText(w)]);
+    const bare = { label: '', id: '', kids: [], words: [], triangle: false }; GT.setWords(bare, [GT.escapeText(w)]);
+    const long = { label: 'VP', id: '', kids: [{ label: 'V', id: '', kids: [], words: [{ text: 'a'.repeat(70), id: '', join: false }], triangle: false }], words: [], triangle: false };
+    const root = { label: 'NP', id: '', kids: [leaf, long, bare, { label: GT.cleanLabel(w), id: '', kids: [], words: [{ text: 'x', id: '', join: false }], triangle: false }], words: [], triangle: false };
+    let back = null; try { back = GT.parse(GT.serialize({ root, arrows: [], caption: '' })); } catch (e) { }
+    ok(back && JSON.stringify(strip2(back.root)) === JSON.stringify(strip2(root)), 'typed text survives a save: ' + JSON.stringify(w));
+    ok(GT.escapeText(GT.escapeText(w)) === GT.escapeText(w), 'escaping twice changes nothing: ' + JSON.stringify(w));
+  }
+  ok(GT.plain(GT.escapeText('a]b'), false) === 'a]b' && GT.plain(GT.escapeText('t_{i}'), false) === 'ti', 'escaped text shows as typed');
+  const cap = GT.parse(GT.serialize({ root: { label: 'N', id: '', kids: [], words: [{ text: 'x', id: '', join: false }], triangle: false }, arrows: [], caption: 'one\n[NP two' }));
+  ok(cap.caption === 'one [NP two', 'a caption with a line break stays a caption');
+}
+
 for (const s of GT.SAMPLES) {
   const doc = GT.parse(s.text);
   // round trip: text → tree → text → tree gives the same tree
@@ -154,5 +171,16 @@ for (const s of GT.SAMPLES) {
   ok(b.height / a.height > 1.4, 'bigger type gives taller levels');
 }
 ok(/\[NP_i \[D the\]/.test(GT.SAMPLES[3].text) && /Advanced/.test(GT.SAMPLES[3].name), 'example 4: index on the NP, marked Advanced');
+{
+  // a tree file made by someone else cannot put markup into the drawing through its style settings
+  const bad = '1"><image href="x" onerror="alert(1)"/><g a="';
+  const keys = Object.keys(GT.DEFAULT_STYLE);
+  const L = GT.layout(GT.parse('[NP [N dog]]'), Object.fromEntries(keys.map(k => [k, bad])));
+  ok(!GT.toSVG(L).includes('onerror') && !GT.toPDF(L).data.includes('onerror'), 'style values cannot inject markup');
+  ok(keys.every(k => L.style[k] === GT.DEFAULT_STYLE[k]), 'a setting that makes no sense falls back to the default');
+  const st = GT.cleanStyle({ size: '18', lineWidth: 99, font: 'Georgia', wordLines: true, spacing: 'tidy', font2: 'x' });
+  ok(st.size === 18 && st.lineWidth === 10 && st.font === 'Georgia' && st.wordLines && st.spacing === 'tidy' && !('font2' in st), 'good settings are kept, wild numbers are reined in');
+  ok(GT.cleanStyle({ font: 'constructor' }).font === GT.DEFAULT_STYLE.font, 'a font name must be one on the menu');
+}
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);
