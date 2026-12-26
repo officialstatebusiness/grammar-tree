@@ -5,7 +5,7 @@
  *   [CP [C′ [C Ø] [TP [NP [D the] [N dog]] [T′ [T -ed@t1] [VP [V′ [V slip@v1]]]]]]]
  *   -> t1 v1                 an arrow from the piece tagged @t1 to the piece tagged @v1
  *   -> t1 v1 solid bend=0.8  options: solid / dashed, how far the curve dips
- *   caption: Surface form: The bird sang.
+ *   caption: Surface form: The dog slipped.
  *   # a line starting with # is a note and is not drawn
  *
  * Inside brackets
@@ -15,8 +15,13 @@
  *   \0 or Ø          the empty symbol; \theta \alpha … Greek letters
  *   word@id          tag a word (or a label: [NP@n1 …]) so an arrow can point at it
  *   be +ing          a piece starting with + joins the piece before it with no space
- *   ^the farm cat    a triangle over the words (optional shorthand)
+ *   ^the show dog    a triangle over the words (off by default in this app's style, but available)
  *   ~word            switch italic off (or on) for one word
+ *   \b{…} \s{…} \u{…} \sc{…} \box{…}   bold, struck through (a moved copy), underlined, small capitals, a box
+ *   \c{red}{…}       colour: red blue green orange purple gray, or #rrggbb
+ *   x^{2}            raised text (not at the start of a piece: a leading ^ is the triangle)
+ *   T\n[past]        \n starts a second, smaller line under a label (features) or a word (a gloss);
+ *   gato\n{the cat}  with braces the second line may have spaces
  */
 (function (GT) {
   'use strict';
@@ -26,39 +31,197 @@
     Lambda: 'Λ', Pi: 'Π', Omega: 'Ω', emptyset: 'Ø', null: 'Ø', O: 'Ø', 0: 'Ø', bar: '′' };
 
   // ------------------------------------------------------------------ inline markup → runs
-  /** Turn raw label/word text into runs [{t, sub}] ready to draw. isLabel turns ' into the bar prime. */
-  function markup(raw, isLabel) {
-    let s = raw.replace(/\\([A-Za-z]+|0)/g, (m, k) => GREEK[k] !== undefined ? GREEK[k] : m);
-    if (isLabel) s = s.replace(/''/g, '″').replace(/'/g, '′');
-    const runs = [];
+  // Colours come from a file someone else may have made and are written into the drawing: only these get through.
+  const PALETTE = { red: '#c62828', blue: '#1558b0', green: '#2e7d32', orange: '#c75b00', purple: '#6a1b9a', gray: '#666666', grey: '#666666' };
+  const COLOUR_NAMES = ['red', 'blue', 'green', 'orange', 'purple', 'gray'];
+  function colour(name) {
+    name = String(name).trim();
+    if (Object.prototype.hasOwnProperty.call(PALETTE, name)) return PALETTE[name];
+    return /^#[0-9a-fA-F]{6}$/.test(name) ? name.toLowerCase() : '';
+  }
+  const STYLE_KEYS = ['b', 's', 'u', 'sc', 'sup', 'c', 'box'];
+  const WRAP = /^\\(box|sc|b|s|u|c)\{/;
+  /** Where the } is that closes the { at s[i] (a backslash hides the next character), or -1. */
+  function closing(s, i) {
+    let depth = 0;
+    for (let j = i; j < s.length; j++) {
+      if (s[j] === '\\') { j++; continue; }
+      if (s[j] === '{') depth++; else if (s[j] === '}' && !--depth) return j;
+    }
+    return -1;
+  }
+  function addRun(out, t, sub, st) {
+    if (!t) return;
+    if (st.sc) {
+      // small capitals: the small letters become capitals drawn smaller
+      let i = 0;
+      const chars = [...t], rest = Object.assign({}, st, { sc: false });
+      while (i < chars.length) {
+        const small = ch => ch.toUpperCase() !== ch && ch.toUpperCase().length === ch.length;
+        const sm = small(chars[i]);
+        let j = i, piece = '';
+        while (j < chars.length && small(chars[j]) === sm) piece += sm ? chars[j++].toUpperCase() : chars[j++];
+        addPlain(out, piece, sub, sm ? st : rest);
+        i = j;
+      }
+    } else addPlain(out, t, sub, st);
+  }
+  function addPlain(out, t, sub, st) {
+    const r = { t, sub: sub && !st.sup };
+    for (const k of STYLE_KEYS) if (st[k]) r[k] = st[k];
+    const last = out[out.length - 1];
+    if (last && !last.br && last.sub === r.sub && STYLE_KEYS.every(k => last[k] === r[k])) last.t += t; else out.push(r);
+  }
+  /** Read s into out: runs {t, sub, b, s, u, sc, sup, c, box} (only the styles that are on) and {br} line breaks. */
+  function scan(s, st, out, top) {
     let i = 0, cur = '';
-    const push = (t, sub) => { if (!t) return; const last = runs[runs.length - 1]; if (last && last.sub === sub) last.t += t; else runs.push({ t, sub }); };
+    const flush = () => { addRun(out, cur, false, st); cur = ''; };
     while (i < s.length) {
       const c = s[i];
-      if (c === '\\' && i + 1 < s.length) { cur += s[i + 1]; i += 2; continue; }
+      if (c === '\\' && i + 1 < s.length) {
+        const m = WRAP.exec(s.slice(i, i + 5));
+        if (m) {
+          let open = i + 1 + m[1].length, end = closing(s, open), val = true;
+          if (end > 0 && m[1] === 'c') {
+            val = colour(s.slice(open + 1, end));
+            open = end + 1;
+            end = s[open] === '{' ? closing(s, open) : -1;
+          }
+          if (end > 0) {
+            flush();
+            scan(s.slice(open + 1, end), val ? Object.assign({}, st, { [m[1]]: val }) : st, out, false);
+            i = end + 1; continue;
+          }
+        }
+        if (s[i + 1] === 'n') {
+          flush(); out.push({ br: true });
+          const end = s[i + 2] === '{' ? closing(s, i + 2) : -1;
+          if (end > 0) { scan(s.slice(i + 3, end), st, out, false); i = end + 1; } else i += 2;
+          continue;
+        }
+        cur += s[i + 1]; i += 2; continue;
+      }
+      if (c === '^' && s[i + 1] === '{' && (i > 0 || !top)) {
+        const end = closing(s, i + 1);
+        if (end > 0) { flush(); scan(s.slice(i + 2, end), Object.assign({}, st, { sup: true }), out, false); i = end + 1; continue; }
+      }
       if (c === '_' && i + 1 < s.length) {
-        push(cur, false); cur = '';
+        flush();
         if (s[i + 1] === '{') {
           let depth = 1, j = i + 2, t = '';
           while (j < s.length && depth) { if (s[j] === '{') depth++; else if (s[j] === '}') { depth--; if (!depth) break; } t += s[j]; j++; }
-          push(t, true); i = j + 1;
+          addRun(out, t, true, st); i = j + 1;
         } else {
           // a plain subscript runs to the end of the letters/digits (NP_i, t_12)
           let j = i + 1, t = '';
           while (j < s.length && /[A-Za-z0-9]/.test(s[j])) { t += s[j]; j++; }
           if (!t) { t = s[i + 1]; j = i + 2; }
-          push(t, true); i = j;
+          addRun(out, t, true, st); i = j;
         }
         continue;
       }
       cur += c; i++;
     }
-    push(cur, false);
-    return runs.length ? runs : [{ t: '', sub: false }];
+    flush();
+  }
+  /** Turn raw label/word text into lines of runs ready to draw. isLabel turns ' into the bar prime.
+   *  The first line is the label or the word; the lines after it (\n) are drawn smaller underneath. */
+  function markupLines(raw, isLabel) {
+    let s = String(raw).replace(/\\([A-Za-z]+|0)/g, (m, k) => GREEK[k] !== undefined ? GREEK[k] : m);
+    if (isLabel) s = s.replace(/''/g, '″').replace(/'/g, '′');
+    const out = [];
+    scan(s, {}, out, true);
+    const lines = [[]];
+    for (const r of out) { if (r.br) lines.push([]); else lines[lines.length - 1].push(r); }
+    return lines.map(l => l.length ? l : [{ t: '', sub: false }]);
+  }
+  /** The runs [{t, sub, …}] of the first line. */
+  function markup(raw, isLabel) { return markupLines(raw, isLabel)[0]; }
+  /** Every line as one row of runs with a space between (the caption has one line only). */
+  function markupFlat(raw, isLabel) {
+    const out = [];
+    markupLines(raw, isLabel).forEach((l, i) => { if (i) addPlain(out, ' ', false, {}); l.forEach(r => { if (r.t) out.push(r); }); });
+    return out.length ? out : [{ t: '', sub: false }];
+  }
+
+  // ---- changing the style of a label or a word from a menu: the text is wrapped in \b{…} and so on
+  /** Where the first line of raw text ends: the place of the first \n outside braces (or the length). */
+  function lineEnd(raw) {
+    let depth = 0;
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i] === '\\') { if (!depth && raw[i + 1] === 'n') return i; i++; continue; }
+      if (raw[i] === '{') depth++; else if (raw[i] === '}') depth = Math.max(0, depth - 1);
+    }
+    return raw.length;
+  }
+  function peel(text) {
+    const wraps = [];
+    for (;;) {
+      const m = WRAP.exec(text.slice(0, 5)); if (!m) break;
+      let open = 1 + m[1].length, end = closing(text, open), v = true;
+      if (end > 0 && m[1] === 'c') { v = text.slice(open + 1, end); open = end + 1; end = text[open] === '{' ? closing(text, open) : -1; }
+      if (end !== text.length - 1) break;
+      wraps.push({ k: m[1], v });
+      text = text.slice(open + 1, end);
+    }
+    return { wraps, core: text };
+  }
+  function parts(raw, isWord) {
+    raw = String(raw || '');
+    const pre = isWord ? (/^(~|\+(?=.))/.exec(raw) || [''])[0] : '';
+    const end = lineEnd(raw);
+    return Object.assign({ pre, tail: raw.slice(end) }, peel(raw.slice(pre.length, end)));
+  }
+  /** The styles around the first line of a label or a word: {b: true, c: 'red', …}; under: its second line, as typed. */
+  function styleOf(raw, isWord) {
+    const p = parts(raw, isWord), o = {};
+    p.wraps.forEach(w => { o[w.k] = w.v; });
+    let under = p.tail.slice(2);
+    if (under[0] === '{' && closing(under, 0) === under.length - 1) under = under.slice(1, -1);
+    o.under = under;
+    return o;
+  }
+  /** Switch one style of a label or a word: restyle('NP', 'b') → '\b{NP}' and back; restyle(x, 'c', 'red') sets a colour
+   *  ('' takes it off); restyle(x, 'under', 'past') sets the line under it ('' takes it off). isWord keeps a leading ~ or + outside. */
+  function restyle(raw, key, value, isWord) {
+    const p = parts(raw, isWord);
+    if (key === 'under') {
+      const v = escapeText(String(value || '').trim().replace(/\s+/g, ' '));
+      p.tail = v ? '\\n{' + v + '}' : '';
+    } else {
+      const had = p.wraps.some(w => w.k === key);
+      p.wraps = p.wraps.filter(w => w.k !== key);
+      if (key === 'c') { if (value && colour(value)) p.wraps.unshift({ k: 'c', v: String(value).trim() }); }
+      else if (value === undefined ? !had : value) p.wraps.unshift({ k: key, v: true });
+    }
+    if (!p.core) return String(raw || '');
+    return p.pre + p.wraps.reduceRight((inner, w) => '\\' + w.k + (w.k === 'c' ? '{' + w.v + '}' : '') + '{' + inner + '}', p.core) + p.tail;
+  }
+  /** Typed words → pieces: split at spaces, but not inside braces (\b{the dog} is one piece). */
+  function splitWords(text) {
+    text = String(text || '').trim();
+    if (!text) return [];
+    let depth = 0, paired = true;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '\\') { i++; continue; }
+      if (text[i] === '{') depth++; else if (text[i] === '}' && --depth < 0) paired = false;
+    }
+    if (depth || !paired) return text.split(/\s+/);
+    const out = [];
+    let cur = '';
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '\\' && i + 1 < text.length) { cur += c + text[++i]; continue; }
+      if (c === '{') depth++; else if (c === '}') depth--;
+      if (!depth && /\s/.test(c)) { if (cur) out.push(cur); cur = ''; continue; }
+      cur += c;
+    }
+    if (cur) out.push(cur);
+    return out;
   }
   function plain(raw, isLabel) { return markup(raw, isLabel).map(r => r.t).join(''); }
 
-  const UPRIGHT = new Set(['PRO', 'pro', 'Ø', '∅', 't', 'e', 'ec']);
+  const UPRIGHT = new Set(['PRO', 'pro', 'Ø', '∅', 't', 'e', 'ec', 'Op', 'OP']);
   /** Whether a word is drawn upright even when words are italic (PRO, Ø, traces). */
   function isUpright(raw) {
     const p = plain(raw.replace(/^~/, ''), false);
@@ -233,5 +396,5 @@
     return prefix + k;
   }
 
-  Object.assign(GT, { markup, plain, isUpright, parse, serialize, flat, cleanLabel, escapeText, ParseError, at, clone, nextId, collectIds, splitId, setWords });
+  Object.assign(GT, { markup, markupLines, markupFlat, colour, COLOUR_NAMES, styleOf, restyle, splitWords, plain, isUpright, parse, serialize, flat, cleanLabel, escapeText, ParseError, at, clone, nextId, collectIds, splitId, setWords });
 })(typeof window !== 'undefined' ? (window.GT = window.GT || {}) : (globalThis.GT = globalThis.GT || {}));

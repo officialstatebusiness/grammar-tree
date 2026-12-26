@@ -1,4 +1,4 @@
-/* Grammar Tree — a clean desktop look: unified toolbar, sidebar, inspector,
+/* Grammar Tree — a desktop look in the style of current macOS apps: unified toolbar, sidebar, inspector,
    system font, light and dark appearance. Drawn with plain CSS; no images or third-party styles. */
 :root {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, Ubuntu, Cantarell, "Noto Sans", sans-serif;
@@ -150,7 +150,7 @@ button.link:hover { text-decoration: underline; }
 .sheet .btnrow button { flex: none; padding: 0 16px; }
 .sheet .btnrow button.primary { background: var(--accent); color: #fff; border-color: transparent; }
 
-/* labelled toolbar buttons: icon above a short name */
+/* labelled toolbar buttons: icon above a short name, like macOS "Icon and Text" toolbars */
 button.tb.lab { flex-direction: column; height: 46px; min-width: 46px; padding: 3px 5px 2px; gap: 1px; }
 button.tb.lab .lbl { font: 500 10px var(--font); white-space: nowrap; letter-spacing: .01em; }
 #toolbar.compact button.tb.lab .lbl { display: none; }
@@ -160,6 +160,7 @@ button.tb.lab .lbl { font: 500 10px var(--font); white-space: nowrap; letter-spa
 .sheet .big { width: 100%; height: 34px; font-size: 15px; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--field-line);
   background: var(--field); outline: none; margin: 6px 0 4px; user-select: text; -webkit-user-select: text; }
 .sheet .big:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sheet textarea.big { height: auto; min-height: 110px; padding: 8px 10px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
 .sheet p { margin: 6px 0; }
 
 /* ---------- 1.1: tap-to-build. Advanced bracket text hidden until asked for */
@@ -271,6 +272,10 @@ details.more summary { color: var(--muted); cursor: default; margin-bottom: 8px;
 .btnrow button:disabled, .labelbtn:disabled { opacity: .4; }
 /* 1.2: My trees, warnings, meanings, keyboard focus */
 .sb-empty { font-size: 11.5px; color: var(--muted); padding: 2px 8px 6px; }
+#treeFind { margin: 0 8px 6px; padding: 3px 8px; font: inherit; font-size: 12px; color: inherit; background: transparent; border: 1px solid var(--muted); border-radius: 6px; }
+#treeFind[hidden] { display: none; }
+#backupTrees { margin: 0 8px 4px; }
+#backupTrees[hidden] { display: none; }
 .row.tree .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .row.tree .rm { flex: none; border: 0; background: none; color: inherit; opacity: 0; width: 20px; height: 20px; border-radius: 5px; padding: 0; font-size: 14px; line-height: 18px; }
 .row.tree:hover .rm, .row.tree:focus-within .rm, .row.tree .rm:focus { opacity: .7; }
@@ -294,3 +299,53 @@ html.kbd #stage:focus { outline: 2px solid var(--accent); outline-offset: -3px; 
 .classes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 10px; font-size: 12.5px; }
 .others { margin: -2px 0 10px; font-size: 12.5px; line-height: 1.8; }
 .others button.link { font-size: 12.5px; }
+
+/* printing (or Ctrl+P where the web view allows it): only the tree, scaled to fit the page */
+@media print {
+  html, body { height: auto; overflow: visible; background: #fff; }
+  body * { visibility: hidden; }
+  #paper, #paper * { visibility: visible; }
+  #paper #overlay { display: none; }
+  #paper { position: fixed; inset: 0; margin: 0; padding: 0; transform: none; box-shadow: none; }
+  #paper svg { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+}
+
+/* Check My Tree, Compare, Practice */
+.findings { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 10px; }
+.finding { display: flex; gap: 10px; align-items: baseline; text-align: left; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--field-line); background: var(--field); font-size: 12.5px; line-height: 1.4; }
+.finding i { font-style: normal; font-weight: 700; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; min-width: 34px; }
+.finding.error { border-left: 4px solid #e5484d; } .finding.error i { color: #e5484d; }
+.finding.warn { border-left: 4px solid #f76b15; } .finding.warn i { color: #f76b15; }
+.finding.tip { border-left: 4px solid var(--accent); } .finding.tip i { color: var(--accent); }
+.finding:hover { background: var(--accent-soft); }
+.assumed { margin: 10px 0; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 12.5px; }
+.assumed ul, ul.cmp { margin: 6px 0 2px; padding-left: 18px; }
+.assumed li, ul.cmp li { margin: 3px 0; }
+ul.cmp { font-size: 12.5px; }
+
+/* Draw by Hand */
+#pad { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--stage); }
+.pad-bar { flex: none; min-height: 58px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; background: var(--chrome); border-bottom: 1px solid var(--line); }
+html.platform-mac .pad-bar { padding-left: 84px; }
+html.platform-mac.fullscreen .pad-bar { padding-left: 12px; }
+.pad-group { display: flex; align-items: center; gap: 2px; }
+.pad-bar button { border: 0; background: none; border-radius: 7px; min-height: 30px; padding: 4px 9px; }
+.pad-bar button:hover { background: var(--hover); }
+.pad-bar button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); }
+.pad-bar .pad-dot { width: 30px; padding: 0; }
+.pad-dot::before { content: ""; display: block; width: 16px; height: 16px; margin: auto; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1px rgba(128,128,128,.6); }
+.pad-scroll { flex: 1; overflow: auto; padding: 16px; }
+.pad-page { position: relative; margin: 0 auto; background: #fff; box-shadow: var(--shadow); }
+.pad-page canvas { display: block; touch-action: none; }
+.pad-entry { position: absolute; min-width: 160px; padding: 0 2px; border: 1px dashed #0a7aff; background: #fff; outline: none; user-select: text; -webkit-user-select: text; }
+.pad-note { flex: none; padding: 6px 14px; min-height: 30px; color: var(--muted); font-size: 12px; background: var(--chrome); border-top: 1px solid var(--line); }
+.pad-mid { flex: 1; display: flex; min-height: 0; }
+.pad-labels { flex: none; width: 188px; overflow-y: auto; padding: 4px 8px 14px; background: var(--chrome); border-right: 1px solid var(--line); }
+.pad-labels h3 { margin: 10px 4px 2px; font-size: 11px; color: var(--muted); font-weight: 600; }
+.pad-labels button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; border: 0; background: none; border-radius: 6px; padding: 3px 6px; cursor: grab; touch-action: none; }
+.pad-labels button:hover { background: var(--hover); }
+.pad-labels button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); }
+.pad-labels b { min-width: 42px; font-family: "Times New Roman", Times, serif; font-size: 14px; }
+.pad-labels span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pad-ghost { position: fixed; z-index: 41; transform: translate(-50%, -50%); pointer-events: none; padding: 1px 6px; background: #fff; color: #111; border: 1px solid #0a7aff; border-radius: 4px; font: 20px "Times New Roman", Times, serif; }
+.pad-font { border: 1px solid var(--field-line); background: var(--field); border-radius: 7px; min-height: 30px; }

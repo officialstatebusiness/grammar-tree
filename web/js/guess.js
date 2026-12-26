@@ -1085,5 +1085,12 @@
     return { text, words, cost: P.best ? P.best.c : Infinity, unsure, notes };
   }
 
-  Object.assign(GT, { guessTree });
+  /** The classes a word has in the lists, as letters: n noun · v verb · a adjective · r adverb ('' when in none). */
+  function wordClass(word) {
+    const L = lex(), w = String(word || '').toLowerCase();
+    return (L.nouns.has(w) || L.mass.has(w) ? 'n' : '') + (L.verbs.has(w) || L.irregular.has(w) ? 'v' : '') +
+      (L.adj.has(w) ? 'a' : '') + (L.adv.has(w) ? 'r' : '');
+  }
+
+  Object.assign(GT, { guessTree, wordClass });
 })(typeof window !== 'undefined' ? (window.GT = window.GT || {}) : (globalThis.GT = globalThis.GT || {}));

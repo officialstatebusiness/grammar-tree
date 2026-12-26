@@ -24,7 +24,7 @@
 
   GT.LABEL_GROUPS = [
     { name: 'Clause', labels: ['CP', 'C′', 'C', 'TP', 'T′', 'T'] },
-    { name: 'Helping verbs and not', labels: ['NegP', 'Neg′', 'Neg', 'PerfP', 'Perf′', 'Perf', 'ProgP', 'Prog′', 'Prog', 'AuxP', 'Aux′', 'Aux'] },
+    { name: 'Helping verbs and not', labels: ['NegP', 'Neg′', 'Neg', 'PerfP', 'Perf′', 'Perf', 'ProgP', 'Prog′', 'Prog', 'VoiceP', 'Voice′', 'Voice', 'AuxP', 'Aux′', 'Aux'] },
     { name: 'Verb', labels: ['VP', 'V′', 'V'] },
     { name: 'Noun', labels: ['NP', 'N′', 'N', 'DP', 'D′', 'D'] },
     { name: 'Other', labels: ['AdjP', 'Adj′', 'Adj', 'AdvP', 'Adv′', 'Adv', 'PP', 'P′', 'P', 'Conj'] },
@@ -38,6 +38,7 @@
     Neg: ['negation phrase: not and what it makes negative', 'not'],
     Perf: ['perfect phrase: have + a past participle (has eaten)', 'perfect: have + -en'],
     Prog: ['progressive phrase: be + an -ing verb (is cooking)', 'progressive: be + -ing'],
+    Voice: ['voice phrase: the passive, be + a past participle (was chased)', 'passive voice: be + -en'],
     Aux: ['helping verb phrase: an extra helping verb (be, have, do)', 'a helping verb: be, have, do'],
     V: ['verb phrase: a verb and its words', 'verb: eat, jump, read'],
     N: ['noun phrase: a noun and its words', 'noun: cat, book, Kim'],
@@ -104,7 +105,7 @@
     } else {
       const ph = cs.filter(c => c.level === 2);
       if (ph.length === 1 && cs.length === 1) {
-        const up = { TP: ['C′', 'TP'], VP: ['T′', 'Neg′', 'Perf′', 'Prog′', 'VP'], ProgP: ['T′', 'Perf′'], PerfP: ['T′', 'Neg′'], NegP: ['T′'], AuxP: ['T′'],
+        const up = { TP: ['C′', 'TP'], VP: ['T′', 'Neg′', 'Perf′', 'Prog′', 'Voice′', 'VP'], ProgP: ['T′', 'Perf′'], PerfP: ['T′', 'Neg′'], NegP: ['T′'], AuxP: ['T′'], VoiceP: ['T′', 'Perf′', 'Prog′'],
           NP: opts.dp ? ['D′', 'NP', 'N′'] : ['NP', 'N′', 'D′'], DP: ['DP', 'V′'], CP: ['CP', 'V′'], PP: ['V′', 'N′'], AdjP: ['N′'], AdvP: ['V′'] };
         add(...(up[ph[0].label] || [ph[0].label]));
       } else if (ph.length) add(ph[ph.length - 1].label);       // a fronted clause on a TP → TP
@@ -152,7 +153,7 @@
   /** The stem left when -ed or -ing comes off: stopp → stop, chas → chase, smil → smile. */
   function restoreStem(b) {
     if (/([bdgkmnprtv])\1$/.test(b)) return b.slice(0, -1);
-    if (/(?:[cv]|dg|rg)$/.test(b)) return b + 'e';
+    if (/(?:[cv]|dg|rg)$/.test(b) || /[b-df-hj-np-tv-z](?:at|iz)$/.test(b) && b.length > 4) return b + 'e';
     if (b.length <= 4 && /^[^aeiou]*[aeiou][bdgklmnprstz]$/.test(b)) return b + 'e';
     return b;
   }
@@ -202,6 +203,7 @@
     if (isD(l)) return 'D';
     if (CONJ.has(l)) return 'Conj';
     if (isP(l)) return 'P';
+    if (l === 'very' || l === 'quite') return 'Adv';
     if (MODAL.has(l)) return 'T';
     if (l === 'not' || l === 'never') return 'Neg';
     if (COMP.has(l)) return 'C';
@@ -214,7 +216,19 @@
     // a word after a determiner or an adjective is most likely a noun; a capitalised word (not the first) is a name
     if (prev && (isD(prev) || isAdj(prev))) return 'N';
     if (/^\p{Lu}/u.test(w)) return 'N';
-    return '?';
+    return learnedLabel(l, lc(prev || ''));
+  }
+
+  /** The guesser's word lists (lexicon.js, read through guess.js) for words the small lists above do not have; "?" when they do not know either. */
+  function learnedLabel(l, prev) {
+    if (!GT.wordClass) return '?';
+    if (/^(because|although|though|unless)$/.test(l)) return 'C';
+    let c = GT.wordClass(l);
+    // reads, runs: the list keeps the plain form
+    if (!c && /[a-z]s$/.test(l)) c = GT.wordClass(l.replace(/ies$/, 'y').replace(/s$/, '')) || GT.wordClass(l.replace(/es$/, ''));
+    if (!c) return '?';
+    if (c.includes('v') && (MODAL.has(prev) || prev === 'to' || prev === 'not')) return 'V';
+    return { n: 'N', v: 'V', a: 'Adj', r: 'Adv' }[c[0]] || '?';
   }
 
   /** Words of a sentence: [{w, raw, comma}], with the first word lower-cased when it is a common word. */
@@ -269,9 +283,56 @@
     return out;
   }
 
+  /* The starting label of each word in "Build it myself" and Practice. When the sentence guesser (guess.js) finds a
+   * whole tree, a word starts with the label it has in that tree, so the two never disagree ("to", "that", "were",
+   * a fronted "did"). Words it split (don't) and sentences it cannot read use the rules below. */
+  const TO_VERB = set('want wants wanted try tries tried hope hopes hoped need needs needed plan plans planned decide decides decided like likes liked love loves loved hate hates hated seem seems seemed begin begins began start starts started forget forgets forgot remember remembers remembered persuade persuades persuaded tell tells told ask asks asked expect expects expected promise promises promised have has had going used able how');
+  const AUX = set('be am is are was were been being have has had do does did');
+  const DEGREE = set('very quite');
+  function guessedLabels(toks, sentence, o) {
+    const out = [];
+    if (!GT.guessTree) return out;
+    let g;
+    try { g = GT.guessTree(sentence, { dp: o.dp, surface: true }); } catch (e) { return out; }
+    if (!g || g.unsure) return out;
+    let k = 0;
+    toks.forEach((t, i) => {
+      for (let j = k; j < g.words.length; j++) if (lc(g.words[j].w) === lc(t.w)) { if (g.words[j].label !== '?') out[i] = g.words[j].label; k = j + 1; break; }
+    });
+    return out;
+  }
+  /* "to" before a verb ("wants to leave") is T; before a noun phrase ("to school") it is P. */
+  const ASKS = set('persuade persuades persuaded tell tells told ask asks asked expect expects expected');
+  function toIsT(toks, i) {
+    const nx = toks[i + 1] ? toks[i + 1].w : '', next = lc(nx), after = toks[i + 2] ? lc(toks[i + 2].w) : '';
+    const prev = i ? lc(toks[i - 1].w) : '', cls = x => (GT.wordClass && GT.wordClass(x)) || '';
+    const det = x => isD(x) || PRON.has(x);
+    if (!next || det(next) || /^\p{Lu}/u.test(nx)) return false;
+    const led = TO_VERB.has(prev) || prev === 'not' || cls(prev) === 'a' || toks.slice(0, Math.max(0, i - 1)).some(t => ASKS.has(lc(t.w)));
+    const verb = cls(next).includes('v') || BE_ALL.has(next);
+    // the word list may only know the noun ("to book a flight"): a determiner after it shows it is used as a verb
+    return (verb && (!i || led)) || (TO_VERB.has(prev) && det(after));
+  }
+  function ruleLabel(toks, i, sentence, o) {
+    const w = toks[i].w, l = lc(w), prev = i ? lc(toks[i - 1].w) : '';
+    const nx = toks[i + 1] ? toks[i + 1].w : '', next = lc(nx), after = toks[i + 2] ? lc(toks[i + 2].w) : '';
+    const det = x => isD(x) || PRON.has(x);
+    const cls = x => (GT.wordClass && GT.wordClass(x)) || '';
+    if (/n't$/.test(l)) return 'T';
+    if (DEGREE.has(l)) return 'Adv';
+    if (l === 'to') return toIsT(toks, i) ? 'T' : 'P';
+    if (prev === 'to' && toIsT(toks, i - 1)) return 'V';
+    if (l === 'that') return next && (det(next) || /^\p{Lu}/u.test(nx) || i && cls(prev).includes('n') && (isFinite(next) || MODAL.has(next))) ? 'C' : 'D';
+    const question = /\?\s*$/.test(String(sentence || ''));
+    if (question && (AUX.has(l) || MODAL.has(l)) && (!i || i === 1 && isWh(prev) && (det(next) || /^\p{Lu}/u.test(nx)))) return 'C';
+    if (AUX.has(l) && (next === 'not' || next === 'been' || next === 'being' || isIng(next) && next !== 'thing' || PART[next] || /[a-z]{2}(ed|en)$/.test(next) && !isAdj(next))) return 'T';
+    const g = guessLabel(w, i ? toks[i - 1].w : '');
+    return o.dp && (PRON.has(l) || WH_NP.has(l) && !isD(next)) ? 'D' : g;
+  }
   function flatTree(toks, sentence, o = {}) {
     if (!toks.length) return null;
-    return '[S ' + toks.map((t, i) => '[' + (o.foreign ? '?' : guessLabel(t.w, i ? toks[i - 1].w : '')) + ' ' + t.w + ']').join(' ') + ']\ncaption: ' + String(sentence || '').trim().replace(/\s+/g, ' ') + '\n';
+    const made = o.foreign ? [] : guessedLabels(toks, sentence, o);
+    return '[S ' + toks.map((t, i) => '[' + (o.foreign ? '?' : made[i] || ruleLabel(toks, i, sentence, o)) + ' ' + t.w + ']').join(' ') + ']\ncaption: ' + String(sentence || '').trim().replace(/\s+/g, ' ') + '\n';
   }
 
   // ------------------------------------------------------------------ templates
@@ -315,10 +376,16 @@
   }
   /** What follows a verb: an NP, then a PP for each preposition. */
   function comp(ws, o = {}) {
-    if (!ws.length) return '';
+    if (!ws.length) return [];
     const segs = [];
     ws.forEach(w => { if (isP(w) || !segs.length) segs.push([w]); else segs[segs.length - 1].push(w); });
-    return segs.map(s => isP(s[0]) ? ` [PP [P′ [P ${s[0]}]${s.length > 1 ? ' ' + np(s.slice(1), o) : ''}]]` : ' ' + np(s, o)).join('');
+    return segs.map(s => isP(s[0]) ? ` [PP [P′ [P ${s[0]}]${s.length > 1 ? ' ' + np(s.slice(1), o) : ''}]]` : ' ' + np(s, o));
+  }
+  /** V′ over a verb and what follows it, two branches at a time: the first phrase is the sister of V, each later one a sister of V′. */
+  function vbarOf(vNode, parts) {
+    let s = `[V′ ${vNode}${parts.length ? parts[0] : ''}]`;
+    for (const p of parts.slice(1)) s = `[V′ ${s}${p}]`;
+    return s;
   }
   /**
    * T′ for a clause: helping verbs (modal, do, have, be, not), the main verb and what follows it.
@@ -328,14 +395,16 @@
     let aux = [], neg = false;
     auxWs.forEach(w => splitNeg(w).forEach(x => { if (x === 'not' || x === 'never') neg = x; else aux.push(x); }));
     const B = o.dp ? { dp: true } : {};
-    let tail = comp(rest, B);
+    let parts = comp(rest, B);
+    const TLIKE = w => MODAL.has(w) || DO.has(w) || w === 'to';
     if (o.gap === 'np') {
       const t = `[${o.dp ? 'DP' : 'NP'} t@${o.whTag}]`;
-      if (rest.length && isP(rest[rest.length - 1])) tail = comp(rest.slice(0, -1), B) + ` [PP [P′ [P ${rest[rest.length - 1]}] ${t}]]`;
-      else tail += ' ' + t;
+      if (rest.length && isP(rest[rest.length - 1])) parts = comp(rest.slice(0, -1), B).concat(` [PP [P′ [P ${rest[rest.length - 1]}] ${t}]]`);
+      else if (parts.length && /^ \[PP/.test(parts[0])) parts.unshift(' ' + t);
+      else parts.push(' ' + t);
     }
     const vp = (v, vt) => {
-      const inner = `[V′ [V${v ? ' ' + v + (vt ? '@' + vt : '') : ''}]${tail}]`;
+      let inner = vbarOf(`[V${v ? ' ' + v + (vt ? '@' + vt : '') : ''}]`, parts);
       return o.gap === 'adv' ? `[VP [V′ ${inner} [AdvP t@${o.whTag}]]]` : `[VP ${inner}]`;
     };
     const wrapNeg = inner => neg ? `[NegP [Neg′ [Neg ${neg}] ${inner}]]` : inner;
@@ -350,9 +419,9 @@
       return `[T′ ${T(t)} ${wrapNeg(inner)}]`;
     }
     let tWord = '', chain = aux, firstArrowFrom = null;
-    if (o.tTrace) { tWord = 't@' + o.tTrace; if (aux.length && (MODAL.has(aux[0]) || DO.has(aux[0]))) chain = aux.slice(1); }
-    else if (aux.length && (MODAL.has(aux[0]) || DO.has(aux[0]))) { tWord = aux[0]; chain = aux.slice(1); }
-    else if (aux.length) { const p = verbParts(aux[0]); const tt = tag(p.t.replace(/^-/, '') || 't'); tWord = p.t + '@' + tt; firstArrowFrom = tt; }
+    if (o.tTrace) { tWord = 't@' + o.tTrace; if (aux.length && TLIKE(aux[0])) chain = aux.slice(1); }
+    else if (aux.length && TLIKE(aux[0])) { tWord = aux[0]; chain = aux.slice(1); }
+    else if (aux.length) { const p = verbParts(aux[0]); const tt = tag(p.t.replace(/^-/, '') || 'pres'); tWord = (p.t || 'Ø') + '@' + tt; firstArrowFrom = tt; }
     else if (mainW) {
       // no helping verb: the tense ending lowers onto the main verb
       const p = verbParts(mainW);
@@ -367,7 +436,7 @@
     let affix = null;            // the affix tag waiting for the next verb
     chain.forEach((w, k) => {
       const next = chain[k + 1] || mainW;
-      const moved = o.tTrace && k === 0 && !(MODAL.has(aux[0]) || DO.has(aux[0]));
+      const moved = o.tTrace && k === 0 && !TLIKE(aux[0]);
       const base = moved ? 't' : HAVE.has(w) ? 'have' : BE_ALL.has(w) ? 'be' : w;
       const bt = tag(moved ? 'tv' : base);
       if (affix) arrows.push([affix, bt]);
@@ -398,15 +467,15 @@
     const t = (beW && BE[lc(beW)]) || '-ed';
     const tt = tag(t.replace(/^-/, '')), bt = tag('be'), it = tag('ing'), v = ingStem(ingW), vt = tag(v);
     arrows.push([tt, bt], [it, vt]);
-    return `[T′ [T ${t}@${tt}] [ProgP [Prog′ [Prog be@${bt} +ing@${it}] [VP [V′ [V ${v}@${vt}]${comp(rest, o.dp ? { dp: true } : {})}]]]]]`;
+    return `[T′ [T ${t}@${tt}] [ProgP [Prog′ [Prog be@${bt} +ing@${it}] [VP ${vbarOf(`[V ${v}@${vt}]`, comp(rest, o.dp ? { dp: true } : {}))}]]]]`;
   }
   function ingCP(ingW, rest, tag, arrows, o = {}) {
     const B = o.dp ? { dp: true } : {};
     const subj = o.dp ? '[DP PRO_i]' : '[NP PRO_i]';
-    if (o.surface) return `[CP [C′ [C Ø] [TP_{[−fin]} ${subj} [T′ [T Ø] [VP [V′ [V ${lc(ingW)}]${comp(rest, B)}]]]]]]`;
+    if (o.surface) return `[CP [C′ [C Ø] [TP_{[−fin]} ${subj} [T′ [T Ø] [VP ${vbarOf(`[V ${lc(ingW)}]`, comp(rest, B))}]]]]]`;
     const it = tag('ing'), v = ingStem(ingW), vt = tag(v);
     arrows.push([it, vt]);
-    return `[CP [C′ [C Ø] [TP_{[−fin]} ${subj} [T′ [T -ing@${it}] [VP [V′ [V ${v}@${vt}]${comp(rest, B)}]]]]]]`;
+    return `[CP [C′ [C Ø] [TP_{[−fin]} ${subj} [T′ [T -ing@${it}] [VP ${vbarOf(`[V ${v}@${vt}]`, comp(rest, B))}]]]]]`;
   }
 
   /** Build the tree for a template. roles: {role: [word indexes]}. opts: {dp, surface}. Returns {text, missing: [role]}. */
@@ -569,5 +638,5 @@
     return String(name).normalize('NFC').replace(/[\/\\:*?"<>|\u0000-\u001f…]/g, '').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 80) || 'Untitled';
   }
 
-  Object.assign(GT, { titleFrom, safeFile, parseCat, suggestLabels, tokens, analyze, flatTree, guessLabel, guessRoles, buildTemplate, verbParts, isIng });
+  Object.assign(GT, { titleFrom, safeFile, parseCat, suggestLabels, tokens, analyze, flatTree, ruleLabel, guessLabel, guessRoles, buildTemplate, verbParts, isIng });
 })(typeof window !== 'undefined' ? (window.GT = window.GT || {}) : (globalThis.GT = globalThis.GT || {}));

@@ -27,7 +27,7 @@ jobs:
       - name: Test before publishing
         run: |
           node tests/test.js "$RUNNER_TEMP/check"
-          for f in tests/*.test.js; do node "$f"; done
+          for f in tests/*.test.js tests/*_test.js; do node "$f"; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
