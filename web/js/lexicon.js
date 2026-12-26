@@ -190,7 +190,7 @@ wrangle wrap wreak wreathe wreck wrench wrestle wriggle wrinkle wrist yank yap y
 yoke zap zero zigzag zip zone zoom
 `,
     nouns: `
-ability absence accent accident account ache achievement acorn acre act action activity actor actress addition
+light ability absence accent accident account ache achievement acorn acre act action activity actor actress addition
 address adult advantage adventure advert advertisement advice affair afternoon age agency agent agreement aim
 air aircraft airline airport aisle alarm album alley alphabet ambulance amount angel anger angle animal ankle
 anniversary announcement annoyance answer ant antenna anxiety apartment ape apology appetite apple appliance

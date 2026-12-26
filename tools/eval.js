@@ -227,17 +227,7 @@ function main() {
   const split = opt('--split');
   if (split) items = items.filter(i => i.split === split);
   const rows = score(items);
-  const groups = [...new Set(items.map(i => i.group))];
-  const head = '| Group | Sentences | Word labels % | Phrases F1 | All nodes F1 | Exact trees |\n|---|---:|---:|---:|---:|---:|';
-  const lines = [];
-  for (const s of split ? [split] : ['dev', 'test']) {
-    const rs = rows.filter(r => r.it.split === s);
-    if (!rs.length) continue;
-    lines.push(`### ${s === 'dev' ? 'Dev split (used while writing the rules)' : 'Test split (held out)'}\n`, head);
-    for (const g of groups) { const gr = rs.filter(r => r.it.group === g); if (gr.length) lines.push(tableRow(g, total(gr))); }
-    lines.push(tableRow('**All**', total(rs)), '');
-  }
-  const out = lines.join('\n');
+  const out = tables(rows, split);
   console.log(out);
   if (args.includes('--fails')) {
     for (const r of rows.filter(r => !r.exact)) {
@@ -248,11 +238,28 @@ function main() {
       if (r.diff.extra.length) console.log('  extra:   ' + r.diff.extra.join('; '));
     }
   }
-  if (args.includes('--write')) writeResults(rows, out);
+  if (args.includes('--write')) { fs.writeFileSync(path.join(ROOT, 'eval/RESULTS.md'), resultsMarkdown(rows)); console.log('wrote eval/RESULTS.md'); }
   return rows;
 }
 
-function writeResults(rows, table) {
+/** The score tables, one per split, one row per group. */
+function tables(rows, split) {
+  const groups = [...new Set(rows.map(r => r.it.group))];
+  const head = '| Group | Sentences | Word labels % | Phrases F1 | All nodes F1 | Exact trees |\n|---|---:|---:|---:|---:|---:|';
+  const lines = [];
+  for (const s of split ? [split] : ['dev', 'test']) {
+    const rs = rows.filter(r => r.it.split === s);
+    if (!rs.length) continue;
+    lines.push(`### ${s === 'dev' ? 'Dev split (used while writing the rules)' : 'Test split (held out)'}\n`, head);
+    for (const g of groups) { const gr = rs.filter(r => r.it.group === g); if (gr.length) lines.push(tableRow(g, total(gr))); }
+    lines.push(tableRow('**All**', total(rs)), '');
+  }
+  return lines.join('\n');
+}
+
+/** eval/RESULTS.md: the introduction, the tables for both splits, and every sentence the guesser gets wrong. */
+function resultsMarkdown(rows) {
+  const table = tables(rows);
   const fails = rows.filter(r => !r.exact).map(r => {
     const d = r.diff || { tags: [], missing: [], extra: [] };
     const why = r.error ? 'error: ' + r.error : [d.tags.length ? 'word labels: ' + d.tags.join('; ') : '', d.missing.length ? 'missed: ' + d.missing.join('; ') : '', d.extra.length ? 'wrong: ' + d.extra.join('; ') : ''].filter(Boolean).join('<br>') || 'bar levels (X′) differ';
@@ -261,9 +268,8 @@ function writeResults(rows, table) {
   const md = fs.readFileSync(path.join(ROOT, 'eval/RESULTS.head.md'), 'utf8') + '\n' + table + '\n\n## Every sentence the guesser gets wrong\n\n' +
     'Phrases F1 is for that sentence alone. *missed* lists gold phrases the guess does not have; *wrong* lists phrases in the guess that are not in the gold tree.\n\n' +
     '| Id | Split | Sentence | Phrases F1 | What went wrong |\n|---|---|---|---:|---|\n' + fails.join('\n') + '\n';
-  fs.writeFileSync(path.join(ROOT, 'eval/RESULTS.md'), md);
-  console.log('wrote eval/RESULTS.md');
+  return md;
 }
 
-module.exports = { readGold, checkItem, analyse, compare, diff, f1, score, total };
+module.exports = { GT, readGold, checkItem, analyse, compare, diff, f1, score, total, resultsMarkdown };
 if (require.main === module) main();
