@@ -43,7 +43,7 @@ linux)
     rm -rf build/linux build/GrammarTree-Linux.tar.gz
     mkdir -p build/linux/grammar-tree
     cp -R web build/linux/grammar-tree/web
-    cp linux/grammartree.py linux/grammar-tree.desktop linux/install.sh build/linux/grammar-tree/
+    cp linux/grammartree.py linux/safefile.py linux/grammar-tree.desktop linux/install.sh build/linux/grammar-tree/
     [ -f build/AppIcon.iconset/icon_256x256.png ] && cp build/AppIcon.iconset/icon_256x256.png build/linux/grammar-tree/grammar-tree.png
     chmod +x build/linux/grammar-tree/grammartree.py build/linux/grammar-tree/install.sh
     tar -czf build/GrammarTree-Linux.tar.gz -C build/linux grammar-tree

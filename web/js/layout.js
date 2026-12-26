@@ -23,6 +23,21 @@
   };
   GT.SUB = 0.7;
 
+  // A style can come from a file someone else made, and its values are written into the drawing,
+  // so only known settings with sensible values get through; anything else becomes the default.
+  const RANGES = { size: [4, 96], levelGap: [10, 300], wordGap: [0, 200], siblingGap: [0, 200], lineWidth: [0, 10], margin: [0, 200] };
+  GT.cleanStyle = function (styleIn) {
+    const st = Object.assign({}, GT.DEFAULT_STYLE), given = styleIn || {};
+    for (const [key, [low, high]] of Object.entries(RANGES)) {
+      const v = Number(given[key]);
+      if (given[key] !== undefined && given[key] !== null && given[key] !== '' && Number.isFinite(v)) st[key] = Math.max(low, Math.min(high, v));
+    }
+    for (const key of ['italicWords', 'wordLines', 'showCaption']) if (typeof given[key] === 'boolean') st[key] = given[key];
+    if (Object.prototype.hasOwnProperty.call(GT.FONTS, given.font)) st.font = given.font;
+    if (given.spacing === 'even' || given.spacing === 'tidy') st.spacing = given.spacing;
+    return st;
+  };
+
   let ctx = null;
   /** Text width in layout units (points). Can be replaced (the tests use a stand-in). */
   GT.measureText = GT.measureText || function (text, size, italic, font) {
@@ -41,7 +56,7 @@
 
   /** Lay out a parsed document with a style. Returns everything a renderer needs, in points. */
   GT.layout = function (doc, styleIn) {
-    const st = Object.assign({}, GT.DEFAULT_STYLE, styleIn || {});
+    const st = GT.cleanStyle(styleIn);
     // bigger type needs taller levels and wider gaps (for handouts): spacing grows with the size above 15 pt
     const scale = Math.max(1, st.size / 15);
     const S = st.size, LH = st.levelGap * scale, GAP = st.siblingGap * scale, WG = st.wordGap * scale;
