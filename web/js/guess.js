@@ -40,7 +40,7 @@
   const DO = { do: ['base', 'pres'], does: ['pres3'], did: ['past'], done: ['part'], doing: ['ing'] };
   const GOAL_P = set('to into onto toward towards across through up down out');                  // guide rule 8
   const GOAL_BARE = set('outside inside back away home upstairs downstairs indoors outdoors');
-  const ADJ_P = set('of to with about at for');
+  const ADJ_P = set('of to with about at for than');   // proud of, taller than
   const NOUN_CP = set('news fact idea hope feeling belief rumour rumor chance sign promise claim story report worry fear thought sense proof evidence message reason news');
   const TIME_D = set('last next this every each that one some');
   const ADJ_ADV = set('late early hard fast daily weekly monthly yearly straight long high low deep well far near first last loud quick slow right wrong');
@@ -126,6 +126,7 @@
     else if (l === 'so') { cadd('DEG', 0.3); cadd('ADV', 0.8); cadd('CONJ', 0.8); }
     else if (l === 'too') { cadd('DEG', 0.2); cadd('ADV', 0.3); }
     else if (l === 'as') { cadd('C', 0.4); cadd('P', 0.4); }
+    else if (l === 'than') cadd('P', 0);                            // taller than Lee: a PP after the adjective
     else if (l === 'like') { cadd('P', 0.5); cadd('V', 0.3, { lemma: 'like', forms: new Set(['base', 'pres']) }); }
     else if (WH.has(l)) { cadd('WH', 0); if (l === 'when') cadd('C', 0.2); }
     else if (MODAL.has(l)) { cadd('MOD', 0); if (l === 'can' || l === 'will' || l === 'may') cadd('N', 1.5); }
@@ -190,7 +191,7 @@
   /** The user's word class for a word: keep only the matching tags, or make one up when the word has none. */
   function fixCands(cands, role, tok) {
     const allow = ROLE_TAGS[role] || [];
-    let keep = cands.filter(c => allow.includes(c.t) && !(role !== 'N' && role !== 'Adv' && role !== 'D' && c.t === 'WH' && false));
+    let keep = cands.filter(c => allow.includes(c.t));
     if (role === 'N') keep = keep.filter(c => c.t !== 'WH' || /^(what|who|whom|which)$/i.test(tok.w));
     if (role === 'Adv') keep = keep.filter(c => c.t !== 'WH' || WH_ADV.has(tok.w.toLowerCase()));
     if (keep.length) return keep.map(c => Object.assign({}, c, { c: 0 }));
