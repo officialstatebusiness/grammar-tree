@@ -6,7 +6,8 @@
  *     opts.dp       draw DPs (D heads a DP over the NP)
  *     opts.surface  the words as said (no -ed / be+ing split off, no lowering arrows)
  *     text          the tree as bracket text, ready for GT.parse
- *     words         [{w, role, label}] one per word of the sentence: the word class the guess used
+ *     words         [{w, label, role, fixed}] one per word: its label in the tree, its class (GT.GUESS_ROLES), and
+ *                   whether the user fixed it
  *     unsure        true when no full analysis was found and some words were left as "?"
  *   GT.GUESS_ROLES  the word classes a user can pick for one word: [{role, name}]
  *
@@ -213,13 +214,57 @@
   }
 
   // ------------------------------------------------------------------ costs of the rarer choices
+  // The cheapest analysis wins. A plain analysis costs 0; each entry is what one rarer choice adds. The numbers were
+  // set by hand against the dev half of the evaluation set (eval/gold, odd ids) and are only meaningful relative to
+  // each other: about 0.1 is "slightly less usual", about 1 is "only if nothing else works".
   const W = {
-    imperative: 1.2, questionMark: 2.5, noQuestionMark: 1.5, unplaced: 8,
+    // the whole sentence
+    imperative: 1.2,        // no subject: an order (Open the door.)
+    questionMark: 2.5,      // a statement that ends in "?"
+    noQuestionMark: 1.5,    // a question without "?"
+    // things in front of the subject (Yesterday, …; After lunch, …): more when no comma follows
     frontNoComma: 0.8, frontAdv: 0.2, frontPP: 0.3, frontCP: 0.2,
-    missingObj: 0.5, intransObj: 0.6, extraObj: 2.5, selPP: -0.15, ppAdj: 0.4, advAdj: 0.3, preAdv: 0.25, timeNP: 0.3,
-    cpAdj: 0.4, purpose: 0.6, thatOther: 1.4, nullThat: 0.6, nullThatOther: 2.5, adjOther: 1.8, copulaNone: 4, linkNP: 0.4,
-    npPPsubj: 0.25, npPPobj: 0.55, npPPpobj: 0.55, timeOnNoun: 0.5, rel: 0.2, relNone: 0.9, compound: 0.45, bareSing: 0.5, coord: 0.15, vpCoord: 0.05,
-    bareP: 0.7, timeObj: 1.2, passiveObj: 0.8, far: 0.05, poss: 0.1, adjComp: 0.1, nounCP: 0.1, embQ: 0.1, objInf: 0.1, infOther: 0.5, numAdj: 0.3, auxChain: 0, compoundVerb: 0.3, ingRel: 0.5,
+    // what follows the verb
+    missingObj: 0.5,        // a verb not listed as intransitive with no object
+    intransObj: 0.6,        // an object after a verb that can also be intransitive
+    extraObj: 2.5,          // a second object after a verb not listed as ditransitive
+    herTwoObjects: 0.3,     // leave her watch: two objects only when "her" cannot be the determiner
+    selPP: -0.15,           // a PP the verb selects (put … on, depend on): slightly preferred as a complement
+    copulaNone: 4,          // be with nothing after it
+    adjOther: 1.8,          // an adjective after a verb that is not a linking verb (seem, look, stay …)
+    timeObj: 1.2,           // a time phrase (next week) taken as an object
+    passiveObj: 0.8,        // an object after a passive participle (was given books)
+    passiveAdj: 1,          // a participle before "by" read as an adjective rather than a passive verb
+    participleAfterBe: 0.8, // be given new books: a participle right after be read as an adjective on the noun
+    thatOther: 1.4,         // a that-clause after a verb not listed as taking one
+    nullThat: 0.6,          // a clause with no "that" after a verb that takes clauses (said it rained)
+    nullThatOther: 2.5,     // … after any other verb
+    embQ: 0.1,              // an embedded question (asked where …) after a verb listed as taking one
+    objInf: 0.1,            // an object + to-infinitive after a verb listed as taking one (asked Leo to wait)
+    infOther: 0.5,          // a to-infinitive after a verb not listed as taking one
+    auxChain: 0,            // one more helping verb (have been …)
+    // adjuncts on the verb (a V′ layer each)
+    ppAdj: 0.4, advAdj: 0.3, timeNP: 0.3, cpAdj: 0.4,
+    purpose: 0.6,           // a to-infinitive of purpose (came to help)
+    preAdv: 0.25,           // an adverb before the verb (often visits)
+    far: 0.05,              // per word between an adjunct and what it attaches to: prefer the nearest (late closure)
+    // inside a noun phrase
+    npPPsubj: 0.25, npPPobj: 0.55, npPPpobj: 0.55,   // a PP on a noun, by the noun phrase's role; on the verb is usual
+    timeOnNoun: 0.5,        // a time PP (on Sunday) on a noun rather than the verb
+    rel: 0.2,               // a relative clause with who / which / that
+    relNone: 0.9,           // a relative clause with no relative word (the cake Mia baked)
+    ingRel: 0.5,            // an -ing clause after a noun (the man sitting on the bench)
+    compound: 0.45,         // each extra noun in a compound (tool shed)
+    compoundVerb: 0.3,      // a compound part that can also be a verb; twice for an -ing form (man sitting)
+    bareSing: 0.5,          // a singular count noun with no determiner
+    poss: 0.1,              // a possessor ('s) in the specifier
+    nounCP: 0.1,            // a that-clause complement of a noun (the news that …)
+    // smaller phrases
+    adjComp: 0.1,           // a complement of an adjective (proud of …, ready to go)
+    toAfterAdj: 0.6,        // hard to park: "to" + a plain verb after an adjective read as a PP
+    timeAdv: 1,             // next week, last spring: next / last read as an adverb before a time noun
+    bareP: 0.7,             // a preposition with no object (fell down)
+    coord: 0.15, vpCoord: 0.05,   // two phrases joined by and / or / but
   };
 
   // ------------------------------------------------------------------ tree nodes
@@ -246,6 +291,8 @@
     const comma = i => i >= 0 && i < n && toks[i].comma;
     // results: [{e: end, g: gaps used (0/1), c: cost, n: node}], cheapest per (e, g)
     const keep = list => { const m = new Map(); for (const r of list) { r.g = r.g || 0; const k = r.e * 2 + r.g; const o = m.get(k); if (!o || r.c < o.c - 1e-9) m.set(k, r); } return [...m.values()]; };
+    // memoise one grammar function at one position. The empty entry stored first stops a rule that asks for itself at
+    // the same position (directly or through other rules) from looping forever: the inner call sees no results yet.
     const M = (key, f) => { if (memo.has(key)) return memo.get(key); memo.set(key, []); const r = keep(f()); memo.set(key, r); return r; };
     const gk = G => G ? G.kind + G.link.id : '-';
     const rest = (G, r) => r.g ? null : G;
@@ -338,7 +385,7 @@
             if (!nc) break;
             ns.push(k); c += nc.c;
             // a word that can be a verb is seldom the second half of a compound: the man sitting…, the boats leave…
-            if (ns.length > 1 && cand(k, 'V')) c += W.compoundVerb + (cand(k, 'V', v => v.forms.has('ing')) ? W.compoundVerb : 0);
+            if (ns.length > 1 && cand(k, 'V')) c += W.compoundVerb * (cand(k, 'V', v => v.forms.has('ing')) ? 2 : 1);
             const last = nc;
             let cost = c + (ns.length - 1) * W.compound;
             if (!hasDet && last.nf === 'sing' && !lex().mass.has(lw(k)) && !lex().time.has(lw(k))) cost += W.bareSing;
@@ -434,14 +481,14 @@
           const a0 = cand(s.e, 'ADJ', x => prenominal || !x.prenom);
           if (!a0) continue;
           // be given new books: a participle right after be is the passive verb, not an adjective on the noun
-          const a = a0.prenom && s.e === i && i > 0 && BE[lw(i - 1)] ? Object.assign({}, a0, { c: a0.c + 0.8 }) : a0;
+          const a = a0.prenom && s.e === i && i > 0 && BE[lw(i - 1)] ? Object.assign({}, a0, { c: a0.c + W.participleAfterBe }) : a0;
           const j = s.e + 1;
           // was painted by …: a passive verb, not an adjective
-          const byPassive = !prenominal && lw(j) === 'by' && cand(s.e, 'V', v => v.forms.has('part')) ? 1 : 0;
+          const byPassive = !prenominal && lw(j) === 'by' && cand(s.e, 'V', v => v.forms.has('part')) ? W.passiveAdj : 0;
           out.push({ e: j, c: s.c + a.c + byPassive, n: xp('Adj', s.spec, [hd('Adj', s.e)]) });
           if (prenominal) continue;
           // hard to park: to + a plain verb after an adjective is an infinitive, not a PP
-          const toVerb = lw(j) === 'to' && cand(j + 1, 'V', v => v.forms.has('base')) ? 0.6 : 0;
+          const toVerb = lw(j) === 'to' && cand(j + 1, 'V', v => v.forms.has('base')) ? W.toAfterAdj : 0;
           if (ADJ_P.has(lw(j))) for (const p of PP(j, null)) out.push({ e: p.e, c: s.c + a.c + p.c + W.adjComp + toVerb, n: xp('Adj', s.spec, [hd('Adj', s.e), p.n]) });
           for (const t of InfCP(j, null)) out.push({ e: t.e, c: s.c + a.c + t.c + W.adjComp, n: xp('Adj', s.spec, [hd('Adj', s.e), t.n]) });
           if (lw(j) === 'that' && cand(j, 'C')) for (const t of TP(j + 1, null, false)) out.push({ e: t.e, c: s.c + a.c + t.c + 0.3, n: xp('Adj', s.spec, [hd('Adj', s.e), xp('C', null, [hd('C', j), t.n])]) });
@@ -462,7 +509,7 @@
         for (const s of specs) {
           const a = cand(s.e, 'ADV');
           // next week, last spring: an adjective on a time noun, not an adverb
-          if (a) out.push({ e: s.e + 1, c: s.c + a.c + (TIME_D.has(lw(s.e)) && lex().time.has(lw(s.e + 1)) ? 1 : 0), n: xp('Adv', s.spec, [hd('Adv', s.e)]) });
+          if (a) out.push({ e: s.e + 1, c: s.c + a.c + (TIME_D.has(lw(s.e)) && lex().time.has(lw(s.e + 1)) ? W.timeAdv : 0), n: xp('Adv', s.spec, [hd('Adv', s.e)]) });
         }
         for (const a of out.slice()) if (cand(a.e, 'CONJ')) for (const b of AdvP(a.e + 1)) out.push({ e: b.e, c: a.c + b.c + W.coord, n: nd('AdvP', [a.n, hd('Conj', a.e), b.n]) });
         return out;
@@ -669,7 +716,7 @@
           const tobj = lex().time.has(lw(o.e - 1)) && TIME_D.has(lw(i)) ? W.timeObj : 0;
           push(o.e, g1, o.c + (transitiveOnly ? 0 : W.intransObj) + (passive ? W.passiveObj : 0) + tobj, [o.n]);
           if (prt) { /* particle before the object */ }
-          for (const o2 of NP(o.e, 'obj', G1)) if (o2.e > o.e) push(o2.e, g1 + o2.g, o.c + o2.c + (X.ditrans.has(lemma) ? 0.1 : W.extraObj) + (lex().time.has(lw(o2.e - 1)) ? W.timeObj : 0) + (o.e === i + 1 && lw(i) === 'her' ? 0.3 : 0), [o.n, o2.n]);   // leave her watch: her is more often D
+          for (const o2 of NP(o.e, 'obj', G1)) if (o2.e > o.e) push(o2.e, g1 + o2.g, o.c + o2.c + (X.ditrans.has(lemma) ? 0.1 : W.extraObj) + (lex().time.has(lw(o2.e - 1)) ? W.timeObj : 0) + (o.e === i + 1 && lw(i) === 'her' ? W.herTwoObjects : 0), [o.n, o2.n]);   // leave her watch: her is more often D
           // object + selected PP: put the jar on the shelf, gave the key to Ana
           for (const p of PP(o.e, G1)) if (sel(o.e, true)) push(p.e, g1 + p.g, o.c + p.c + W.selPP + (p.bare && !bareOk(o.e) ? 1 : 0), [o.n, p.n]);
           // object + to-clause: asked Leo to wait (the object is the clause's subject)
