@@ -187,6 +187,7 @@
       else if (/(ful|ous|ive|able|ible|al|ic|less|ish|ary)$/.test(l)) { add('ADJ', 0.4); add('N', 1.0, { nf: 'sing' }); }
       else if (/[^s]s$/.test(l)) { add('N', 0.5, { nf: 'plural' }); add('V', 0.9, guessVerb(l)[0]); }
       else { add('N', 0.6, { nf: 'sing' }); add('V', 1.0, guessVerb(l)[0]); add('ADJ', 1.2); }
+      if (tok.caps) add('NAME', i > 0 ? 0 : 0.3);                   // capitals hid whether it was a name
     }
     return out;
   }
@@ -198,15 +199,23 @@
     { role: 'P', name: 'Preposition (P)' }, { role: 'C', name: 'Clause word (C): that, because, if' }, { role: 'Conj', name: 'Joining word (Conj)' },
     { role: 'Neg', name: 'not, never (Neg)' },
   ];
-  const ROLE_TAGS = dict({ N: ['N', 'NAME', 'PRON', 'POSS', 'WH'], V: ['V'], Aux: ['MOD', 'BE', 'HAVE', 'DO', 'TO'], D: ['D', 'WH'], Adj: ['ADJ'], Adv: ['ADV', 'DEG', 'WH'],
+  const ROLE_TAGS = dict({ N: ['N', 'NAME', 'PRON', 'POSS', 'WH'], V: ['V'], Aux: ['MOD', 'BE', 'HAVE', 'DO', 'TO'], D: ['D', 'POSS', 'WH'], Adj: ['ADJ'], Adv: ['ADV', 'DEG', 'WH'],
     P: ['P'], C: ['C'], Conj: ['CONJ'], Neg: ['NEG'] });
   /** The user's word class for a word: keep only the matching tags, or make one up when the word has none. */
   function fixCands(cands, role, tok) {
     const allow = ROLE_TAGS[role] || [];
     let keep = cands.filter(c => allow.includes(c.t));
     if (role === 'N') keep = keep.filter(c => c.t !== 'WH' || /^(what|who|whom|which)$/i.test(tok.w));
+    // a possessive is drawn as a noun with 's (Omar's, the cat's) but as a determiner on its own (her, my, their)
+    const sPoss = /'s$|s'$/i.test(tok.w);
+    keep = keep.filter(c => c.t !== 'POSS' || (role === 'N') === sPoss);
     if (role === 'Adv') keep = keep.filter(c => c.t !== 'WH' || WH_ADV.has(tok.w.toLowerCase()));
-    if (keep.length) return keep.map(c => Object.assign({}, c, { c: 0 }));
+    if (role === 'D') keep = keep.filter(c => c.t !== 'WH' || /^(which|whose|what)$/i.test(tok.w));
+    // a wh-word is drawn as N (who), D (which book) or Adv (where) by where it stands: remember which one was picked
+    keep = keep.map(c => c.t === 'WH' ? Object.assign({}, c, { as: role }) : c);
+    // keep the costs as they are (less the cheapest, so the chosen class costs nothing): a fix only narrows the choice,
+    // so fixing a word to the class it already has gives the same tree
+    if (keep.length) { const m = Math.min(...keep.map(c => c.c)); return keep.map(c => Object.assign({}, c, { c: c.c - m })); }
     const l = tok.w.toLowerCase();
     if (role === 'V') { const vf = verbForms(l); return (vf.length ? vf : [{ lemma: l, forms: new Set(['base', 'pres', 'pres3', 'past', 'part', 'ing']) }]).map(v => Object.assign({ t: 'V', c: 0 }, v)); }
     if (role === 'N') return [{ t: 'N', c: 0, nf: nounForm(l) || 'sing' }];
@@ -283,12 +292,17 @@
   // ------------------------------------------------------------------ the grammar
   function parseAll(toks, fix) {
     const n = toks.length;
-    const C = toks.map((t, i) => { const c = wordCands(t, i); return fix && fix[i] ? fixCands(c, fix[i], t) : c; });
+    const C0 = toks.map((t, i) => wordCands(t, i));     // every class each word could have
+    const C = C0.map((c, i) => fix && fix[i] ? fixCands(c, fix[i], toks[i]) : c);   // the classes allowed (narrowed by a fix)
     const memo = new Map();
     let linkN = 0;
     const newLink = () => ({ id: ++linkN });
     const cand = (i, t, test) => { if (i >= n) return null; let b = null; for (const c of C[i]) if (c.t === t && (!test || test(c)) && (!b || c.c < b.c)) b = c; return b; };
     const cands = (i, t) => i < n ? C[i].filter(c => c.t === t) : [];
+    /** May the wh-word at i be drawn as label L (N, D or Adv)? Only as the class the user fixed, if any. */
+    const whAs = (i, L) => { const c = cand(i, 'WH'); return !!c && (!c.as || c.as === L); };
+    /** Could word i be a t at all (whatever the user fixed)? For costs that describe the word, not the choice. */
+    const couldBe = (i, t, test) => i < n && C0[i].some(c => c.t === t && (!test || test(c)));
     const lw = i => i >= 0 && i < n ? toks[i].w.toLowerCase() : '';
     /** A PP of time (on Sunday, during the storm, for years): it goes with the verb, not a noun. */
     const isTimePP = (i, e) => /^(during|until|since|before|after|for)$/.test(lw(i)) || lex().time.has(lw(e - 1)) || /day$/.test(lw(e - 1));
@@ -386,7 +400,7 @@
             if (!nc) break;
             ns.push(k); c += nc.c;
             // a word that can be a verb is seldom the second half of a compound: the man sitting…, the boats leave…
-            if (ns.length > 1 && cand(k, 'V')) c += W.compoundVerb * (cand(k, 'V', v => v.forms.has('ing')) ? 2 : 1);
+            if (ns.length > 1 && couldBe(k, 'V')) c += W.compoundVerb * (couldBe(k, 'V', v => v.forms.has('ing')) ? 2 : 1);
             const last = nc;
             let cost = c + (ns.length - 1) * W.compound;
             if (!hasDet && last.nf === 'sing' && !lex().mass.has(lw(k)) && !lex().time.has(lw(k))) cost += W.bareSing;
@@ -443,7 +457,7 @@
     function RelCP(i) {
       return M(`Rel|${i}`, () => {
         const out = [];
-        const wh = cand(i, 'WH', () => /^(who|whom|which)$/.test(lw(i)));
+        const wh = /^(who|whom|which)$/.test(lw(i)) && whAs(i, 'N');
         if (wh) {
           const L = newLink();
           const whNP = Object.assign(nd('NP', [nd('N′', [hd('N', i)])]), { ante: L });
@@ -451,7 +465,7 @@
           for (const t of TP(i + 1, { kind: 'np', link: L }, false)) if (t.g) out.push({ e: t.e, c: t.c + W.rel, n: nd('CP', [whNP, nd('C′', [empty('C', 'Ø'), t.n])]) });
         }
         // whose: the house whose roof leaks, the girl whose bike we found
-        if (lw(i) === 'whose' && cand(i, 'WH')) for (const h of Nhead(i + 1, true)) {
+        if (lw(i) === 'whose' && whAs(i, 'D')) for (const h of Nhead(i + 1, true)) {
           const L = newLink();
           const whNP = Object.assign(nd('NP', [hd('D', i), h.n]), { ante: L });
           for (const t of Tbar(h.e, 'fin', null, null)) out.push({ e: t.e, c: h.c + t.c + W.rel, n: nd('CP', [whNP, nd('C′', [empty('C', 'Ø'), nd('TP', [empty('NP', 't', L), t.n])])]) });
@@ -783,10 +797,10 @@
         const w = cand(i, 'WH');
         if (!w) return [];
         const l = lw(i), out = [];
-        if (WH_ADV.has(l)) out.push({ e: i + 1, c: 0, kind: 'adv', n: xp('Adv', null, [hd('Adv', i)]) });
+        if (WH_ADV.has(l)) { if (whAs(i, 'Adv')) out.push({ e: i + 1, c: 0, kind: 'adv', n: xp('Adv', null, [hd('Adv', i)]) }); }
         else {
-          if (l !== 'whose') out.push({ e: i + 1, c: 0, kind: 'np', n: nd('NP', [nd('N′', [hd('N', i)])]) });
-          if (/^(which|whose|what)$/.test(l)) for (const h of Nhead(i + 1, true)) out.push({ e: h.e, c: h.c, kind: 'np', n: nd('NP', [hd('D', i), h.n]) });
+          if (l !== 'whose' && whAs(i, 'N')) out.push({ e: i + 1, c: 0, kind: 'np', n: nd('NP', [nd('N′', [hd('N', i)])]) });
+          if (/^(which|whose|what)$/.test(l) && whAs(i, 'D')) for (const h of Nhead(i + 1, true)) out.push({ e: h.e, c: h.c, kind: 'np', n: nd('NP', [hd('D', i), h.n]) });
         }
         return out.map(o => { const L = newLink(); o.n.ante = L; o.link = L; return o; });
       });
@@ -852,14 +866,15 @@
     const arrows = [];
     const overrides = new Map();    // token index → {text, tag} in the affix style
     if (!o.surface) affixPass(root, toks, overrides, arrows);
+    if (o.out) o.out.noDP = root;               // before the DP rewrite: a pronoun is still an N there
     if (o.dp) root = toDP(root, toks);
     if (o.out) o.out.root = root;               // the tree as drawn, for the word labels and the word check
     // links that have something drawn at the far end (a "that" relative has a trace but nothing moved)
     const antes = new Set(), linked = new Set();
     (function walk(n) { if (n.ante) antes.add(n.ante); n.w.forEach(w => { if (w.ante) antes.add(w.ante); if (w.link) linked.add(w.link); }); n.k.forEach(walk); })(root);
-    const word = w => {
+    const word = (w, n) => {
       let t;
-      if (w.i !== undefined) { const ov = overrides.get(w.i); t = ov ? ov.text : wordText(toks, w.i); if (ov && ov.tag) t += '@' + ov.tag; }
+      if (w.i !== undefined) { const ov = overrides.get(w.i); t = ov ? ov.text : wordText(toks, w.i, n.L); if (ov && ov.tag) t += '@' + ov.tag; }
       else if (w.raw) t = w.raw;
       else t = w.x;
       if (w.ante && w.link && antes.has(w.link)) {
@@ -873,7 +888,7 @@
     const out = n => {
       let L = n.L;
       if (n.ante && linked.has(n.ante)) L += '@' + tag(n.ante);
-      const ws = n.w.map(word).join(' ');
+      const ws = n.w.map(w => word(w, n)).join(' ');
       return '[' + L + (ws ? ' ' + ws : '') + (n.k.length ? ' ' + n.k.map(out).join(' ') : '') + ']';
     };
     let text = out(root);
@@ -882,11 +897,14 @@
     const lines = [text].concat([...new Set(arrows)]);
     return lines.join('\n') + '\ncaption: ' + String(toks.sentence || '').trim().replace(/\s+/g, ' ') + '\n';
   }
-  function wordText(toks, i) {
+  function wordText(toks, i, label) {
     const w = toks[i].w, l = w.toLowerCase(), X = lex();
     // tokens() already lower-cases a first word that is a common small word; do the same for an ordinary word the
     // lists know (Visiting → visiting), but keep names and possessives (Nadia, Omar's)
-    if (i === 0 && /^\p{Lu}\p{Ll}*$/u.test(w) && (X.nouns.has(l) || X.verbs.has(l) || X.adj.has(l) || X.adv.has(l) || verbForms(l).length || nounForm(l))) return l;
+    const known = X.nouns.has(l) || X.verbs.has(l) || X.adj.has(l) || X.adv.has(l) || verbForms(l).length || nounForm(l);
+    if (i === 0 && /^\p{Lu}\p{Ll}*$/u.test(w) && known) return l;
+    // a sentence typed in capitals: a word in no list, drawn as a noun, is taken for a name (ANOUK → Anouk)
+    if (toks[i].caps && label === 'N' && !known) return w.charAt(0).toUpperCase() + w.slice(1);
     return w;
   }
   /** NP → DP: [DP [D′ [D the] [NP …]]]; pronouns [DP [D′ [D she]]]; empty ones [DP t]. */
@@ -994,7 +1012,8 @@
   const S_IS = set("it that there here he she what who where how when why this");
   function splitWords(toks) {
     // A SENTENCE IN CAPITALS: read it in small letters (but keep I)
-    if (toks.length && toks.every(t => !/\p{Ll}/u.test(t.raw))) toks.forEach(t => { if (t.w !== 'I') t.w = t.w.toLowerCase(); });
+    // (a word in no list may still be a name: ANOUK → anouk, read as a name and drawn as Anouk)
+    if (toks.length && toks.every(t => !/\p{Ll}/u.test(t.raw))) toks.forEach(t => { if (t.w !== 'I') { t.w = t.w.toLowerCase(); t.caps = true; } });
     const out = [];
     const q = /\?\s*$/.test(toks.sentence || '');
     // inverted: a question, and the next word starts the subject (Isn't the shop open? Why didn't you call?)
@@ -1048,15 +1067,19 @@
     const drawn = {};
     const text = render(root, toks, { dp: !!opts.dp, surface: !!opts.surface, out: drawn });
     // the label each word ended up with in the drawn tree (Perf for have in the endings style, D for a DP pronoun)
-    const lab = new Map(), seen = toks.map(() => 0);
+    const lab = new Map(), cls = new Map(), seen = toks.map(() => 0);
     (function walk(n) { n.w.forEach(w => { if (w.i !== undefined) { lab.set(w.i, n.L); seen[w.i]++; } }); n.k.forEach(walk); })(drawn.root);
+    (function walk(n) { n.w.forEach(w => { if (w.i !== undefined) cls.set(w.i, n.L); }); n.k.forEach(walk); })(drawn.noDP);
     // every word of the sentence must be in the tree exactly once; if not, say so rather than show a tree that lies
     if (!unsure && seen.some(c => c !== 1)) { unsure = true; notes.push('The guess did not place every word exactly once: check the tree.'); }
     const words = toks.map((t, i) => {
       const L = lab.get(i) || '?';
-      // the class behind the label: a helping verb in T, Aux, Perf, Prog or (moved, in a question) C is a helper
-      const helper = /^(T|Aux|Perf|Prog)$/.test(L) || L === 'C' && C_HELPER.test(t.w);
-      const role = helper ? 'Aux' : L === 'D' && PRON.has(t.w.toLowerCase()) ? 'N' : L;
+      // the class behind the label (one of GT.GUESS_ROLES): a helping verb in T, Aux, Perf, Prog or (moved, in a
+      // question) C is a helper; a pronoun is a noun even where the DP style draws it as D
+      const K = cls.get(i) || L;
+      const fixedAs = opts.fix && opts.fix[i];
+      const role = K === 'C' && fixedAs && /^(C|Aux)$/.test(fixedAs) ? fixedAs
+        : /^(T|Aux|Perf|Prog)$/.test(K) || K === 'C' && C_HELPER.test(t.w) ? 'Aux' : K;
       return { w: t.w, label: L, role, fixed: !!(opts.fix && opts.fix[i]) };
     });
     return { text, words, cost: P.best ? P.best.c : Infinity, unsure, notes };

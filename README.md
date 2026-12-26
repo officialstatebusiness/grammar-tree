@@ -80,18 +80,24 @@ list every wrong tree. The common failures:
 ## Tests
 
 ```bash
-node tests/test.js          # example trees: read, write back, layout without overlaps, SVG and PDF export
-node tests/guess.test.js    # the guesser, see below
-node tools/eval.js          # accuracy tables; --show C12 puts one guess beside its gold tree
-node tests/ui.test.js       # the guess step in a real browser (needs Playwright; skipped without it)
-node tests/docs.test.js     # every link and picture in the Markdown files resolves
+node tests/test.js             # example trees: read, write back, layout without overlaps, SVG and PDF export
+node tests/guess.test.js       # the guesser, see below
+node tools/eval.js             # accuracy tables; --show C12 puts one guess beside its gold tree
+node tests/properties.test.js  # rules every guess must keep, on all 200 sentences (16,600 fixed-word guesses)
+node tests/eval.test.js        # the scorer itself, on trees worked out by hand
+node tests/ui.test.js          # the guess step in a real browser (needs Playwright; skipped without it)
+node tests/docs.test.js        # every link and picture in the Markdown files resolves
 ```
 
 `guess.test.js` checks analyses of sentences written for the tests (questions, relatives, contractions, passives
 and more), both verb notations and DP, and fixing a word's class. It also draws all 200 evaluation sentences in
 four notations with no errors, each in under 400 ms, keeps `eval/RESULTS.md` in step with the code, and fails if
 the scores drop. It also builds 256 long sentences from parts and checks that a guess marked as sure contains
-every word of the sentence exactly once, in order.
+every word of the sentence exactly once, in order. `properties.test.js` checks rules that must hold for every
+sentence: the same guess every time; fixing a word to the class it already has changes nothing; a missing full stop
+or a sentence in capitals changes nothing; and fixing any word to any class gives that word that class. Each of these
+found a real bug when it was written. `eval.test.js` checks the scorer on small trees counted by hand, so the
+accuracy table can be trusted.
 
 [CI](.github/workflows/ci.yml) runs everything on every push and pull request (the browser test in its own job,
 with Playwright), and checks that the Mac and Windows shells compile. Node 18 or newer; the app and every test
