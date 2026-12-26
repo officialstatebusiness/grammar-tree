@@ -84,12 +84,12 @@ Empty elements (Ø, PRO, t) and arrows are not scored.
 | C-prepositions | 10 | 100.0 | 94.5 | 96.5 | 7 (70.0%) |
 | D-predicates | 10 | 98.6 | 99.4 | 98.8 | 9 (90.0%) |
 | E-questions | 10 | 97.4 | 98.6 | 97.4 | 8 (80.0%) |
-| F-embedded | 10 | 96.5 | 96.6 | 95.7 | 8 (80.0%) |
+| F-embedded | 10 | 98.8 | 97.6 | 97.7 | 8 (80.0%) |
 | G-relatives | 10 | 100.0 | 100.0 | 100.0 | 10 (100.0%) |
 | H-coordination | 10 | 98.9 | 96.0 | 96.5 | 9 (90.0%) |
 | I-adjuncts | 10 | 98.7 | 94.5 | 94.6 | 7 (70.0%) |
 | J-mixed | 10 | 99.0 | 99.5 | 99.1 | 9 (90.0%) |
-| **All** | 100 | 98.9 | 97.9 | 97.8 | 87 (87.0%) |
+| **All** | 100 | 99.2 | 98.0 | 98.1 | 87 (87.0%) |
 
 
 ## Every sentence the guesser gets wrong
@@ -107,7 +107,7 @@ Phrases F1 is for that sentence alone. *missed* lists gold phrases the guess doe
 | E14 | test | Which bus goes to the swimming pool? | 92.3 | word labels: swimming: Adj (gold N)<br>wrong: AdjP "swimming" |
 | E20 | test | Did Yusuf not lock the shed door? | 92.3 | word labels: shed: Adj (gold N)<br>wrong: AdjP "shed" |
 | F02 | test | I think that our bus is running late. | 88.9 | word labels: late: Adj (gold Adv)<br>missed: AdvP "late"<br>wrong: AdjP "late" |
-| F04 | test | We know that the baker starts work before dawn. | 76.2 | word labels: starts: N (gold V); work: V (gold N)<br>missed: NP "the baker"; NP "work"; VP "starts work before dawn"<br>wrong: NP "the baker starts"; VP "work before dawn" |
+| F08 | test | Kofi wants to paint the garden fence on Saturday. | 85.7 | missed: NP "the garden fence"<br>wrong: NP "the garden"; NP "fence" |
 | H20 | test | Our dog barks at strangers but hides from balloons. | 63.2 | word labels: hides: N (gold V)<br>missed: PP "at strangers"; VP "barks at strangers"; VP "hides from balloons"<br>wrong: NP "hides from balloons"; NP "strangers but hides from balloons"; PP "at strangers but hides from balloons"; VP "barks at strangers but hides from balloons" |
 | I16 | test | Mateo always sweeps his stall before the market opens. | 100.0 | bar levels (X′) differ |
 | I18 | test | Last week our team lost two matches. | 47.1 | word labels: last: V (gold Adj)<br>missed: AdjP "last"; NP "last week"; VP "lost two matches"; TP "our team lost two matches"<br>wrong: VP "lost"; TP "our team lost"; CP "our team lost"; NP "week our team lost"; VP "last week our team lost two matches" |

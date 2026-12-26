@@ -45,6 +45,8 @@
   const TIME_D = set('last next this every each that one some');
   const ADJ_ADV = set('late early hard fast daily weekly monthly yearly straight long high low deep well far near first last loud quick slow right wrong');
   const PLACE_ADV = set('here there home outside inside upstairs downstairs abroad away back nearby');
+  // adverbs that do not go before a verb: place and time words, and the ones that are adjectives too (works hard)
+  const NOT_PRE = new Set([...PLACE_ADV, ...ADJ_ADV, ...'yesterday today tomorrow tonight later ago overnight indoors outdoors ahead together alone again'.split(' ')]);
 
   // ------------------------------------------------------------------ the word lists (lexicon.js), indexed once
   let LX = null;
@@ -114,6 +116,12 @@
   function wordCands(tok, i) {
     const w = tok.w, l = w.toLowerCase(), X = lex(), out = [];
     const add = (t, c, x) => out.push(Object.assign({ t, c }, x || {}));
+    if (tok.isBE) { add('BE', 0, { forms: new Set(['pres3']) }); add('V', 0.2, { lemma: 'be', forms: new Set(['pres3']) }); return out; }
+    if (l === "n't") { add('NEG', 0); return out; }
+    if (tok.negHelper) { wordCands({ w: tok.negHelper }, 1).filter(c => /^(MOD|BE|HAVE|DO)$/.test(c.t)).forEach(c => out.push(c)); return out; }
+    if (CLITIC[l]) { const f = { "'ll": ['will'], "'d": ['would'], "'ve": ['base', 'pres'], "'re": ['pres'], "'m": ['pres'] }[l];
+      if (CLITIC[l] === 'MOD') add('MOD', 0); else { add(CLITIC[l], 0, { forms: new Set(f) }); add('V', 0.2, { lemma: CLITIC[l] === 'BE' ? 'be' : 'have', forms: new Set(f) }); }
+      return out; }
     if (/^.+'s?$/i.test(w) && /'s$|s'$/i.test(w) && w.length > 2) { add('POSS', 0); return out; }
     if (w === 'I') { add('PRON', 0); return out; }
     const closed = [];
@@ -126,7 +134,8 @@
     else if (l === 'so') { cadd('DEG', 0.3); cadd('ADV', 0.8); cadd('CONJ', 0.8); }
     else if (l === 'too') { cadd('DEG', 0.2); cadd('ADV', 0.3); }
     else if (l === 'as') { cadd('C', 0.4); cadd('P', 0.4); }
-    else if (l === 'than') cadd('P', 0);                            // taller than Lee: a PP after the adjective
+    else if (l === 'than') cadd('P', 0);
+    else if (l === 'please') cadd('ADV', 0);                            // taller than Lee: a PP after the adjective
     else if (l === 'like') { cadd('P', 0.5); cadd('V', 0.3, { lemma: 'like', forms: new Set(['base', 'pres']) }); }
     else if (WH.has(l)) { cadd('WH', 0); if (l === 'when') cadd('C', 0.2); }
     else if (MODAL.has(l)) { cadd('MOD', 0); if (l === 'can' || l === 'will' || l === 'may') cadd('N', 1.5); }
@@ -158,9 +167,10 @@
     const irrPast = vf.some(v => X.irregular.has(v.lemma) && v.lemma !== l);
     vf.forEach(v => add('V', k + (v.forms.has('ing') && !nf ? -0.05 : 0) + (irrPast && v.lemma === l ? 0.3 : 0), v));
     if (isA) add('ADJ', k + (/ing$/.test(l) && vf.length ? 0.3 : 0));   // sleeping, running: usually the verb
+    if (l === 'next' && !isA) add('ADJ', 0);                         // next week: Adj, like last (guide rule 13)
     if (ADJ_ADV.has(l) && !isAdv) add('ADV', 0.25);
     // a participle can describe a noun: the torn net, the sleeping baby
-    if (!isA && vf.some(v => v.forms.has('part') || v.forms.has('ing'))) add('ADJ', vf.some(v => v.forms.has('part')) ? 0.35 : 0.45, { prenom: true });
+    if (!isA && vf.some(v => v.forms.has('part') || v.forms.has('ing'))) add('ADJ', vf.some(v => v.forms.has('part')) ? 0.35 : 0.8, { prenom: true });
     // comparative and superlative: higher, highest, nicer, biggest
     if (!kinds) { const b = l.replace(/(?:er|est)$/, ''); if (b !== l && [b, b + 'e', b.replace(/i$/, 'y'), b.replace(/(.)\1$/, '$1')].some(x => X.adj.has(x))) { add('ADJ', 0); return out; } }
     if (ADJ_ADV.has(l)) out.forEach(c => { if (c.t === 'N') c.c += 0.5; });
@@ -209,7 +219,7 @@
     missingObj: 0.5, intransObj: 0.6, extraObj: 2.5, selPP: -0.15, ppAdj: 0.4, advAdj: 0.3, preAdv: 0.25, timeNP: 0.3,
     cpAdj: 0.4, purpose: 0.6, thatOther: 1.4, nullThat: 0.6, nullThatOther: 2.5, adjOther: 1.8, copulaNone: 4, linkNP: 0.4,
     npPPsubj: 0.25, npPPobj: 0.55, npPPpobj: 0.55, timeOnNoun: 0.5, rel: 0.2, relNone: 0.9, compound: 0.45, bareSing: 0.5, coord: 0.15, vpCoord: 0.05,
-    bareP: 0.7, timeObj: 1.2, passiveObj: 0.8, far: 0.05, poss: 0.1, adjComp: 0.1, nounCP: 0.1, embQ: 0.1, objInf: 0.1, infOther: 0.5, numAdj: 0.3, auxChain: 0,
+    bareP: 0.7, timeObj: 1.2, passiveObj: 0.8, far: 0.05, poss: 0.1, adjComp: 0.1, nounCP: 0.1, embQ: 0.1, objInf: 0.1, infOther: 0.5, numAdj: 0.3, auxChain: 0, compoundVerb: 0.3, ingRel: 0.5,
   };
 
   // ------------------------------------------------------------------ tree nodes
@@ -229,7 +239,7 @@
     const newLink = () => ({ id: ++linkN });
     const cand = (i, t, test) => { if (i >= n) return null; let b = null; for (const c of C[i]) if (c.t === t && (!test || test(c)) && (!b || c.c < b.c)) b = c; return b; };
     const cands = (i, t) => i < n ? C[i].filter(c => c.t === t) : [];
-    const lw = i => i < n ? toks[i].w.toLowerCase() : '';
+    const lw = i => i >= 0 && i < n ? toks[i].w.toLowerCase() : '';
     /** A PP of time (on Sunday, during the storm, for years): it goes with the verb, not a noun. */
     const isTimePP = (i, e) => /^(during|until|since|before|after|for)$/.test(lw(i)) || lex().time.has(lw(e - 1)) || /day$/.test(lw(e - 1));
     const hasCP = x => x.L === 'CP' || x.k.some(hasCP);
@@ -327,6 +337,8 @@
             const nc = cand(k, 'N');
             if (!nc) break;
             ns.push(k); c += nc.c;
+            // a word that can be a verb is seldom the second half of a compound: the man sitting…, the boats leave…
+            if (ns.length > 1 && cand(k, 'V')) c += W.compoundVerb + (cand(k, 'V', v => v.forms.has('ing')) ? W.compoundVerb : 0);
             const last = nc;
             let cost = c + (ns.length - 1) * W.compound;
             if (!hasDet && last.nf === 'sing' && !lex().mass.has(lw(k)) && !lex().time.has(lw(k))) cost += W.bareSing;
@@ -359,6 +371,8 @@
             if (s.rel) continue;                                 // nothing attaches to the noun after a relative clause
             if (lw(s.e) !== 'of') for (const p of PP(s.e, null)) seq.push({ e: p.e, c: s.c + p.c + far + (role === 'subj' ? W.npPPsubj : role === 'pobj' ? W.npPPpobj : W.npPPobj) + (isTimePP(s.e, p.e) ? W.timeOnNoun : 0), adj: s.adj.concat([p.n]) });
             for (const r of RelCP(s.e)) seq.push({ e: r.e, c: s.c + r.c + far, adj: s.adj.concat([r.n]), rel: true });
+            // an -ing clause after the noun (the man sitting on the bench): drawn like the app's reduced-relative shape
+            if (!comma(s.e - 1) && cand(s.e, 'V', v => v.forms.has('ing'))) for (const r of IngCP(s.e)) seq.push({ e: r.e, c: s.c + r.c + far + W.ingRel, adj: s.adj.concat([r.n]), rel: true });
           }
           for (const s of seq) res.push({ e: s.e, c: s.c, comp: wc.comp, adj: s.adj });
         }
@@ -388,6 +402,13 @@
           if (lw(i) !== 'whom') for (const t of Tbar(i + 1, 'fin', null, null)) out.push({ e: t.e, c: t.c + W.rel, n: nd('CP', [whNP, nd('C′', [empty('C', 'Ø'), nd('TP', [empty('NP', 't', L), t.n])])]) });
           for (const t of TP(i + 1, { kind: 'np', link: L }, false)) if (t.g) out.push({ e: t.e, c: t.c + W.rel, n: nd('CP', [whNP, nd('C′', [empty('C', 'Ø'), t.n])]) });
         }
+        // whose: the house whose roof leaks, the girl whose bike we found
+        if (lw(i) === 'whose' && cand(i, 'WH')) for (const h of Nhead(i + 1, true)) {
+          const L = newLink();
+          const whNP = Object.assign(nd('NP', [hd('D', i), h.n]), { ante: L });
+          for (const t of Tbar(h.e, 'fin', null, null)) out.push({ e: t.e, c: h.c + t.c + W.rel, n: nd('CP', [whNP, nd('C′', [empty('C', 'Ø'), nd('TP', [empty('NP', 't', L), t.n])])]) });
+          for (const t of TP(h.e, { kind: 'np', link: L }, false)) if (t.g) out.push({ e: t.e, c: h.c + t.c + W.rel, n: nd('CP', [whNP, nd('C′', [empty('C', 'Ø'), t.n])]) });
+        }
         const th = cand(i, 'C', () => lw(i) === 'that');
         if (th) {
           const L = newLink();
@@ -410,12 +431,18 @@
         const specs = [{ e: i, c: 0, spec: null }];
         for (const d of Deg(i)) specs.push({ e: d.e, c: d.c, spec: d.n });
         for (const s of specs) {
-          const a = cand(s.e, 'ADJ', x => prenominal || !x.prenom);
-          if (!a) continue;
+          const a0 = cand(s.e, 'ADJ', x => prenominal || !x.prenom);
+          if (!a0) continue;
+          // be given new books: a participle right after be is the passive verb, not an adjective on the noun
+          const a = a0.prenom && s.e === i && i > 0 && BE[lw(i - 1)] ? Object.assign({}, a0, { c: a0.c + 0.8 }) : a0;
           const j = s.e + 1;
-          out.push({ e: j, c: s.c + a.c, n: xp('Adj', s.spec, [hd('Adj', s.e)]) });
+          // was painted by …: a passive verb, not an adjective
+          const byPassive = !prenominal && lw(j) === 'by' && cand(s.e, 'V', v => v.forms.has('part')) ? 1 : 0;
+          out.push({ e: j, c: s.c + a.c + byPassive, n: xp('Adj', s.spec, [hd('Adj', s.e)]) });
           if (prenominal) continue;
-          if (ADJ_P.has(lw(j))) for (const p of PP(j, null)) out.push({ e: p.e, c: s.c + a.c + p.c + W.adjComp, n: xp('Adj', s.spec, [hd('Adj', s.e), p.n]) });
+          // hard to park: to + a plain verb after an adjective is an infinitive, not a PP
+          const toVerb = lw(j) === 'to' && cand(j + 1, 'V', v => v.forms.has('base')) ? 0.6 : 0;
+          if (ADJ_P.has(lw(j))) for (const p of PP(j, null)) out.push({ e: p.e, c: s.c + a.c + p.c + W.adjComp + toVerb, n: xp('Adj', s.spec, [hd('Adj', s.e), p.n]) });
           for (const t of InfCP(j, null)) out.push({ e: t.e, c: s.c + a.c + t.c + W.adjComp, n: xp('Adj', s.spec, [hd('Adj', s.e), t.n]) });
           if (lw(j) === 'that' && cand(j, 'C')) for (const t of TP(j + 1, null, false)) out.push({ e: t.e, c: s.c + a.c + t.c + 0.3, n: xp('Adj', s.spec, [hd('Adj', s.e), xp('C', null, [hd('C', j), t.n])]) });
         }
@@ -434,7 +461,8 @@
         const specs = [{ e: i, c: 0, spec: null }].concat(Deg(i).map(d => ({ e: d.e, c: d.c, spec: d.n })));
         for (const s of specs) {
           const a = cand(s.e, 'ADV');
-          if (a) out.push({ e: s.e + 1, c: s.c + a.c, n: xp('Adv', s.spec, [hd('Adv', s.e)]) });
+          // next week, last spring: an adjective on a time noun, not an adverb
+          if (a) out.push({ e: s.e + 1, c: s.c + a.c + (TIME_D.has(lw(s.e)) && lex().time.has(lw(s.e + 1)) ? 1 : 0), n: xp('Adv', s.spec, [hd('Adv', s.e)]) });
         }
         for (const a of out.slice()) if (cand(a.e, 'CONJ')) for (const b of AdvP(a.e + 1)) out.push({ e: b.e, c: a.c + b.c + W.coord, n: nd('AdvP', [a.n, hd('Conj', a.e), b.n]) });
         return out;
@@ -447,6 +475,8 @@
         const out = [];
         for (const o of NP(i + 1, 'pobj', G)) out.push({ e: o.e, g: o.g, c: p.c + o.c, n: xp('P', null, [hd('P', i), o.n]) });
         out.push({ e: i + 1, g: 0, c: p.c + W.bareP, n: xp('P', null, [hd('P', i)]), bare: true });
+        // a preposition before an -ing clause: from playing, after leaving, without asking
+        if (!G && lw(i) !== 'to' && cand(i + 1, 'V', v => v.forms.has('ing'))) for (const c of IngCP(i + 1)) out.push({ e: c.e, g: 0, c: p.c + c.c, n: xp('P', null, [hd('P', i), c.n]) });
         for (const a of out.slice()) if (!a.g && cand(a.e, 'CONJ') && cand(a.e + 1, 'P')) for (const b of PP(a.e + 1, null)) out.push({ e: b.e, g: 0, c: a.c + b.c + W.coord, n: nd('PP', [a.n, hd('Conj', a.e), b.n]) });
         return out;
       });
@@ -534,6 +564,9 @@
           for (const v of VP(i, 'ing', G)) out.push({ e: v.e, g: v.g, c: v.c, n: nd('T′', [empty('T', 'Ø'), v.n]) });
         } else if (mode === 'imp') {
           for (const v of VP(i, 'base', G)) out.push({ e: v.e, g: v.g, c: v.c, n: nd('T′', [empty('T', 'Ø'), v.n]) });
+          // Do not touch it. Don't worry.
+          const d = cand(i, 'DO', x => x.forms.has('base'));
+          if (d && cand(i + 1, 'NEG')) for (const r of Below(i + 1, 'base', G, true, null)) out.push({ e: r.e, g: r.g, c: d.c + r.c, n: nd('T′', [hd('T', i), r.n]) });
         }
         // two T′s with one subject: sang and danced
         if (!moved && (mode === 'fin' || mode === 'imp')) for (const a of out.slice()) if (cand(a.e, 'CONJ')) {
@@ -576,7 +609,7 @@
       return M(`Vb${i}${req}${gk(G)}${cop ? cop.id : ''}${pre}`, () => {
         const out = [];
         // an adverb before the verb: often visits
-        if (pre) for (const a of AdvP(i)) for (const v of Vbar(a.e, req, G, cop, true)) out.push({ e: v.e, g: v.g, c: a.c + v.c + W.preAdv, n: nd('V′', [a.n, v.n]) });
+        if (pre) for (const a of AdvP(i)) if (!NOT_PRE.has(lw(a.e - 1))) for (const v of Vbar(a.e, req, G, cop, true)) out.push({ e: v.e, g: v.g, c: a.c + v.c + W.preAdv, n: nd('V′', [a.n, v.n]) });
         const heads = [];
         if (cop) heads.push({ e: i, c: 0, n: empty('V', 't', cop), lemma: 'be' });
         else for (const v of cands(i, 'V')) if (formOk(v.forms, req)) heads.push({ e: i + 1, c: v.c, n: Object.assign(hd('V', i), { lemma: v.lemma }), lemma: v.lemma });
@@ -636,7 +669,7 @@
           const tobj = lex().time.has(lw(o.e - 1)) && TIME_D.has(lw(i)) ? W.timeObj : 0;
           push(o.e, g1, o.c + (transitiveOnly ? 0 : W.intransObj) + (passive ? W.passiveObj : 0) + tobj, [o.n]);
           if (prt) { /* particle before the object */ }
-          for (const o2 of NP(o.e, 'obj', G1)) if (o2.e > o.e) push(o2.e, g1 + o2.g, o.c + o2.c + (X.ditrans.has(lemma) ? 0.1 : W.extraObj) + (lex().time.has(lw(o2.e - 1)) ? W.timeObj : 0), [o.n, o2.n]);
+          for (const o2 of NP(o.e, 'obj', G1)) if (o2.e > o.e) push(o2.e, g1 + o2.g, o.c + o2.c + (X.ditrans.has(lemma) ? 0.1 : W.extraObj) + (lex().time.has(lw(o2.e - 1)) ? W.timeObj : 0) + (o.e === i + 1 && lw(i) === 'her' ? 0.3 : 0), [o.n, o2.n]);   // leave her watch: her is more often D
           // object + selected PP: put the jar on the shelf, gave the key to Ana
           for (const p of PP(o.e, G1)) if (sel(o.e, true)) push(p.e, g1 + p.g, o.c + p.c + W.selPP + (p.bare && !bareOk(o.e) ? 1 : 0), [o.n, p.n]);
           // object + to-clause: asked Leo to wait (the object is the clause's subject)
@@ -718,6 +751,8 @@
     const cp0 = tp => xp('C', null, [empty('C', 'Ø'), tp]);
     for (const t of TP(0, null, true)) if (t.e === n) top(t.c, cp0(t.n), false);
     for (const t of Tbar(0, 'imp', null, null)) if (t.e === n) top(t.c + W.imperative, cp0(nd('TP', [empty('NP', 'Ø'), t.n])), false);
+    // Please close the gate.
+    if (lw(0) === 'please') for (const t of Tbar(1, 'imp', null, null)) if (t.e === n) top(t.c + W.imperative, cp0(nd('TP', [xp('Adv', null, [hd('Adv', 0)]), nd('TP', [empty('NP', 'Ø'), t.n])])), false);
     // yes/no question: Will Kim win? Is Lena busy?
     const inverted = (i, G) => {
       const res = [];
@@ -902,9 +937,36 @@
     }
   }
 
+  // contractions are two words in the tree: do + n't, they + 'll, it + 's (is)
+  const NEG_FULL = { can: 'can', ca: 'can', wo: 'will', sha: 'shall' };
+  const CLITIC = { "'ll": 'MOD', "'d": 'MOD', "'ve": 'HAVE', "'re": 'BE', "'m": 'BE' };
+  const S_IS = set("it that there here he she what who where how when why this");
+  function splitWords(toks) {
+    // A SENTENCE IN CAPITALS: read it in small letters (but keep I)
+    if (toks.length && toks.every(t => !/\p{Ll}/u.test(t.raw))) toks.forEach(t => { if (t.w !== 'I') t.w = t.w.toLowerCase(); });
+    const out = [];
+    const q = /\?\s*$/.test(toks.sentence || '');
+    // inverted: a question, and the next word starts the subject (Isn't the shop open? Why didn't you call?)
+    const inverted = k => q && k + 1 < toks.length && (DET.has(toks[k + 1].w.toLowerCase()) || PRON.has(toks[k + 1].w.toLowerCase()) || toks[k + 1].w === 'I' || /^\p{Lu}/u.test(toks[k + 1].w));
+    for (const [k, t] of toks.entries()) {
+      // a first word is lower-cased when it is a pronoun or a wh-word (It's → it 's), not when it is a name (Omar'll)
+      const piece = (w, comma) => out.push(Object.assign({}, t, { w: !out.length && w !== 'I' && S_IS.has(w.toLowerCase()) || /^(you|we|they|i)$/i.test(w) && w !== 'I' ? w.toLowerCase() : w, comma: !!comma }));
+      let m;
+      // Isn't the shop open? Can't you stay? The helper goes up to C with its n't: one word there
+      if (inverted(k) && (m = /^(.+)n't$/i.exec(t.w)) && m[1].length > 1) out.push(Object.assign({}, t, { w: t.w.toLowerCase(), negHelper: NEG_FULL[m[1].toLowerCase()] || m[1].toLowerCase() }));
+      else if ((m = /^(.+)n't$/i.exec(t.w)) && m[1].length > 1) { piece(NEG_FULL[m[1].toLowerCase()] || m[1]); piece("n't", t.comma); }
+      else if ((m = /^(.+)('ll|'d|'ve|'re|'m)$/i.exec(t.w))) { piece(m[1]); piece(m[2].toLowerCase(), t.comma); }
+      else if ((m = /^(.+)'s$/i.exec(t.w)) && S_IS.has(m[1].toLowerCase())) { piece(m[1]); piece("'s", t.comma); out[out.length - 1].isBE = true; }
+      else out.push(t);
+    }
+    return out;
+  }
+
   /** Guess the tree for a sentence. See the top of this file. */
   function guessTree(sentence, opts = {}) {
-    const toks = GT.tokens(sentence);
+    const t0 = GT.tokens(sentence);
+    t0.sentence = sentence;
+    const toks = splitWords(t0);
     toks.sentence = sentence;
     if (!toks.length) return { text: '', words: [], cost: 0, unsure: true, notes: ['No words.'] };
     const info = GT.analyze ? GT.analyze(toks, sentence) : {};
@@ -938,5 +1000,5 @@
     return { text, words, cost: P.best ? P.best.c : Infinity, unsure, notes };
   }
 
-  Object.assign(GT, { guessTree, guessWordClasses: (s) => GT.tokens(s).map((t, i) => wordCands(t, i).map(c => c.t)) });
+  Object.assign(GT, { guessTree, guessWordClasses: (s) => splitWords(Object.assign(GT.tokens(s), { sentence: s })).map((t, i) => wordCands(t, i).map(c => c.t)) });
 })(typeof window !== 'undefined' ? (window.GT = window.GT || {}) : (globalThis.GT = globalThis.GT || {}));

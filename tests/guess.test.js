@@ -46,6 +46,23 @@ has('Yesterday, the ferry left early.', '[TP [AdvP [Adv′ [Adv yesterday]]] [TP
 has('The lights went out because the wind was strong.', '[CP [C′ [C because]');
 has('Open the door.', '[TP [NP Ø] [T′ [T Ø] [VP [V′ [V open]');
 has('There is a mouse in the barn.', '[NP [N′ [N there]]] [T′ [T is');
+// fixes from a stress test on new sentences
+has('We don\'t like rain.', '[T do] [NegP [Neg′ [Neg n\'t] [VP [V′ [V like]');
+has('Isn\'t the shop open?', '[CP [C′ [C isn\'t@m1]');
+has('Why didn\'t you call?', '[C′ [C didn\'t@m2] [TP [NP [N′ [N you]]]');
+has('It\'s raining.', '[TP [NP [N′ [N it]]] [T′ [T \'s] [VP [V′ [V raining]]]]]');
+has('Do not touch the stove.', '[TP [NP Ø] [T′ [T do] [NegP [Neg′ [Neg not] [VP [V′ [V touch]');
+has('Please water the flowers.', '[TP [AdvP [Adv′ [Adv please]]] [TP [NP Ø]');
+has('THE DOG BARKED.', '[NP [D the] [N′ [N dog]]] [T′ [T Ø] [VP [V′ [V barked]]]]');
+has('The fence was painted by our neighbor.', '[V′ [V′ [V painted]] [PP [P′ [P by]');
+has('The woman who lives upstairs owns a parrot.', '[VP [V′ [V′ [V lives]] [AdvP [Adv′ [Adv upstairs]]]]]');
+has('The old man sitting on the bench waved.', '[N′ [N′ [AdjP [Adj′ [Adj old]]] [N′ [N man]]] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T Ø] [VP [V′ [V′ [V sitting]]');
+has('Rain stopped the children from playing.', '[PP [P′ [P from] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T Ø] [VP [V′ [V playing]]]]]]]]]');
+has('It is hard to park here.', '[Adj′ [Adj hard] [CP [C′ [C Ø] [TP [NP PRO] [T′ [T to] [VP');
+has('The house whose roof leaks was sold.', '[CP [NP@m1 [D whose] [N′ [N roof]]] [C′ [C Ø] [TP [NP t@m1t]');
+has('We will leave next week.', '[NP [N′ [AdjP [Adj′ [Adj next]]] [N′ [N week]]]]');
+has('Did the girl leave her watch on the bench?', '[V′ [V leave] [NP [D her] [N′ [N watch]]]]');
+has('We will stay home.', '[V′ [V′ [V stay]] [AdvP [Adv′ [Adv home]]]]');
 has('The barn is older than the house.', '[AdjP [Adj′ [Adj older] [PP [P′ [P than] [NP [D the] [N′ [N house]]]]]]]');
 has('Omar\'s bike is red.', '[NP [NP [N′ [N Omar\'s]]] [N′ [N bike]]]');
 // word classes are chosen together with the tree: watch is a verb here, a noun there
