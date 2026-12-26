@@ -9,8 +9,8 @@ introduction) or the gold trees, then run the script again. CI fails when this f
   taken from a book, a course or a well-known linguistics example. They come in ten groups of 20 (simple clauses,
   helping verbs, prepositions, predicates, questions, clauses inside clauses, relative clauses, coordination,
   adjuncts, mixed everyday sentences).
-- **A gold tree for each sentence**, drawn by hand to the rules in [`GUIDE.md`](GUIDE.md) and then checked a
-  second time, tree by tree, by a different reviewer. The gold trees use the "words as you say them" notation with
+- **A gold tree for each sentence**, drawn to the rules in [`GUIDE.md`](GUIDE.md) by AI annotators and then checked a
+  second time, tree by tree, by a different AI reviewer. No human linguist has reviewed them yet. The gold trees use the "words as you say them" notation with
   NP (not DP).
 - **Two halves.** The 100 *dev* sentences were used while the rules were written and tuned. The 100 *test*
   sentences were held out: nobody looked at them while writing the rules, and they were scored once, at commit
@@ -58,7 +58,7 @@ Empty elements (Ø, PRO, t) and arrows are not scored.
   noun or a verb read the wrong way (*starts work*, *hides*).
 
 - **A second, blind check** on 60 fresh sentences (written and saved before the guesser was run on them, then judged
-  against the guide by a reviewer that had not seen the gold trees): **51 of 60 trees right**. Every sentence and
+  against the guide by a separate AI reviewer that had not seen the gold trees): **51 of 60 trees right**. Every sentence and
   verdict is in [FRESH.md](FRESH.md). It agrees with the held-out test: about 85–87% of whole trees right on new
   sentences inside the guide's coverage.
 

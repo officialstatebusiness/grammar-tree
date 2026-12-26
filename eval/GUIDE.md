@@ -1,6 +1,6 @@
 # How the gold trees are drawn
 
-The evaluation sentences in `eval/gold/` each come with a hand-drawn **gold tree**: the tree a careful student of
+The evaluation sentences in `eval/gold/` each come with a **gold tree**: the tree a careful student of
 X-bar syntax would draw. The guesser is scored against these trees. This guide fixes every choice that two careful
 people could make differently, so that the gold trees are consistent with each other.
 

@@ -1245,7 +1245,7 @@
       const toks = GT.tokens(sentence), guess = GT.guessRoles(toks, sentence), roles = guess.roles, info = guess.info;
       // the whole-tree guess, rebuilt each time the user fixes a word's class
       const fix = Object.assign({}, start.fix || {});
-      let g = guessNow(sentence, fix), wordAt = null;
+      let g = guessNow(sentence, fix), wordAt = null, kept = '';   // kept: why the last choice was not used
       const guessOK = !!(g && g.text && !g.unsure);
       // the guess is the suggestion when it found a whole tree; otherwise a shape, or "Build it myself" when none fits
       let tpl = start.guess || guessOK ? 'guess' : guess.best === 'flat' ? (info.question ? 'question' : 'simple') : guess.best, active = null, text = '';
@@ -1256,9 +1256,11 @@
       const guessCard = () => `<button class="tplcard${tpl === 'guess' ? ' on' : ''}" data-tpl="guess" aria-label="Let the app guess the whole tree"><b>Guess the whole tree</b><em>any sentence</em>${guessOK ? '<span class="star">★ Suggested for this sentence</span>' : ''}<span>The app works out every word's class and the phrases. You check it and fix any word.</span></button>`;
       const svgOf = t => { const L = GT.layout(GT.parse(t), GT.DEFAULT_STYLE); return GT.toSVG(L).replace(/ width="[^"]*" height="[^"]*"/, ` width="${L.width}" height="${L.height}" preserveAspectRatio="xMidYMid meet"`); };
       const drawGuess = () => {
-        let html = `<div class="steps">Step 2 of 2</div><h2>Pick a shape for “${esc(sentence)}”</h2><div class="tplcards">` + guessCard() +
-          GT.TEMPLATES.map(t => `<button class="tplcard" data-tpl="${t.id}" aria-label="Shape ${esc(t.name)} (${esc(t.term)})"><b>${esc(t.name)}</b><em>${esc(t.term)}</em><span>${esc(t.example)}</span></button>`).join('') +
-          '<button class="tplcard" data-tpl="flat" aria-label="Build it myself"><b>Build it myself</b><span>Every word gets a label. Tap words to group them into phrases.</span></button></div>';
+        // the guess first; the quick shapes and "build it myself" stay one tap away, as a short row
+        let html = `<div class="steps">Step 2 of 2</div><h2>The app’s tree for “${esc(sentence)}”</h2>` +
+          '<div class="others"><span class="muted">Or instead:</span> ' + GT.TEMPLATES.map(t => `<button class="link" data-tpl="${t.id}" aria-label="Use the shape ${esc(t.name)} (${esc(t.term)})">${esc(t.name)}</button>`).join(' · ') +
+          ' · <button class="link" data-tpl="flat">Build it myself</button></div>';
+        if (kept) html += `<div class="warn" role="alert">${esc(kept)}</div>`;
         if (!g || !g.text) html += '<div class="warn" role="alert">The app could not read these words. Try a shape, or build it yourself.</div>';
         else if (g.unsure) html += '<div class="warn" role="alert">The app found no whole tree for these words, so the words it could not place are under “?”. Fix a word below, or pick a shape.</div>';
         html += '<p class="muted">Each word shows the class the app gave it. If one is wrong, tap it and pick the right class: the tree is guessed again around your choice.</p><div class="words">' +
@@ -1306,7 +1308,10 @@
         body.innerHTML = html;
       };
       const key = e => {
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish('cancel'); }
+        if (e.key === 'Escape' && tpl === 'guess' && wordAt !== null) {     // Escape closes the class list first
+          e.preventDefault(); e.stopPropagation(); const i = wordAt; wordAt = null; draw();
+          const el = body.querySelector(`[data-gi="${i}"]`); if (el) el.focus({ preventScroll: true });
+        } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish('cancel'); }
         else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON' && !e.target.closest('.btnrow'))) { e.preventDefault(); e.stopPropagation(); finish(tpl !== 'guess' && guess.best === 'flat' && !picked ? 'flat' : 'make'); }
       };
       const finish = (v, arg) => {
@@ -1338,9 +1343,16 @@
         if (gw) { const i = +gw.dataset.gi; wordAt = wordAt === i ? null : i; again(wordAt === null ? `[data-gi="${i}"]` : '[data-cls].on'); return; }
         const cl = e.target.closest('[data-cls]');
         if (cl) {
-          const i = wordAt;
+          const i = wordAt, before = g, had = fix[i];
           if (cl.dataset.cls) fix[i] = cl.dataset.cls; else delete fix[i];
-          g = guessNow(sentence, fix); wordAt = null;
+          g = guessNow(sentence, fix); wordAt = null; kept = '';
+          // a class that leaves no whole tree: keep the last good guess rather than a row of "?"
+          if ((!g || g.unsure) && before && !before.unsure) {
+            if (had) fix[i] = had; else delete fix[i];
+            const name = (GT.GUESS_ROLES.find(r => r.role === cl.dataset.cls) || { name: '' }).name.replace(/\s*\(.*$/, '').toLowerCase();
+            kept = `No whole tree has “${before.words[i].w}” as a ${name}, so the app kept its last guess.`;
+            g = before;
+          }
           again(`[data-gi="${i}"]`); return;
         }
         const r = e.target.closest('[data-role]'); if (r) { active = r.dataset.role; again(`[data-role="${active}"]`); return; }
@@ -1357,7 +1369,9 @@
       back.hidden = false;
       draw();
       body.scrollTop = 0;
-      const first = body.querySelector(tpl !== 'guess' && guess.best === 'flat' ? '.tplcard.sugg' : '.tplcard.on'); if (first) first.focus({ preventScroll: true });
+      const first = tpl === 'guess' ? body.querySelector('button.primary:not(:disabled)') || body.querySelector('.others button')
+        : body.querySelector(guess.best === 'flat' ? '.tplcard.sugg' : '.tplcard.on');
+      if (first) first.focus({ preventScroll: true });
     });
   }
   /** Step 2 again, in guess mode, for the sentence of the tree that is open (its caption), keeping the word classes fixed so far. */

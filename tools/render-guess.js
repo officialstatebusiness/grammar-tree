@@ -14,7 +14,7 @@ const out = path.resolve(process.argv[2] || path.join(root, 'docs', 'guess.png')
 (async () => {
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: 1180, height: 1700 }, deviceScaleFactor: 1.5, colorScheme: 'light' });
+    const page = await browser.newPage({ viewport: { width: 1180, height: 1200 }, deviceScaleFactor: 1.5, colorScheme: 'light' });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(root, 'web', 'index.html')).href);
@@ -22,7 +22,7 @@ const out = path.resolve(process.argv[2] || path.join(root, 'docs', 'guess.png')
     await page.evaluate(() => GT.command('newFromSentence'));
     await page.fill('#sheetInput', 'The boy who found the key opened the gate.');
     await page.click('#sheetBody button[data-v="next"]');
-    await page.waitForSelector('#sheetBody [data-tpl="guess"].on');
+    await page.waitForSelector('#sheetBody .others');            // the guess step is open
     await page.click('#sheetBody [data-gi="3"]');           // "found": show the classes the user can pick
     await page.waitForSelector('#sheetBody [data-cls]');
     await page.evaluate(() => document.fonts.ready);
