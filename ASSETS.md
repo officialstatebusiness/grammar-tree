@@ -34,7 +34,7 @@ installed separately and are not copied here:
 | Windows shell | .NET 9 SDK, Windows Forms, the WebView2 NuGet package and runtime | downloaded by the builder at build time; each comes with its own licence terms, which the person who builds and shares the Windows zip should read |
 | Linux shell | Python 3, PyGObject, GTK 3, WebKitGTK | installed from the Linux distribution's packages |
 | Self-test | Node.js | installed separately |
-| Demo picture script | Node.js, Playwright and a Chromium browser | installed separately; used only to make `docs/demo.png`, not part of the app |
+| Browser test and picture scripts (`tests/ui.test.js`, `tools/render-demo.js`, `tools/render-guess.js`) | Node.js, Playwright and a Chromium browser, to drive the page | installed by the CI job or on the developer's computer; not part of the app |
 
 ## Left out of this public copy
 

@@ -81,15 +81,21 @@ list every wrong tree. The common failures:
 
 ```bash
 node tests/test.js          # example trees: read, write back, layout without overlaps, SVG and PDF export
-node tests/guess.test.js    # guesser: 63 checks, see below
+node tests/guess.test.js    # the guesser, see below
 node tools/eval.js          # accuracy tables; --show C12 puts one guess beside its gold tree
+node tests/ui.test.js       # the guess step in a real browser (needs Playwright; skipped without it)
+node tests/docs.test.js     # every link and picture in the Markdown files resolves
 ```
 
 `guess.test.js` checks analyses of sentences written for the tests (questions, relatives, contractions, passives
 and more), both verb notations and DP, and fixing a word's class. It also draws all 200 evaluation sentences in
 four notations with no errors, each in under 400 ms, keeps `eval/RESULTS.md` in step with the code, and fails if
-the scores drop. [CI](.github/workflows/ci.yml) runs everything on every push and pull request, and checks that
-the Mac and Windows shells compile. Node 18 or newer, no packages to install.
+the scores drop. It also builds 256 long sentences from parts and checks that a guess marked as sure contains
+every word of the sentence exactly once, in order.
+
+[CI](.github/workflows/ci.yml) runs everything on every push and pull request (the browser test in its own job,
+with Playwright), and checks that the Mac and Windows shells compile. Node 18 or newer; the app and every test
+but the browser test need no packages.
 
 ## How it is made
 

@@ -80,41 +80,74 @@ ok(/\[DP \[D′ \[D the\] \[NP/.test(GT.guessTree('The cat slept.', { dp: true }
 // --- fixing one word's class rebuilds the tree around it
 {
   const s = 'Visiting relatives can be boring.';
-  const g = GT.guessTree(s, { surface: true });
-  const i = 1;
-  const before = g.words[i].label;
-  const fixed = GT.guessTree(s, { surface: true, fix: { [i]: before === 'N' ? 'V' : 'N' } });
-  ok(fixed.words[i].label !== before && fixed.words[i].fixed, `fix one word: ${before} → ${fixed.words[i].label}`);
-  ok(fixed.text !== g.text, 'fix one word: the tree changes');
+  ok(labels(s, { surface: true }) === 'Adj N T Aux V', 'before the fix, visiting is an adjective: ' + labels(s, { surface: true }));
+  const fixed = GT.guessTree(s, { surface: true, fix: { 0: 'V' } });
+  ok(fixed.words.map(w => w.label).join(' ') === 'V N T Aux V' && fixed.words[0].fixed && !fixed.unsure, 'fix visiting as a verb: ' + fixed.words.map(w => w.label).join(' '));
+  ok(/\[TP \[CP \[C′ \[C Ø\] \[TP \[NP PRO\] \[T′ \[T Ø\] \[VP \[V′ \[V visiting\]/.test(tree(s, { surface: true, fix: { 0: 'V' } })), 'fix visiting as a verb: an -ing clause with PRO');
   // a class that leaves no whole analysis still gives a tree, with the fixed word labelled as asked
   const f2 = GT.guessTree('The farmers plant corn.', { surface: true, fix: { 2: 'N' } });
   ok(f2.words[2].label === 'N' && f2.words[2].fixed && f2.unsure, 'fix "plant" as a noun: ' + f2.words.map(w => w.label).join(' '));
   const f3 = GT.guessTree('The farmers plant corn.', { surface: true, fix: { 2: 'V' } });
   ok(f3.words.map(w => w.label).join(' ') === 'D N V N' && !f3.unsure, 'fix "plant" as a verb: ' + f3.words.map(w => w.label).join(' '));
+  // fixes that name no word or no class are ignored (guessTree is public; a role ends up as a label in the text)
+  for (const bad of [{ 1: 'X] [Y' }, { 9: 'N' }, { '-1': 'N' }, { toString: 'N' }]) {
+    const r = GT.guessTree('The farmers plant corn.', { surface: true, fix: bad });
+    ok(r.text === f3.text && !r.words.some(w => w.fixed), 'a bad fix is ignored: ' + JSON.stringify(bad));
+  }
   ok(GT.GUESS_ROLES.length >= 10 && GT.GUESS_ROLES.every(r => r.role && r.name), 'word classes to pick from');
 }
 
-// --- every guess can be drawn, in all four notations, and never throws
+// --- the word labels the app shows match the tree it draws
+ok(GT.guessTree('Kim has eaten the cake.', {}).words[1].label === 'Perf', 'endings style: the chip for "has" says Perf, as in the tree');
+ok(GT.guessTree('Will the shop open?', {}).words[0].role === 'Aux', 'a helping verb moved to C is still a helping verb');
+ok(/\[DP \[D′ \[D she\]\]\]/.test(GT.guessTree('She slept.', { dp: true }).text), 'DP style: a pronoun is the D of its DP');
+
+// --- every guess can be drawn, in all four notations, never throws, and never loses or repeats a word
+// the words of a drawn tree, left to right, without the empty ones
+const leaves = text => { const out = []; (function walk(n) { n.words.forEach(w => { if (!/^(Ø|PRO|t)$/.test(w.text)) out.push(w.text); }); n.kids.forEach(walk); })(GT.parse(text).root); return out; };
+// (the tree lower-cases an ordinary first word: Yesterday → yesterday)
+const sameWords = (r) => leaves(r.text).join(' ').toLowerCase() === r.words.map(w => w.w).join(' ').toLowerCase();
 {
-  const extra = ['Hello there.', 'Quickly!', 'María no ha comido la manzana.', '', '???', 'a', 'The the the.',
+  const extra = ['Hello there.', 'Quickly!', 'María no ha comido la manzana.', 'a', 'The the the.',
     'We should probably have left earlier because the roads were icy and the bus was full.',
-    'Whose umbrella is leaning against the wall?', 'I asked the guide where the castle was.'];
+    'Whose umbrella is leaning against the wall?', 'I asked the guide where the castle was.',
+    // words that are also names on every JavaScript object
+    'The constructor built a bridge.', 'toString slept.', 'We valueOf the __proto__ hasOwnProperty.'];
   const all = ev.readGold().map(i => i.sentence).concat(extra);
-  let drawn = 0, slow = 0;
+  let drawn = 0, slow = 0, lost = [];
   for (const s of all) for (const o of [{}, { surface: true }, { dp: true }, { dp: true, surface: true }]) {
     const t0 = Date.now();
     try {
       const r = GT.guessTree(s, o);
-      if (!r.text) { drawn++; continue; }          // no words at all
       const L = GT.layout(GT.parse(r.text), {});
       if (L.problems.length) ok(false, `arrows missing in ${JSON.stringify(o)}: ${s} ${L.problems}`); else drawn++;
+      if (o.surface && !r.unsure && !sameWords(r)) lost.push(s);
     } catch (e) { ok(false, `throws in ${JSON.stringify(o)}: ${s}: ${e.message}`); }
     if (Date.now() - t0 > 400) slow++;
   }
   ok(drawn === all.length * 4, `every guess draws (${drawn} of ${all.length * 4})`);
   ok(slow === 0, `${slow} guesses took over 400 ms`);
+  ok(!lost.length, 'a sure guess has every word of the sentence once, in order: ' + lost.slice(0, 3).join(' | '));
+  for (const s of ['', '???', '...']) ok(GT.guessTree(s).text === '' && GT.guessTree(s).unsure, `no words: no tree, flagged as unsure (${JSON.stringify(s)})`);
   ok(GT.guessTree('María no ha comido la manzana.').unsure, 'another language is flagged as unsure');
   ok(GT.guessTree('Hello there.').unsure, 'no clause: flagged as unsure');
+}
+
+// --- long sentences: a guess that says it is sure must contain the whole sentence. Built from parts so that many
+// lengths and positions are covered (a memo key clash once dropped nine words from a 14-word sentence)
+{
+  const front = ['', 'Yesterday ', 'After lunch, ', 'Because it rained, '];
+  const subj = ['the man', 'the old man in the big house', 'my sister and her friend', 'the girl who found the key'];
+  const pred = ['left early', 'opened the heavy door slowly', 'said that the bus was late', 'wanted to visit the market on Sunday'];
+  const tail = ['', ' because he was tired', ' and the dog barked at the gate', ' before the shop closed'];
+  let n = 0, wrong = [];
+  for (const f of front) for (const a of subj) for (const p of pred) for (const t of tail) {
+    const s = (f + a).replace(/^./, c => c.toUpperCase()) + ' ' + p + t + '.';
+    const r = GT.guessTree(s, { surface: true });
+    n++;
+    if (r.unsure || !sameWords(r)) wrong.push(s);
+  }
+  ok(!wrong.length, `${n - wrong.length} of ${n} built sentences give a sure tree with every word: ${wrong.slice(0, 3).join(' | ')}`);
 }
 
 // --- the gold trees are well formed, the results file is current, the scores have not dropped
