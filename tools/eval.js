@@ -173,13 +173,20 @@ function guessText(sentence) {
   return GT.guessTree(sentence, { surface: true, dp: false }).text;
 }
 
-function score(items) {
+function failed(gold, error) {
+  const G = analyse(gold.root);
+  return { words: G.words.length, wordsRight: 0, sameWords: false, exact: false, error,
+    xp: { gold: G.nodes.filter(isXP).length, guess: 0, match: 0 }, all: { gold: G.nodes.length, guess: 0, match: 0 } };
+}
+/** Score the guesser on gold items; `guessFn` (sentence → bracket text) lets the tests score a made-up guesser. */
+function score(items, guessFn = guessText) {
   const rows = [];
   for (const it of items) {
     const gold = GT.parse(it.text);
     let guess, err = null;
-    try { guess = GT.parse(guessText(it.sentence)); } catch (e) { err = e.message; }
-    const r = guess ? compare(gold, guess) : { words: analyse(gold.root).words.length, wordsRight: 0, xp: { gold: 0, guess: 0, match: 0 }, all: { gold: 0, guess: 0, match: 0 }, exact: false, error: err };
+    try { guess = GT.parse(guessFn(it.sentence)); } catch (e) { err = e.message; }
+    // a guess that cannot be read scores nothing, and every gold phrase counts as missed
+    const r = guess ? compare(gold, guess) : failed(gold, err);
     if (guess) r.diff = diff(gold, guess);
     rows.push(Object.assign({ it }, r));
   }

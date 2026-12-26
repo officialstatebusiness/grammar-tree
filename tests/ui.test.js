@@ -74,6 +74,41 @@ const ok = (c, msg) => { count++; if (!c) { fails++; console.log('FAIL', msg); }
     ok(await page.inputValue('#sheetInput').catch(() => '') === 'I forgot my keys at the office.', 'Back from Guess Again goes to step 1 with the sentence');
     await page.keyboard.press('Escape');
 
+    // right-click a word in the tree: Guess the Tree Again is on the menu and opens the guess step
+    await page.click('[aria-label="Word keys"].hit-target', { button: 'right' });
+    const item = page.locator('#menu [role="menuitem"]', { hasText: 'Guess the Tree Again' });
+    ok(await item.count() === 1, 'right-clicking a word offers Guess the Tree Again');
+    if (await item.count()) {
+      await item.click();
+      await page.waitForSelector(`${body} .others`);
+      ok(/I forgot my keys/.test(await page.textContent(`${body} h2`)), 'it reopens the guess step for the sentence');
+      await page.keyboard.press('Escape');
+    }
+
+    // the keyboard alone: Tab to a word, Enter opens its classes with the current one focused, Enter on another
+    // class rebuilds the tree and puts focus back on the word
+    await page.click('#toolbar [data-cmd="newFromSentence"]');
+    await page.fill('#sheetInput', 'She sent her cousin a long letter.');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(`${body} .others`);
+    ok(await chips() === 'N V D N D Adj N', 'possessive "her" is a determiner, "she" a noun: ' + await chips());
+    await page.focus(`${body} [data-gi="5"]`);
+    await page.keyboard.press('Enter');
+    ok(await page.evaluate(() => document.activeElement.matches('[data-cls].on')), 'Enter on a word opens its classes, focus on the current class');
+    await page.focus(`${body} [data-cls="N"]`);
+    await page.keyboard.press('Enter');
+    ok(await page.evaluate(() => document.activeElement.matches('[data-gi="5"]')), 'Enter on a class puts focus back on the word');
+    ok(/N ✓/.test(await chips()), '"long" fixed as a noun: ' + await chips());
+    await page.keyboard.press('Escape');
+
+    // capitals: a name in a sentence typed in capitals is still a name
+    await page.click('#toolbar [data-cmd="newFromSentence"]');
+    await page.fill('#sheetInput', 'THE KITE ARJUN BUILT FLEW ACROSS THE FIELD.');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(`${body} .others`);
+    ok(await chips() === 'D N N V V P D N', 'a sentence in capitals: ' + await chips());
+    await page.keyboard.press('Escape');
+
     // a word that is also a JavaScript property name does not break the dialog
     await page.click('#toolbar [data-cmd="newFromSentence"]');
     await page.fill('#sheetInput', 'The constructor built a bridge.');
