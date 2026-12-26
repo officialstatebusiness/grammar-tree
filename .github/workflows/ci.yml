@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Self-test and syntax checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          shopt -s nullglob
+          for f in web/js/*.js tests/*.js tools/*.js; do node --check "$f"; done
+      - name: Self-test
+        run: node tests/test.js "$RUNNER_TEMP/check"
+      - name: Other tests
+        run: |
+          shopt -s nullglob
+          for f in tests/*.test.js; do echo "== $f"; node "$f"; done
+      - name: Check the Linux shell and the shell scripts
+        run: |
+          python3 -m py_compile linux/grammartree.py
+          bash -n build.sh
+          bash -n linux/install.sh
+      - name: Keep the exported trees
+        uses: actions/upload-artifact@v4
+        with:
+          name: exported-trees
+          path: |
+            ${{ runner.temp }}/check/*.svg
+            ${{ runner.temp }}/check/*.pdf
+          if-no-files-found: error
+          retention-days: 7
+
+  mac:
+    name: Build the Mac shell
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        working-directory: mac
+        run: swift build -c release
+
+  windows:
+    name: Build the Windows shell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Compile
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: 1
+          DOTNET_NOLOGO: 1
+        run: >
+          dotnet publish windows/GrammarTree.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableWindowsTargeting=true -o out
