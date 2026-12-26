@@ -107,7 +107,7 @@ kit knead knock knot label labour labor lace lack ladle lag lament land languish
 launch launder lavish leak lease leash lecture leer legislate lengthen lessen level liberate license lick lift
 lighten like limit limp line linger link lisp list listen litter live load loaf loan loathe lobby locate lock
 lodge loft log loiter long look loom loop loosen loot lop lounge love lower lug lumber lurch lure lurk magnify
-mail maim maintain major manage mangle manipulate manufacture map mar march mark market marry marvel mash mask
+mail maim maintain major manage mangle manipulate manufacture map mar march mark market marry mash mask
 mass massage master match mate matter mature measure meddle mediate meditate mellow melt memorise memorize
 menace mend mention merge merit mesh mess migrate milk mill mime mimic mince mind mine mingle minimise minimize
 minister mirror misbehave miss mist mix moan mob mock model moderate modify moisten mold mould molest monitor
@@ -175,7 +175,7 @@ tooth top topple torch torment torture toss total totter touch toughen tour tout
 traffic trail train tramp trample trance transact transcend transcribe transfer transform translate transmit
 transplant transport trap trash travel trawl treasure treat treble tree trek tremble trespass trial trick
 trickle trifle trigger trim trip triumph troop trot trouble trounce trudge trumpet truncate trundle trunk truss
-trust try tuck tug tumble tune tunnel turn tutor twiddle twig twine twinkle twirl twist twitch type
+trust try tuck tug tumble tune tunnel turn tutor twiddle twig twine twinkle twirl twist type
 typify umpire unbend unbind unblock unbolt unbutton uncover undermine underline underrate undress unearth
 unfasten unfold unify unite unload unlock unmask unpack unplug unravel unroll untangle untie unveil unwind
 unwrap update upgrade uphold upload urge use usher usurp utilise utilize utter vacate vacuum validate value
@@ -359,7 +359,7 @@ magnolia magpie mahogany maid maiden mail mailbox mainland maintenance maize maj
 makeup malady male malice mall mallet malnutrition malt mammal mammoth man manager mandarin mandate mane manger
 mango mania manicure manifest manifesto mankind manner manoeuvre manor mansion mantel mantle manual manufacturer
 manure manuscript map maple marathon marble march mare margarine margin marigold marina marine mariner
-marionette mark market marketing marmalade maroon marquee marriage marrow marsh marshal martyr marvel mascot
+marionette mark market marketing marmalade maroon marquee marriage marrow marsh marshal martyr mascot
 mask mason masonry masquerade mass massacre massage mast master masterpiece mat match mate material maternity
 mathematics maths math matinee matrimony matrix matron matter mattress maturity maxim maximum mayonnaise mayor
 maze meadow meal meaning means measles measure measurement meat mechanic mechanism medal medallion media
@@ -546,7 +546,7 @@ subsidiary subsidy subsistence substance substitute substitution subtlety subtra
 subway success succession successor suction suddenness sufferer suffering sufficiency suffix suffocation
 suffrage sugar suggestion suicide suit suitability suitcase suite suitor sulk sullenness sulphur sultan sultana
 sultriness sum summary summer summit summons sun sunbathing sunbeam sunburn sunday sunflower sunglasses sunlight
-sunrise sunset sunshade sunshine sunstroke superiority supermarket supernatural superstition supervision
+sunrise sunset sunshade sunstroke superiority supermarket supernatural superstition supervision
 supervisor supper supplement supplier supply support supporter supposition suppression supremacy surcharge
 surety surf surface surfboard surfeit surge surgeon surgery surname surplus surprise surrender surrogate
 surround surroundings surveillance survey surveyor survival survivor suspect suspense suspension suspicion
@@ -589,7 +589,7 @@ trousseau trout trowel truant truce truck truffle trump trumpet trunk truss trus
 tuba tubby tube tuber tuberculosis tuck tuesday tuft tug tuition tulip tumble tumbler tummy tumour tumor tumult
 tuna tundra tune tunic tunnel turban turbine turbulence tureen turf turkey turmoil turn turnip turnover
 turnstile turntable turpentine turquoise turret turtle tusk tussle tutor tutorial tutu twang tweed tweet
-tweezers twig twilight twill twin twine twinge twinkle twirl twist twitch tycoon type typewriter typhoid
+tweezers twig twilight twill twin twine twinge twinkle twirl twist tycoon type typewriter typhoid
 typhoon typist tyranny tyrant tyre udder ugliness ulcer ultimatum umbrella umpire unanimity uncle uncertainty
 underclothes undercurrent underdog underestimate undergraduate underground undergrowth underline underling
 underpants underpass understanding understudy undertaker undertaking underwear underworld undoing unease
@@ -647,7 +647,7 @@ businessman:businessmen
     massNouns: `
 water bread music homework advice furniture information luggage baggage money rice milk coffee tea juice sugar
 salt flour butter cheese meat beef pork chicken fish soup honey jam oil vinegar pepper food fruit pasta toast
-chocolate ice snow rain fog mist sunshine weather air smoke dust dirt mud sand gravel grass wood timber
+chocolate ice snow rain fog mist weather air smoke dust dirt mud sand gravel grass wood timber
 paper cardboard cloth cotton wool silk leather plastic glass metal gold silver iron steel copper coal gas petrol
 electricity energy heat light darkness news traffic equipment machinery software knowledge research evidence
 progress luck fun happiness sadness anger love patience courage honesty help health education work travel
@@ -709,7 +709,7 @@ least left legal legendary leisurely lengthy lenient lesser lethal level liable 
 likable likely limited limp linear liquid literal literary little live lively livid living loathsome local lofty
 logical lone lonely long loose lopsided lost loud lousy lovable lovely loving low lower loyal lucid lucky
 ludicrous lukewarm lumpy luminous lush luxurious lying mad magical magnetic magnificent main major male
-malicious mammoth manageable mandatory manifest manly manual many marine marked married marvellous marvelous
+malicious mammoth manageable mandatory manifest manly manual many marine marked married
 masculine massive masterful matching material mathematical mature meagre mean meaningful measly mechanical
 medical mediocre medium meek mellow melodic melted memorable menacing mental merciful merciless mere merry messy
 metallic meticulous middle mighty mild military milky mindful mindless mingled miniature minimal minor minute
@@ -808,7 +808,7 @@ transitory transparent transported trapped trashy traumatic travelled travelling
 treasured treatable treble trembling tremendous tremulous trenchant trendy trepid triangular tribal tricky
 trifling trim trimmed trinity tripartite triple trite triumphal triumphant trivial trodden tropical troubled
 troublesome troubling truant truculent true trusted trusting trustworthy trusty truthful trying tubby tubular
-tuneful turbulent turgid twinkling twisted twisty twitchy typical tyrannical ugly ulterior ultimate ultra unable
+tuneful turbulent turgid twinkling twisted twisty typical tyrannical ugly ulterior ultimate ultra unable
 unaccustomed unaffected unaided unanimous unarmed unattached unattractive unauthorised unavailable unavoidable
 unaware unbalanced unbearable unbeatable unbelievable unbiased unborn unbroken uncanny uncaring uncertain
 unchanged uncivil unclean unclear uncomfortable uncommon unconscious unconvinced uncooked uncouth uncovered
