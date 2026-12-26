@@ -87,6 +87,7 @@ node tests/properties.test.js  # rules every guess must keep, on all 200 sentenc
 node tests/eval.test.js        # the scorer itself, on trees worked out by hand
 node tests/ui.test.js          # the guess step in a real browser (needs Playwright; skipped without it)
 node tests/docs.test.js        # every link and picture in the Markdown files resolves
+python3 tests/test_safefile.py # the Linux shell saves through a temporary file (no GTK needed)
 ```
 
 `guess.test.js` checks analyses of sentences written for the tests (questions, relatives, contractions, passives

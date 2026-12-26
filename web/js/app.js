@@ -155,7 +155,7 @@
   /** New word text for a node; arrow tags stay on the words in the same places, so arrows keep working. */
   function setWordsKeepTags(n, text) {
     const old = n.words, tri = n.triangle;
-    GT.setWords(n, String(text).trim() ? String(text).trim().split(/\s+/) : []);
+    GT.setWords(n, String(text).trim() ? String(text).trim().split(/\s+/).map(GT.escapeText) : []);
     n.words.forEach((w, i) => { if (!w.id && old[i] && old[i].id) w.id = old[i].id; });
     if (tri) n.triangle = true;
   }
@@ -736,14 +736,17 @@
     if (!S.doc) return;
     const ps = S.sel && S.sel.type === 'node' ? S.sel.path.join() : null;
     let html = '';
+    const at = box.contains(document.activeElement) ? document.activeElement.dataset.path : null;
     (function walk(n, depth) {
       const words = n.words.map(w => GT.plain(w.text.replace(/^~/, ''), false)).join(' ');
       const lab = n.label ? GT.markup(n.label, true).map(r => r.sub ? `<sub>${esc(r.t)}</sub>` : esc(r.t)).join('') : '';
       const wordsH = n.words.map(w => GT.markup(w.text.replace(/^~/, ''), false).map(r => r.sub ? `<sub>${esc(r.t)}</sub>` : esc(r.t)).join('')).join(' ');
-      html += `<div class="row${n._path.join() === ps ? ' sel' : ''}" role="button" aria-label="Select ${n.label ? 'node ' + esc(GT.plain(n.label, true)) : 'word'}${words ? ' ' + esc(words) : ''}" data-path="${n._path.join('.')}" title="${esc(n.label ? GT.labelInfo(n.label) : '')}" style="padding-left:${8 + depth * 12}px">${lab}${words ? ' <i>' + wordsH + '</i>' : ''}</div>`;
+      html += `<div class="row${n._path.join() === ps ? ' sel' : ''}" role="button" tabindex="0" aria-current="${n._path.join() === ps}" aria-label="Select ${n.label ? 'node ' + esc(GT.plain(n.label, true)) : 'word'}${words ? ' ' + esc(words) : ''}" data-path="${n._path.join('.')}" title="${esc(n.label ? GT.labelInfo(n.label) : '')}" style="padding-left:${8 + depth * 12}px">${lab}${words ? ' <i>' + wordsH + '</i>' : ''}</div>`;
       n.kids.forEach(k => walk(k, depth + 1));
     })(S.doc.root, 0);
     box.innerHTML = html;
+    // the list is redrawn after every choice: keep the keyboard where it was
+    if (at !== null) { const row = box.querySelector(`[data-path="${at}"]`); if (row) row.focus(); }
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
