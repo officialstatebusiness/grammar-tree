@@ -10,8 +10,11 @@ Everything in this repository was written for Grammar Tree. Nothing third-party 
 | App icon | drawn in code by `GrammarTree --make-icon` (`mac/Sources/GrammarTree/main.swift`); `build.sh` turns it into the Mac, Windows and Linux icon files at build time | drawn in code for this app |
 | Example trees | `samples/*.gtree`, `web/js/samples.js` | written for this app (neutral example sentences) |
 | Demo picture | `docs/demo.png` | a picture of this app, rendered from it by `tools/render-demo.js` |
+| Guesser picture | `docs/guess.png` | a picture of this app, rendered from it by `tools/render-guess.js` |
+| Word lists for the sentence guesser | `web/js/lexicon.js` | written for this app (common English words by class, with irregular verb forms); no word list or dictionary file was copied |
+| Evaluation sentences and trees | `eval/gold/*.txt`, style guide `eval/GUIDE.md`, `eval/FRESH.md` | written for this app: 200 new everyday sentences with gold trees drawn to a written style guide by AI annotators, and 60 more for a blind check, none taken from a book, a course or a corpus |
 
-The demo picture is the only image file in the repository. There are no sound or video files.
+The demo and guesser pictures are the only image files in the repository. There are no sound or video files.
 
 ## Fonts
 
@@ -31,7 +34,7 @@ installed separately and are not copied here:
 | Windows shell | .NET 9 SDK, Windows Forms, the WebView2 NuGet package and runtime | downloaded by the builder at build time; each comes with its own licence terms, which the person who builds and shares the Windows zip should read |
 | Linux shell | Python 3, PyGObject, GTK 3, WebKitGTK | installed from the Linux distribution's packages |
 | Self-test | Node.js | installed separately |
-| Demo picture script | Node.js, Playwright and a Chromium browser | installed separately; used only to make `docs/demo.png`, not part of the app |
+| Browser test and picture scripts (`tests/ui.test.js`, `tools/render-demo.js`, `tools/render-guess.js`) | Node.js, Playwright and a Chromium browser, to drive the page | installed by the CI job or on the developer's computer; not part of the app |
 
 ## Left out of this public copy
 

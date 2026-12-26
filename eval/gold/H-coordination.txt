@@ -1,0 +1,88 @@
+# Coordination (guide rules 30-32).
+
+H01 dev  The cat and the puppy share a basket.
+[CP [C′ [C Ø] [TP [NP [NP [D the] [N′ [N cat]]] [Conj and] [NP [D the] [N′ [N puppy]]]]
+  [T′ [T Ø] [VP [V′ [V share] [NP [D a] [N′ [N basket]]]]]]]]]
+
+H02 test  Priya bought onions and a large melon.
+[CP [C′ [C Ø] [TP [NP [N′ [N Priya]]]
+  [T′ [T Ø] [VP [V′ [V bought] [NP [NP [N′ [N onions]]] [Conj and] [NP [D a] [N′ [AdjP [Adj′ [Adj large]]] [N′ [N melon]]]]]]]]]]]
+
+H03 dev  The water in the bucket was cold and muddy.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N′ [N water]] [PP [P′ [P in] [NP [D the] [N′ [N bucket]]]]]]]
+  [T′ [T was] [VP [V′ [V t] [AdjP [AdjP [Adj′ [Adj cold]]] [Conj and] [AdjP [Adj′ [Adj muddy]]]]]]]]]]
+
+H04 test  You can wait in the kitchen or on the porch.
+[CP [C′ [C Ø] [TP [NP [N′ [N you]]]
+  [T′ [T can] [VP [V′ [V′ [V wait]] [PP [PP [P′ [P in] [NP [D the] [N′ [N kitchen]]]]] [Conj or] [PP [P′ [P on] [NP [D the] [N′ [N porch]]]]]]]]]]]]
+
+H05 dev  The old clock ticks slowly and loudly.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj old]]] [N′ [N clock]]]]
+  [T′ [T Ø] [VP [V′ [V′ [V ticks]] [AdvP [AdvP [Adv′ [Adv slowly]]] [Conj and] [AdvP [Adv′ [Adv loudly]]]]]]]]]]
+
+H06 test  Amara washed the cups and dried the plates.
+[CP [C′ [C Ø] [TP [NP [N′ [N Amara]]]
+  [T′ [T′ [T Ø] [VP [V′ [V washed] [NP [D the] [N′ [N cups]]]]]] [Conj and] [T′ [T Ø] [VP [V′ [V dried] [NP [D the] [N′ [N plates]]]]]]]]]]
+
+H07 dev  We will peel the carrots and slice the leeks.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]]
+  [T′ [T will] [VP [VP [V′ [V peel] [NP [D the] [N′ [N carrots]]]]] [Conj and] [VP [V′ [V slice] [NP [D the] [N′ [N leeks]]]]]]]]]]
+
+H08 test  The rain stopped and the children ran into the yard.
+[CP [C′ [C Ø] [TP
+  [TP [NP [D the] [N′ [N rain]]] [T′ [T Ø] [VP [V′ [V stopped]]]]]
+  [Conj and]
+  [TP [NP [D the] [N′ [N children]]] [T′ [T Ø] [VP [V′ [V ran] [PP [P′ [P into] [NP [D the] [N′ [N yard]]]]]]]]]]]]
+
+H09 dev  Kenji called the clinic, but nobody answered.
+[CP [C′ [C Ø] [TP
+  [TP [NP [N′ [N Kenji]]] [T′ [T Ø] [VP [V′ [V called] [NP [D the] [N′ [N clinic]]]]]]]
+  [Conj but]
+  [TP [NP [N′ [N nobody]]] [T′ [T Ø] [VP [V′ [V answered]]]]]]]]
+
+H10 test  The corner stall sells honey and jam on Saturdays.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N [N corner] [N stall]]]]
+  [T′ [T Ø] [VP [V′ [V′ [V sells] [NP [NP [N′ [N honey]]] [Conj and] [NP [N′ [N jam]]]]] [PP [P′ [P on] [NP [N′ [N Saturdays]]]]]]]]]]]
+
+H11 dev  My uncle grows roses for his wife and her sister.
+[CP [C′ [C Ø] [TP [NP [D my] [N′ [N uncle]]]
+  [T′ [T Ø] [VP [V′ [V′ [V grows] [NP [N′ [N roses]]]]
+    [PP [P′ [P for] [NP [NP [D his] [N′ [N wife]]] [Conj and] [NP [D her] [N′ [N sister]]]]]]]]]]]]
+
+H12 test  Farah may take the tram or walk home.
+[CP [C′ [C Ø] [TP [NP [N′ [N Farah]]]
+  [T′ [T may] [VP [VP [V′ [V take] [NP [D the] [N′ [N tram]]]]] [Conj or] [VP [V′ [V walk] [AdvP [Adv′ [Adv home]]]]]]]]]]
+
+H13 dev  The stew was hot but rather bland.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N stew]]]
+  [T′ [T was] [VP [V′ [V t] [AdjP [AdjP [Adj′ [Adj hot]]] [Conj but] [AdjP [AdvP [Adv′ [Adv rather]]] [Adj′ [Adj bland]]]]]]]]]]
+
+H14 test  Diego sat on the step and tied his laces.
+[CP [C′ [C Ø] [TP [NP [N′ [N Diego]]]
+  [T′ [T′ [T Ø] [VP [V′ [V′ [V sat]] [PP [P′ [P on] [NP [D the] [N′ [N step]]]]]]]] [Conj and] [T′ [T Ø] [VP [V′ [V tied] [NP [D his] [N′ [N laces]]]]]]]]]]
+
+H15 dev  Members can pay the fee now or later.
+[CP [C′ [C Ø] [TP [NP [N′ [N members]]]
+  [T′ [T can] [VP [V′ [V′ [V pay] [NP [D the] [N′ [N fee]]]] [AdvP [AdvP [Adv′ [Adv now]]] [Conj or] [AdvP [Adv′ [Adv later]]]]]]]]]]
+
+H16 test  The goalkeeper and her coach argued about the new drill.
+[CP [C′ [C Ø] [TP [NP [NP [D the] [N′ [N goalkeeper]]] [Conj and] [NP [D her] [N′ [N coach]]]]
+  [T′ [T Ø] [VP [V′ [V′ [V argued]] [PP [P′ [P about] [NP [D the] [N′ [AdjP [Adj′ [Adj new]]] [N′ [N drill]]]]]]]]]]]]
+
+H17 dev  The hens are in the garden or behind the shed.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N hens]]]
+  [T′ [T are] [VP [V′ [V t] [PP [PP [P′ [P in] [NP [D the] [N′ [N garden]]]]] [Conj or] [PP [P′ [P behind] [NP [D the] [N′ [N shed]]]]]]]]]]]]
+
+H18 test  We must water the beans soon, or they will die.
+[CP [C′ [C Ø] [TP
+  [TP [NP [N′ [N we]]] [T′ [T must] [VP [V′ [V′ [V water] [NP [D the] [N′ [N beans]]]] [AdvP [Adv′ [Adv soon]]]]]]]
+  [Conj or]
+  [TP [NP [N′ [N they]]] [T′ [T will] [VP [V′ [V die]]]]]]]]
+
+H19 dev  The porters loaded the van quickly but carefully.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N porters]]]
+  [T′ [T Ø] [VP [V′ [V′ [V loaded] [NP [D the] [N′ [N van]]]] [AdvP [AdvP [Adv′ [Adv quickly]]] [Conj but] [AdvP [Adv′ [Adv carefully]]]]]]]]]]
+
+H20 test  Our dog barks at strangers but hides from balloons.
+[CP [C′ [C Ø] [TP [NP [D our] [N′ [N dog]]]
+  [T′ [T′ [T Ø] [VP [V′ [V′ [V barks]] [PP [P′ [P at] [NP [N′ [N strangers]]]]]]]] [Conj but] [T′ [T Ø] [VP [V′ [V′ [V hides]] [PP [P′ [P from] [NP [N′ [N balloons]]]]]]]]]]]]

@@ -288,3 +288,9 @@ details.more summary { color: var(--muted); cursor: default; margin-bottom: 8px;
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #stage:focus-visible { outline: none; }
 html.kbd #stage:focus { outline: 2px solid var(--accent); outline-offset: -3px; }
+/* guess step: word classes */
+.wchip.on { outline: 2px solid var(--text); outline-offset: 1px; }
+.wchip.fixed small { font-weight: 700; }
+.classes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 10px; font-size: 12.5px; }
+.others { margin: -2px 0 10px; font-size: 12.5px; line-height: 1.8; }
+.others button.link { font-size: 12.5px; }

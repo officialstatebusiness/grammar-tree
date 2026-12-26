@@ -1,0 +1,84 @@
+# Helping verbs: modals, perfect, progressive, negation, passive, copula after a helper
+
+B01 dev  Our bus might arrive late tonight.
+[CP [C′ [C Ø] [TP [NP [D our] [N′ [N bus]]]
+  [T′ [T might] [VP [V′ [V′ [V′ [V arrive]] [AdvP [Adv′ [Adv late]]]] [AdvP [Adv′ [Adv tonight]]]]]]]]]
+
+B02 test  Lucia has finished her science project.
+[CP [C′ [C Ø] [TP [NP [N′ [N Lucia]]]
+  [T′ [T has] [VP [V′ [V finished] [NP [D her] [N′ [N [N science] [N project]]]]]]]]]]
+
+B03 dev  The children were singing in the school garden.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N children]]]
+  [T′ [T were] [VP [V′ [V′ [V singing]] [PP [P′ [P in] [NP [D the] [N′ [N [N school] [N garden]]]]]]]]]]]]
+
+B04 test  You should not hang wet towels on that chair.
+[CP [C′ [C Ø] [TP [NP [N′ [N you]]]
+  [T′ [T should] [NegP [Neg′ [Neg not] [VP [V′ [V hang] [NP [N′ [AdjP [Adj′ [Adj wet]]] [N′ [N towels]]]] [PP [P′ [P on] [NP [D that] [N′ [N chair]]]]]]]]]]]]]
+
+B05 dev  Mateusz will have been painting the fence since noon.
+[CP [C′ [C Ø] [TP [NP [N′ [N Mateusz]]]
+  [T′ [T will] [AuxP [Aux′ [Aux have] [AuxP [Aux′ [Aux been]
+    [VP [V′ [V′ [V painting] [NP [D the] [N′ [N fence]]]] [PP [P′ [P since] [NP [N′ [N noon]]]]]]]]]]]]]]]
+
+B06 test  The soup might be too salty tonight.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N soup]]]
+  [T′ [T might] [VP [V′ [V′ [V be] [AdjP [AdvP [Adv′ [Adv too]]] [Adj′ [Adj salty]]]] [AdvP [Adv′ [Adv tonight]]]]]]]]]
+
+B07 dev  The broken window was replaced by a local glazier.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj broken]]] [N′ [N window]]]]
+  [T′ [T was] [VP [V′ [V′ [V replaced]] [PP [P′ [P by] [NP [D a] [N′ [AdjP [Adj′ [Adj local]]] [N′ [N glazier]]]]]]]]]]]]
+
+B08 test  These parcels were delivered yesterday.
+[CP [C′ [C Ø] [TP [NP [D these] [N′ [N parcels]]]
+  [T′ [T were] [VP [V′ [V′ [V delivered]] [AdvP [Adv′ [Adv yesterday]]]]]]]]]
+
+B09 dev  I did not hear the alarm this morning.
+[CP [C′ [C Ø] [TP [NP [N′ [N I]]]
+  [T′ [T did] [NegP [Neg′ [Neg not] [VP [V′ [V′ [V hear] [NP [D the] [N′ [N alarm]]]] [NP [D this] [N′ [N morning]]]]]]]]]]]
+
+B10 test  Farid has been sick since Tuesday.
+[CP [C′ [C Ø] [TP [NP [N′ [N Farid]]]
+  [T′ [T has] [VP [V′ [V′ [V been] [AdjP [Adj′ [Adj sick]]]] [PP [P′ [P since] [NP [N′ [N Tuesday]]]]]]]]]]]
+
+B11 dev  Your costume will be ready after lunch.
+[CP [C′ [C Ø] [TP [NP [D your] [N′ [N costume]]]
+  [T′ [T will] [VP [V′ [V′ [V be] [AdjP [Adj′ [Adj ready]]]] [PP [P′ [P after] [NP [N′ [N lunch]]]]]]]]]]]
+
+B12 test  We should have taken the earlier train.
+[CP [C′ [C Ø] [TP [NP [N′ [N we]]]
+  [T′ [T should] [AuxP [Aux′ [Aux have] [VP [V′ [V taken] [NP [D the] [N′ [AdjP [Adj′ [Adj earlier]]] [N′ [N train]]]]]]]]]]]]
+
+B13 dev  My uncle has never baked a birthday cake.
+[CP [C′ [C Ø] [TP [NP [D my] [N′ [N uncle]]]
+  [T′ [T has] [NegP [Neg′ [Neg never] [VP [V′ [V baked] [NP [D a] [N′ [N [N birthday] [N cake]]]]]]]]]]]]
+
+B14 test  The new footbridge is being built by two crews.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj new]]] [N′ [N footbridge]]]]
+  [T′ [T is] [AuxP [Aux′ [Aux being] [VP [V′ [V′ [V built]] [PP [P′ [P by] [NP [D two] [N′ [N crews]]]]]]]]]]]]]
+
+B15 dev  Noor does not like very spicy food.
+[CP [C′ [C Ø] [TP [NP [N′ [N Noor]]]
+  [T′ [T does] [NegP [Neg′ [Neg not] [VP [V′ [V like] [NP [N′ [AdjP [AdvP [Adv′ [Adv very]]] [Adj′ [Adj spicy]]] [N′ [N food]]]]]]]]]]]]
+
+B16 test  The keys may have been left in the car.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [N keys]]]
+  [T′ [T may] [AuxP [Aux′ [Aux have] [AuxP [Aux′ [Aux been]
+    [VP [V′ [V′ [V left]] [PP [P′ [P in] [NP [D the] [N′ [N car]]]]]]]]]]]]]]]
+
+B17 dev  Tomorrow the gardeners will be trimming those tall hedges.
+[CP [C′ [C Ø] [TP [AdvP [Adv′ [Adv tomorrow]]] [TP [NP [D the] [N′ [N gardeners]]]
+  [T′ [T will] [AuxP [Aux′ [Aux be] [VP [V′ [V trimming] [NP [D those] [N′ [AdjP [Adj′ [Adj tall]]] [N′ [N hedges]]]]]]]]]]]]]
+
+B18 test  After the storm, the whole street had been cleaned.
+[CP [C′ [C Ø] [TP [PP [P′ [P after] [NP [D the] [N′ [N storm]]]]] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj whole]]] [N′ [N street]]]]
+  [T′ [T had] [AuxP [Aux′ [Aux been] [VP [V′ [V cleaned]]]]]]]]]]
+
+B19 dev  Wei could not have been listening to the coach.
+[CP [C′ [C Ø] [TP [NP [N′ [N Wei]]]
+  [T′ [T could] [NegP [Neg′ [Neg not] [AuxP [Aux′ [Aux have] [AuxP [Aux′ [Aux been]
+    [VP [V′ [V listening] [PP [P′ [P to] [NP [D the] [N′ [N coach]]]]]]]]]]]]]]]]]
+
+B20 test  The missing hamster has not been found.
+[CP [C′ [C Ø] [TP [NP [D the] [N′ [AdjP [Adj′ [Adj missing]]] [N′ [N hamster]]]]
+  [T′ [T has] [NegP [Neg′ [Neg not] [AuxP [Aux′ [Aux been] [VP [V′ [V found]]]]]]]]]]]

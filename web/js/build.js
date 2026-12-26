@@ -121,20 +121,22 @@
   const PREP = set('in on at with to of by from for into onto over under about after before through near behind across along around between beside without toward towards against');
   const CONJ = set('and or but nor');
   const MODAL = set('will would can could shall should may might must');
-  const BE = { was: '-ed', were: '-ed', is: '-s', are: '-s', am: '-s' };
+  // word-keyed tables with no prototype, so a word such as "constructor" is not found in them by accident
+  const dict = o => Object.assign(Object.create(null), o);
+  const BE = dict({ was: '-ed', were: '-ed', is: '-s', are: '-s', am: '-s' });
   const PRON = set('i you he she it we they me him her us them');
   const COMP = set('that if whether');
   const ADJ = set('red blue green yellow black white brown orange purple pink grey gray big small little large huge tiny old new young good bad happy sad tall short long fast slow hot cold warm nice pretty tired hungry angry quick lazy loud quiet early late soft hard strong weak rich poor clean dirty busy cute smart brave shy wild calm');
   const NOT_ING = set('thing king ring sing bring during nothing something anything everything morning evening string spring swing wing ceiling sling sting');
   const NOT_ED = set('need feed bleed seed speed bed red shed weed breed proceed succeed exceed bred fled sled');
-  const IRREG = { ran: 'run', ate: 'eat', saw: 'see', went: 'go', came: 'come', took: 'take', gave: 'give', made: 'make', fell: 'fall',
+  const IRREG = dict({ ran: 'run', ate: 'eat', saw: 'see', went: 'go', came: 'come', took: 'take', gave: 'give', made: 'make', fell: 'fall',
     got: 'get', had: 'have', said: 'say', found: 'find', left: 'leave', thought: 'think', sat: 'sit', stood: 'stand', wrote: 'write',
     bought: 'buy', caught: 'catch', brought: 'bring', began: 'begin', knew: 'know', grew: 'grow', threw: 'throw', drew: 'draw',
     flew: 'fly', drove: 'drive', rode: 'ride', spoke: 'speak', broke: 'break', chose: 'choose', woke: 'wake', wore: 'wear',
     swam: 'swim', sang: 'sing', drank: 'drink', felt: 'feel', kept: 'keep', slept: 'sleep', met: 'meet', led: 'lead', fed: 'feed',
     held: 'hold', told: 'tell', sold: 'sell', heard: 'hear', lost: 'lose', sent: 'send', spent: 'spend', built: 'build',
     taught: 'teach', fought: 'fight', did: 'do', became: 'become', forgot: 'forget', hid: 'hide', bit: 'bite', shook: 'shake',
-    stole: 'steal', won: 'win', understood: 'understand' };
+    stole: 'steal', won: 'win', understood: 'understand' });
   const lc = w => String(w).toLowerCase();
   const isD = w => D.has(lc(w));
   const isP = w => PREP.has(lc(w));
@@ -177,10 +179,10 @@
   const HAVE = set('have has had');
   const BE_ALL = set('be is am are was were been being');
   const RELWORD = set('who whom whose which that');
-  const PART = { eaten: 'eat', gone: 'go', seen: 'see', done: 'do', taken: 'take', given: 'give', written: 'write', spoken: 'speak',
+  const PART = dict({ eaten: 'eat', gone: 'go', seen: 'see', done: 'do', taken: 'take', given: 'give', written: 'write', spoken: 'speak',
     broken: 'break', chosen: 'choose', known: 'know', been: 'be', driven: 'drive', ridden: 'ride', fallen: 'fall', forgotten: 'forget',
     gotten: 'get', stolen: 'steal', begun: 'begin', drunk: 'drink', sung: 'sing', swum: 'swim', flown: 'fly', grown: 'grow',
-    thrown: 'throw', drawn: 'draw', worn: 'wear', woken: 'wake', hidden: 'hide', bitten: 'bite', shaken: 'shake', come: 'come', run: 'run' };
+    thrown: 'throw', drawn: 'draw', worn: 'wear', woken: 'wake', hidden: 'hide', bitten: 'bite', shaken: 'shake', come: 'come', run: 'run' });
   // common words of other languages that English sentences almost never use, for the "is this English?" check
   const FOREIGN = set('el los las la le les una unos unas del al está esta están estoy es son era fue ha han he hemos ser estar por para pero muy también que qué cómo dónde yo tú él ella nosotros ellos mi tu su sus der die das den dem des und ist sind nicht ein eine einen ich du wir ihr sie mit auf für von zu et est une sont pas ne je tu il elle nous vous ils avec dans pour sur ce cette qui não uma um com também eu você ele ela nós eles não di che il lo gli sono della per con è');
   const isWh = w => WH.has(lc(w));
