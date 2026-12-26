@@ -138,13 +138,17 @@ verbs. 100 were used while building the guesser; 100 were kept back and scored o
 |---:|---:|---:|---:|
 | 98.9% | 97.9 | 97.8 | 87 of 100 |
 
-Every failure is listed in [eval/RESULTS.md](eval/RESULTS.md), with what went wrong. The main ones: which noun a
+A second, blind check on 60 more fresh sentences, written before the guesser saw them and judged against the guide
+by a separate reviewer, found **51 of 60** trees right ([eval/FRESH.md](eval/FRESH.md)). Every failure is listed in
+[eval/RESULTS.md](eval/RESULTS.md) and [eval/FRESH.md](eval/FRESH.md), with what went wrong. The main ones: which noun a
 *with* or *from* phrase belongs to, a noun used before another noun (*the swimming pool*, *the tool shed*) read as
 an adjective, and a fronted time phrase (*Last week, …*) that the grammar does not cover.
 
 **Limits.** The sentences were written by the same project that wrote the guesser, to the same style guide, so
 these numbers are likely higher than on sentences from elsewhere. Not covered: *how many* questions, fronted noun
-phrases of time, *more … than* and *as … as*, passives with a trace, ellipsis, and most idioms. A word not in
+phrases of time, *more … than* and *as … as*, passives with a trace, ellipsis, and most idioms. Outside what it covers, the
+guesser can still draw a confident but wrong tree (a comma list such as *milk, eggs and bread*, gapping, idioms), so
+check its trees; it is a first draft for a person to correct, not an answer key. A word not in
 the lists gets a guess from its ending. When no whole reading is found the app says so and shows the words it could
 not place under **?**. The guess follows one textbook style (the one in the guide); a course that draws trees
 another way will differ.

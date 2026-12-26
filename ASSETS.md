@@ -12,7 +12,7 @@ Everything in this repository was written for Grammar Tree. Nothing third-party 
 | Demo picture | `docs/demo.png` | a picture of this app, rendered from it by `tools/render-demo.js` |
 | Guesser picture | `docs/guess.png` | a picture of this app, rendered from it by `tools/render-guess.js` |
 | Word lists for the sentence guesser | `web/js/lexicon.js` | written for this app (common English words by class, with irregular verb forms); no word list or dictionary file was copied |
-| Evaluation sentences and trees | `eval/gold/*.txt`, style guide `eval/GUIDE.md` | written for this app: 200 new everyday sentences with hand-drawn trees, none taken from a book, a course or a corpus |
+| Evaluation sentences and trees | `eval/gold/*.txt`, style guide `eval/GUIDE.md`, `eval/FRESH.md` | written for this app: 200 new everyday sentences with hand-drawn trees and 60 more for a blind check, none taken from a book, a course or a corpus |
 
 The demo and guesser pictures are the only image files in the repository. There are no sound or video files.
 

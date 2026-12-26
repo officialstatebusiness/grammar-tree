@@ -57,4 +57,9 @@ Empty elements (Ø, PRO, t) and arrows are not scored.
   a noun used as a modifier read as an adjective (*the swimming pool*, *the shed door*), and a word that can be a
   noun or a verb read the wrong way (*starts work*, *hides*).
 
+- **A second, blind check** on 60 fresh sentences (written and saved before the guesser was run on them, then judged
+  against the guide by a reviewer that had not seen the gold trees): **51 of 60 trees right**. Every sentence and
+  verdict is in [FRESH.md](FRESH.md). It agrees with the held-out test: about 85–87% of whole trees right on new
+  sentences inside the guide's coverage.
+
 ## Current scores, both halves
