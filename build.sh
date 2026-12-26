@@ -10,7 +10,7 @@
 #   ./build.sh web        the editor in a browser at http://localhost:8766
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=1.2.0
+VERSION=1.4.1
 
 case "${1:-}" in
 web) exec python3 -m http.server 8766 --directory web ;;
@@ -109,6 +109,8 @@ install)
     echo "Installed: ~/Applications/Grammar Tree.app" ;;
 check)
     node tests/test.js build/check
+    for f in tests/*.test.js tests/*_test.js; do node "$f"; done
+    python3 tests/test_safefile.py
     mkdir -p build/check
     for n in 1 2 3 4; do
         node -e "

@@ -34,9 +34,55 @@ sealed class MainForm : Form
         MinimumSize = new Size(760, 480);
         StartPosition = FormStartPosition.CenterScreen;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+        RestoreWindow();
         Controls.Add(web);
         Load += async (_, _) => await Start();
         FormClosing += OnClosing;
+    }
+
+    // Files the person chose (Save and Open dialogs, a file opened with Grammar Tree), kept between runs so a tree
+    // opened last week can still be saved back to its own file. Only these, and Grammar Tree's own folder, are written
+    // to without a dialog (WriteGate.cs).
+    static string AppFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GrammarTree");
+    static string ChosenList => Path.Combine(AppFolder, "chosen-files.txt");
+    static List<string>? chosen;
+    static List<string> Chosen()
+    {
+        if (chosen != null) return chosen;
+        try { chosen = File.ReadAllLines(ChosenList).Where(l => l.Length > 0).ToList(); } catch (Exception) { chosen = new List<string>(); }
+        return chosen;
+    }
+    static void Chose(IEnumerable<string> paths)
+    {
+        WriteGate.Remember(Chosen(), paths);
+        try { Directory.CreateDirectory(AppFolder); File.WriteAllLines(ChosenList, Chosen()); } catch (Exception) { }
+    }
+    static string[] OwnFolders => new[] { AppFolder };
+
+    // The window's size is kept between launches.
+    static string WindowFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GrammarTree", "window.json");
+
+    void RestoreWindow()
+    {
+        try
+        {
+            var j = JsonNode.Parse(File.ReadAllText(WindowFile))!;
+            Size = new Size(Math.Max(MinimumSize.Width, (int)j["width"]!), Math.Max(MinimumSize.Height, (int)j["height"]!));
+            if ((bool?)j["maximized"] == true) WindowState = FormWindowState.Maximized;
+        }
+        catch (Exception) { }   // first launch, or a damaged file
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        try
+        {
+            var size = WindowState == FormWindowState.Normal ? Size : RestoreBounds.Size;
+            Directory.CreateDirectory(Path.GetDirectoryName(WindowFile)!);
+            File.WriteAllText(WindowFile, new JsonObject { ["width"] = size.Width, ["height"] = size.Height, ["maximized"] = WindowState == FormWindowState.Maximized }.ToJsonString());
+        }
+        catch (Exception) { }   // not worth stopping the app from closing
+        base.OnFormClosed(e);
     }
 
     async Task Start()
@@ -52,8 +98,10 @@ sealed class MainForm : Form
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.AreBrowserAcceleratorKeysEnabled = false;   // Ctrl+R, Ctrl+P… belong to the app, not the browser
         core.WebMessageReceived += OnMessage;
+        core.WindowCloseRequested += (_, _) => Close();   // Ctrl+W / Ctrl+Q in the page; asks about unsaved changes
         var toOpen = startFile;
-        core.NavigationCompleted += (_, _) => { if (toOpen != null && File.Exists(toOpen)) OpenPath(toOpen); toOpen = null; };
+        // opened with Grammar Tree: the person chose this file
+        core.NavigationCompleted += (_, _) => { if (toOpen != null && File.Exists(toOpen)) { Chose(new[] { toOpen }); OpenPath(toOpen); } toOpen = null; };
         core.Navigate("https://grammartree.local/index.html");
     }
 
@@ -116,6 +164,7 @@ sealed class MainForm : Form
                 {
                     using var d = new OpenFileDialog { Filter = "Grammar Tree (*.gtree)|*.gtree|Bracket text (*.txt)|*.txt|All files|*.*" };
                     if (d.ShowDialog(this) != DialogResult.OK) { Reply(id, null); break; }
+                    Chose(new[] { d.FileName });
                     Reply(id, new JsonObject { ["name"] = Path.GetFileName(d.FileName), ["path"] = d.FileName, ["text"] = File.ReadAllText(d.FileName) });
                     break;
                 }
@@ -123,11 +172,16 @@ sealed class MainForm : Form
                 {
                     var text = (string?)msg["text"] ?? "";
                     var path = (string?)msg["path"] ?? "";
-                    if (path.Length == 0)
+                    // straight back to its own file only when the person chose that file (or it is in Grammar Tree's own
+                    // folder); any other path: the Save dialog, ready at that place and name, so the person decides
+                    if (path.Length == 0 || !WriteGate.MayWrite(path, Chosen(), OwnFolders))
                     {
-                        using var d = new SaveFileDialog { Filter = "Grammar Tree (*.gtree)|*.gtree", FileName = (string?)msg["name"] ?? "Untitled.gtree" };
+                        using var d = new SaveFileDialog { Filter = "Grammar Tree (*.gtree)|*.gtree", FileName = path.Length > 0 ? Path.GetFileName(path) : (string?)msg["name"] ?? "Untitled.gtree" };
+                        var there = Path.IsPathFullyQualified(path) ? Path.GetDirectoryName(path) : null;
+                        if (there != null && Directory.Exists(there)) d.InitialDirectory = there;
                         if (d.ShowDialog(this) != DialogResult.OK) { Reply(id, null); break; }
                         path = d.FileName;
+                        Chose(new[] { path });
                     }
                     WriteSafely(path, System.Text.Encoding.UTF8.GetBytes(text));
                     Reply(id, new JsonObject { ["name"] = Path.GetFileName(path), ["path"] = path });

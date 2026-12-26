@@ -54,6 +54,17 @@ class SafeFile(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not a text file"):
             safefile.read_text(self.path)
 
+    def test_only_picked_files_are_written_without_asking(self):
+        chosen = os.path.join(self.dir.name, "data", "chosen-files.txt")
+        self.assertFalse(safefile.may_write(chosen, self.path))
+        safefile.remember(chosen, self.path)
+        safefile.remember(chosen, "relative.gtree")
+        self.assertTrue(safefile.may_write(chosen, self.path))
+        self.assertTrue(safefile.may_write(chosen, os.path.join(self.dir.name, ".", "tree.gtree")))
+        self.assertFalse(safefile.may_write(chosen, os.path.join(self.dir.name, "other.gtree")))
+        self.assertFalse(safefile.may_write(chosen, "tree.gtree"))
+        self.assertEqual(safefile.read_chosen(chosen), [self.path])
+
 
 if __name__ == "__main__":
     unittest.main()

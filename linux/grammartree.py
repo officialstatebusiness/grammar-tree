@@ -36,14 +36,18 @@ WEB = os.path.join(HERE, "web")
 class App(Gtk.Window):
     def __init__(self, start_file=None):
         super().__init__(title="Grammar Tree")
-        self.set_default_size(1280, 820)
+        data = os.path.join(GLib.get_user_data_dir(), "grammar-tree")
+        self.window_file = os.path.join(data, "window.json")
+        self.chosen_file = os.path.join(data, "chosen-files.txt")
+        self.restore_window()
+        self.connect("configure-event", self.on_resize)
+        self.connect("destroy", self.save_window)
         icon = os.path.join(HERE, "grammar-tree.png")
         if os.path.exists(icon):
             self.set_icon_from_file(icon)
         self.start_file = start_file
         self.closing_ok = False
 
-        data = os.path.join(GLib.get_user_data_dir(), "grammar-tree")
         ctx = WebKit2.WebContext.new_with_website_data_manager(
             WebKit2.WebsiteDataManager(base_data_directory=data, base_cache_directory=os.path.join(GLib.get_user_cache_dir(), "grammar-tree")))
         ucm = WebKit2.UserContentManager()
@@ -59,7 +63,36 @@ class App(Gtk.Window):
         self.web.connect("load-changed", self.on_load)
         self.add(self.web)
         self.connect("delete-event", self.on_close)
+        self.connect("key-press-event", self.on_key)
         self.web.load_uri("file://" + os.path.join(WEB, "index.html"))
+
+    # ---- the window's size, kept between launches
+    def restore_window(self):
+        width, height, maximized = 1280, 820, False
+        try:
+            with open(self.window_file, encoding="utf-8") as f:
+                saved = json.load(f)
+            width, height = max(760, int(saved["width"])), max(480, int(saved["height"]))
+            maximized = bool(saved.get("maximized"))
+        except (OSError, ValueError, KeyError, TypeError):
+            pass                                  # first launch, or a damaged file
+        self.size = (width, height)
+        self.set_default_size(width, height)
+        if maximized:
+            self.maximize()
+
+    def on_resize(self, *a):
+        if not self.is_maximized():               # keep the size to go back to
+            self.size = tuple(self.get_size())
+        return False
+
+    def save_window(self, *a):
+        try:
+            os.makedirs(os.path.dirname(self.window_file), exist_ok=True)
+            with open(self.window_file, "w", encoding="utf-8") as f:
+                json.dump({"width": self.size[0], "height": self.size[1], "maximized": self.is_maximized()}, f)
+        except OSError:
+            pass                                  # not worth stopping the app from closing
 
     # ---- page → shell
     def js(self, code):
@@ -75,6 +108,7 @@ class App(Gtk.Window):
     def on_load(self, web, event):
         if event == WebKit2.LoadEvent.FINISHED and self.start_file:
             p, self.start_file = self.start_file, None
+            self.chose(os.path.abspath(p))         # opened with Grammar Tree: the person picked this file
             self.open_path(p)
 
     def open_path(self, path):
@@ -83,6 +117,12 @@ class App(Gtk.Window):
         except (OSError, ValueError) as e:
             return self.warn(str(e))
         self.js("GT.openDocument.apply(null, %s)" % json.dumps([os.path.basename(path), path, text]))
+
+    def chose(self, path):
+        try:
+            safefile.remember(self.chosen_file, path)
+        except OSError:
+            pass                                  # the next Save asks again
 
     def on_message(self, ucm, result):
         val = result.get_js_value() if hasattr(result, "get_js_value") else result
@@ -104,12 +144,19 @@ class App(Gtk.Window):
                 path = self.choose(Gtk.FileChooserAction.OPEN, None, [("Grammar Tree", "*.gtree"), ("Bracket text", "*.txt"), ("All files", "*")])
                 if not path:
                     return self.reply(mid, None)
-                self.reply(mid, {"name": os.path.basename(path), "path": path, "text": safefile.read_text(path)})
+                text = safefile.read_text(path)
+                self.chose(path)
+                self.reply(mid, {"name": os.path.basename(path), "path": path, "text": text})
             elif cmd == "save":
-                path = msg.get("path") or self.choose(Gtk.FileChooserAction.SAVE, msg.get("name", "Untitled.gtree"), [("Grammar Tree", "*.gtree")])
+                path = msg.get("path") or ""
+                # straight back to a file only when the person picked it before; otherwise they are asked
+                if not (path and safefile.may_write(self.chosen_file, path)):
+                    name = os.path.basename(path) or msg.get("name", "Untitled.gtree")
+                    path = self.choose(Gtk.FileChooserAction.SAVE, name, [("Grammar Tree", "*.gtree")])
                 if not path:
                     return self.reply(mid, None)
                 safefile.write_bytes(path, msg.get("text", "").encode("utf-8"))
+                self.chose(path)
                 self.reply(mid, {"name": os.path.basename(path), "path": path})
             elif cmd == "export":
                 ext = msg.get("ext", "png")
@@ -145,6 +192,13 @@ class App(Gtk.Window):
         return path
 
     # ---- closing with unsaved changes
+    def on_key(self, widget, event):
+        ctrl = event.state & Gdk.ModifierType.CONTROL_MASK
+        if ctrl and Gdk.keyval_to_lower(event.keyval) in (Gdk.KEY_w, Gdk.KEY_q):
+            self.close()                          # asks about unsaved changes, like the window's close button
+            return True
+        return False
+
     def on_close(self, *a):
         if self.closing_ok:
             return False

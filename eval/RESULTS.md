@@ -18,6 +18,22 @@ introduction) or the gold trees, then run the script again. CI fails when this f
 - The guesser is hand-written rules and word lists (`web/js/guess.js`, `web/js/lexicon.js`). No pretrained or
   borrowed model is used, and nothing is learned from the test sentences.
 
+## Which reader the app uses
+
+Before version 1.4.1 there was a second sentence reader, which took its word classes from counts learned from
+public-domain and CC0 text. Both were scored on all 200 sentences with this scorer, in the "words as you say them"
+notation with NP. Its labels needed no renaming for these sentences (its own names for helping-verb phrases would
+have counted as AuxP).
+
+| Reader | Word labels % | Phrases F1 | All nodes F1 | Exact trees | Held-out test half |
+|---|---:|---:|---:|---:|---:|
+| This guesser | 99.4 | 98.6 | 98.6 | 182 of 200 | 87 of 100 |
+| The second reader | 68.1 | 73.6 | 73.4 | 77 of 200 | 39 of 100 |
+
+The second reader declined 37 of the sentences, and it follows a somewhat different drawing style, which costs it
+some exact trees. The comparison therefore favours the reader the guide was written beside, but the gap is far
+larger than the style differences, so only this guesser is in the app.
+
 ## The scores
 
 - **Word labels:** the share of words whose own label (N, V, D, T, Adj …) is the gold one.

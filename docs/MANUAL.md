@@ -46,6 +46,36 @@ the sidebar and in `samples/`; example 4 is marked Advanced.
    Tap one to open it again; × removes it from the list (Undo brings it back). The list lives in the app's own
    storage on this computer; use **Save** to keep a tree as a file.
 
+## Check, Compare and Practice
+
+- **Check My Tree** (toolbar, ⌘K / Ctrl+K) reads the tree on screen and lists, in plain words, what breaks a rule
+  (**Fix**: a phrase with no head, a word straight under a phrase, a label still "?"), what is unusual (**Look**:
+  three branches, an ending with no lowering arrow, a trace with no arrow) and how this app draws it (**Tip**). Tap
+  a line to go to that node. It follows the NP/DP and verb choices in the side panel. It cannot tell whether a tree
+  is the one your course wants.
+- **Compare with the app's tree** shows the phrases that differ between your tree and the guesser's tree for the
+  same sentence, and can open the guesser's tree beside yours (yours stays in My trees). The guesser can be wrong.
+- **Practice** (start screen, All Actions, Learn menu): 24 sentences in four steps, from simple sentences to *to*
+  and *-ing* clauses. You build by tapping, then check and compare. In the endings notation a freshly tapped tree
+  keeps whole words, so Compare reports different words until you split the endings off or switch the Verbs setting.
+
+## Draw by Hand
+
+**Draw** (⌘D on the Mac) opens a blank page: a pen, straight lines (hold Shift to keep them level), typed text, and
+ready-made labels to drag on, or click a label and then the page. **Move** drags anything; click words to retype
+them. Eraser, Undo, and **Save picture** (PNG). The page is kept on this computer and does not change your trees.
+
+## Looks, and moving trees in and out
+
+- **Styling** (right-click a node > Style): bold, struck through (a copy that moved away), underlined, small
+  capitals, raised text, colour, a box, and a second smaller line under a label or word (features, a gloss).
+- **All words on one line at the bottom** and **right to left** (the tree mirrored) are in the Style panel.
+- **PNG with a clear background**, **LaTeX** (a file or copied code, for the `forest` package) and **Paste a tree
+  from another tool** (labelled brackets or parentheses). The LaTeX output has not been compiled by this project and
+  its arrows are approximate. PDF export has no Arabic or Hebrew letters.
+- **Saving:** the desktop apps write straight back to a file only if you chose that file before, in a Save or Open
+  panel or by opening it with the app. For any other path the Save panel appears.
+
 ## What else it does
 
 - **Advanced** (⌥⌘B): the labelled-bracket text with a live preview, for typing trees by hand. Errors show the
@@ -59,7 +89,7 @@ the sidebar and in `samples/`; example 4 is marked Advanced.
   around, ⌥←/⌥→ move a node, ⇧→ extends the selection, G makes a phrase, A starts an arrow, ? opens Help.
 - **Drag** a label onto a sister to reorder, or onto another node to move it under that node.
 - **Files:** `.gtree` project files (JSON: bracket text + style). Plain `.txt` bracket files open too.
-- **Save / Export:** Save the tree as a `.gtree` file; PDF (best for a teacher); PNG pictures for documents
+- **Save / Export:** Save the tree as a `.gtree` file; PDF (best for a teacher); LaTeX; PNG pictures for documents
   (300 dpi), slides (150 dpi) or print (600 dpi; the dpi is written into the file, so word processors size it
   right); SVG for drawing programs. Copy as Picture puts the tree on the clipboard. File names keep every letter
   (*María* stays *María*); only characters that file systems refuse are left out.
@@ -86,5 +116,8 @@ it to fix it. The interface is in English.
 | `[Prog be +ing]` | a piece starting with `+` joins the piece before it: *be+ing* |
 | `[NP ^the farm cat]` | triangle over several words (optional shorthand) |
 | `~word` | switch italics off (or on) for one word |
+| `\b{dog}` `\s{dog}` `\u{dog}` `\sc{past}` `\box{NP}` `x^{2}` | bold, struck through, underlined, small capitals, a box, raised text |
+| `\c{red}{dog}` | colour: red, blue, green, orange, purple, gray, or a code such as `#aa3300` |
+| `T\n{[past]}` | a second, smaller line under a label or word |
 | `caption: …` | caption under the tree |
 | `# …` | a note line, not drawn |
