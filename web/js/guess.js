@@ -151,6 +151,8 @@
     const kinds = (nf ? 1 : 0) + (vf.length ? 1 : 0) + (isA ? 1 : 0) + (isAdv ? 1 : 0);
     const k = kinds > 1 ? 0.25 : 0;
     if (nf) add('N', k + (vf.length && nf === 'plural' && /s$/.test(l) ? 0.05 : 0), { nf });
+    // most English verbs are nouns too (a walk, the lights): a word the lists only know as a verb may still be a noun
+    else if (vf.some(v => v.forms.has('base') || v.forms.has('pres3'))) add('N', 0.8, { nf: vf.some(v => v.forms.has('pres3')) ? 'plural' : 'sing' });
     // saw, found, left: the past of see / find / leave is far more common than the verbs saw, found, left
     const irrPast = vf.some(v => X.irregular.has(v.lemma) && v.lemma !== l);
     vf.forEach(v => add('V', k + (v.forms.has('ing') && !nf ? -0.05 : 0) + (irrPast && v.lemma === l ? 0.3 : 0), v));
@@ -742,6 +744,9 @@
   }
   /** In a copula question the V trace points at the T trace (which points at C). */
   function fixCopTrace(cp, r) {
+    let cop = false;
+    (function walk(x) { x.w.forEach(w => { if (w.link === r.link2) cop = true; }); x.k.forEach(walk); })(cp);
+    if (!cop) return cp;
     (function walk(x) {
       x.w.forEach(w => { if (w.link === r.link && w.x === 't') w.ante = r.link2; });
       x.k.forEach(walk);
@@ -793,10 +798,12 @@
     return lines.join('\n') + '\ncaption: ' + String(toks.sentence || '').trim().replace(/\s+/g, ' ') + '\n';
   }
   function wordText(toks, i) {
-    const w = toks[i].w;
-    return i === 0 && toks[i].tag !== 'NAME' && toks[i].tag !== 'PRON-I' && /^\p{Lu}\p{Ll}/u.test(w) && toks[i].lowerOk ? w.toLowerCase() : w;
+    const w = toks[i].w, l = w.toLowerCase(), X = lex();
+    // tokens() already lower-cases a first word that is a common small word; do the same for an ordinary word the
+    // lists know (Visiting → visiting), but keep names and possessives (Nadia, Omar's)
+    if (i === 0 && /^\p{Lu}\p{Ll}*$/u.test(w) && (X.nouns.has(l) || X.verbs.has(l) || X.adj.has(l) || X.adv.has(l) || verbForms(l).length || nounForm(l))) return l;
+    return w;
   }
-
   /** NP → DP: [DP [D′ [D the] [NP …]]]; pronouns [DP [D′ [D she]]]; empty ones [DP t]. */
   function toDP(n) {
     const kids = n.k.map(toDP);
@@ -913,7 +920,8 @@
       const part = P.partial();
       unsure = true;
       const from = part ? part.e : 0;
-      const left = toks.slice(from).map((t, k) => nd('?', [], [{ i: from + k }]));
+      const roleLabel = { Aux: 'T' };
+      const left = toks.slice(from).map((t, k) => { const f = opts.fix && opts.fix[from + k]; return nd(f ? roleLabel[f] || f : '?', [], [{ i: from + k }]); });
       root = part ? nd('CP', [nd('C′', [empty('C', 'Ø'), nd('TP', part.n.k.concat(left))])]) : nd('S', left);
       notes.push(part ? 'Some words could not be placed: they are marked “?”. Pick their word class to try again.' : 'No clause was found. Pick the word classes of the words to try again.');
     }
@@ -925,10 +933,6 @@
       const role = /^(T|Aux|Perf|Prog)$/.test(L) ? 'Aux' : L;
       return { w: t.w, label: L, role, fixed: !!(opts.fix && opts.fix[i]) };
     });
-    // lower-case a common first word unless it is a name
-    toks.forEach((t, i) => { t.lowerOk = i === 0 && lab.get(i) !== '?' && !(P.C[0].length === 1 && P.C[0][0].t === 'NAME'); t.tag = ''; });
-    const nameFirst = (function () { let r = false; (function walk(n) { if (n.L === 'N' && n.w.some(w => w.i === 0)) r = P.C[0].some(c => c.t === 'NAME') && !P.C[0].some(c => c.t === 'N' || c.t === 'PRON'); n.k.forEach(walk); })(root); return r; })();
-    if (nameFirst) toks[0].lowerOk = false;
     const text = render(JSON.parse(JSON.stringify(root, (k, v) => k === 'ante' || k === 'link' ? undefined : v)) && root, toks, { dp: !!opts.dp, surface: !!opts.surface });
     return { text, words, cost: P.best ? P.best.c : Infinity, unsure, notes };
   }
