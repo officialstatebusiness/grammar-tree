@@ -1,5 +1,7 @@
 # Grammar Tree
 
+[![CI](https://github.com/officialstatebusiness/grammar-tree/actions/workflows/ci.yml/badge.svg)](https://github.com/officialstatebusiness/grammar-tree/actions/workflows/ci.yml)
+
 A desktop app for drawing X-bar syntax trees. Type a sentence once, then build the tree by tapping words and
 picking labels from a list. No bracket code is needed (it is still there, under **Advanced**, for people who like
 typing). Export a clean PNG, SVG or PDF. Version 1.2.0.
@@ -10,6 +12,26 @@ lowering (-ed, -s and be+ing sit in T and Prog). Two choices in the side panel c
 **Noun phrases: NP or DP** (DP puts the determiner at the head of a DP over the NP) and **Verbs: show endings or the
 words as you say them** (surface words: *is cooking* with no affixes or lowering arrows). Four example trees are in
 the sidebar and in `samples/`; example 4 is marked Advanced.
+
+![The Grammar Tree window: the examples in a sidebar on the left, an X-bar tree of "The farm cat was watching the small bird and jumped." with dashed affix-lowering arrows in the middle, and the style settings on the right.](docs/demo.png)
+
+The picture above is made by `node tools/render-demo.js`. That script needs Playwright and a Chromium browser on
+your computer; the app itself does not.
+
+## Install and run
+
+- **No install:** download or clone this repository and open `web/index.html` in any modern browser.
+- **As a local page:** `./build.sh web` (needs Python 3), then open http://localhost:8766.
+- **Mac app:** `./build.sh install`; see [Mac](#mac).
+- **Windows app:** `./build.sh windows` on a Mac, or build on the PC; see [Windows](#windows-never-tested-on-real-hardware).
+- **Linux app:** `./build.sh linux`, then run `./install.sh` on the PC; see [Linux](#linux-never-tested-on-real-hardware).
+
+### Run the tests
+
+`node tests/test.js` (Node 18 or newer) checks that every example and starter tree reads, writes back, lays out
+without overlaps and exports to SVG and PDF, and that the word guesses and shapes behave. The
+[CI workflow](.github/workflows/ci.yml) runs it on every push and pull request, and also checks that the Mac and
+Windows shells compile.
 
 ## How to make a tree
 
@@ -150,6 +172,7 @@ The output type comes from the extension (.png, .svg, .pdf). Input is bracket te
   canvas/PNG and PDF · `build.js` label list and meanings, label suggestions, sentence checks, word guesses and the
   five shapes · `app.js` the window · `host.js` the message protocol to the shells · `samples.js` starting trees
 - `mac/`, `windows/`, `linux/` the native shells · `tests/test.js` self-test · `samples/` the four example trees
+- `tools/render-demo.js` makes `docs/demo.png`, the picture at the top of this page
 - `ASSETS.md` fonts, icons, pictures and code used, with sources
 
 ## Licence
