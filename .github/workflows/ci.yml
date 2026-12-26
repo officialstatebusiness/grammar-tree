@@ -42,6 +42,24 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  ui:
+    name: The guess step in a browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Playwright drives the test browser only; it is not part of the app
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Browser test
+        run: node tests/ui.test.js
+        env:
+          UI_TEST: required
+
   mac:
     name: Build the Mac shell
     runs-on: macos-latest

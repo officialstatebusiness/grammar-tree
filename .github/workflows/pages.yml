@@ -1,7 +1,7 @@
 name: Web version
 
-# Publishes web/ as a static site. The app sees no desktop shell there and uses its
-# plain-browser mode (web/js/host.js): downloads instead of save dialogs, a file picker to open.
+# Publishes web/ as a static site. With no desktop shell around it, the app uses its plain-browser mode
+# (web/js/host.js): downloads instead of save dialogs, a file picker to open.
 on:
   push:
     branches: [main]
@@ -9,12 +9,11 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# one deployment at a time; a running deployment is allowed to finish
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -24,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # ci.yml runs these on the same push; running them here too means a broken main is never published
       - name: Test before publishing
         run: |
           node tests/test.js "$RUNNER_TEMP/check"
@@ -35,6 +35,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    # only the job that publishes gets permission to
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -25,6 +25,8 @@
 
   // ------------------------------------------------------------------ fixed English words
   const set = s => new Set(s.split(/\s+/).filter(Boolean));
+  // word-keyed tables with no prototype, so a word such as "constructor" is not found in them by accident
+  const dict = o => Object.assign(Object.create(null), o);
   const DET = set('the a an this that these those every some no each my your his her its our their any all both many several few much another either neither enough');
   const NUM = set('one two three four five six seven eight nine ten eleven twelve thirteen fifteen twenty thirty forty fifty hundred thousand');
   const PRON = set('i you he she it we they me him her us them myself yourself himself herself itself ourselves yourselves themselves everyone everybody everything someone somebody something anyone anybody anything nobody nothing mine yours hers ours theirs');
@@ -36,13 +38,13 @@
   const WH = set('what who whom whose which where when why how');
   const WH_ADV = set('where when why how');
   const DEGREE = set('very quite too so really rather extremely fairly pretty incredibly slightly almost more most less least');
-  const BE = { be: ['base'], am: ['pres'], is: ['pres3'], are: ['pres'], was: ['past'], were: ['past'], been: ['part'], being: ['ing'] };
-  const HAVE = { have: ['base', 'pres'], has: ['pres3'], had: ['past', 'part'], having: ['ing'] };
-  const DO = { do: ['base', 'pres'], does: ['pres3'], did: ['past'], done: ['part'], doing: ['ing'] };
+  const BE = dict({ be: ['base'], am: ['pres'], is: ['pres3'], are: ['pres'], was: ['past'], were: ['past'], been: ['part'], being: ['ing'] });
+  const HAVE = dict({ have: ['base', 'pres'], has: ['pres3'], had: ['past', 'part'], having: ['ing'] });
+  const DO = dict({ do: ['base', 'pres'], does: ['pres3'], did: ['past'], done: ['part'], doing: ['ing'] });
   const GOAL_P = set('to into onto toward towards across through up down out');                  // guide rule 8
   const GOAL_BARE = set('outside inside back away home upstairs downstairs indoors outdoors');
   const ADJ_P = set('of to with about at for than');   // proud of, taller than
-  const NOUN_CP = set('news fact idea hope feeling belief rumour rumor chance sign promise claim story report worry fear thought sense proof evidence message reason news');
+  const NOUN_CP = set('news fact idea hope feeling belief rumour rumor chance sign promise claim story report worry fear thought sense proof evidence message reason');
   const TIME_D = set('last next this every each that one some');
   const ADJ_ADV = set('late early hard fast daily weekly monthly yearly straight long high low deep well far near first last loud quick slow right wrong');
   const PLACE_ADV = set('here there home outside inside upstairs downstairs abroad away back nearby');
@@ -120,7 +122,7 @@
     if (tok.isBE) { add('BE', 0, { forms: new Set(['pres3']) }); add('V', 0.2, { lemma: 'be', forms: new Set(['pres3']) }); return out; }
     if (l === "n't") { add('NEG', 0); return out; }
     if (tok.negHelper) { wordCands({ w: tok.negHelper }, 1).filter(c => /^(MOD|BE|HAVE|DO)$/.test(c.t)).forEach(c => out.push(c)); return out; }
-    if (CLITIC[l]) { const f = { "'ll": ['will'], "'d": ['would'], "'ve": ['base', 'pres'], "'re": ['pres'], "'m": ['pres'] }[l];
+    if (CLITIC[l]) { const f = CLITIC_FORMS[l];
       if (CLITIC[l] === 'MOD') add('MOD', 0); else { add(CLITIC[l], 0, { forms: new Set(f) }); add('V', 0.2, { lemma: CLITIC[l] === 'BE' ? 'be' : 'have', forms: new Set(f) }); }
       return out; }
     if (/^.+'s?$/i.test(w) && /'s$|s'$/i.test(w) && w.length > 2) { add('POSS', 0); return out; }
@@ -135,8 +137,8 @@
     else if (l === 'so') { cadd('DEG', 0.3); cadd('ADV', 0.8); cadd('CONJ', 0.8); }
     else if (l === 'too') { cadd('DEG', 0.2); cadd('ADV', 0.3); }
     else if (l === 'as') { cadd('C', 0.4); cadd('P', 0.4); }
-    else if (l === 'than') cadd('P', 0);
-    else if (l === 'please') cadd('ADV', 0);                            // taller than Lee: a PP after the adjective
+    else if (l === 'than') cadd('P', 0);                              // taller than Lee: a PP after the adjective
+    else if (l === 'please') cadd('ADV', 0);
     else if (l === 'like') { cadd('P', 0.5); cadd('V', 0.3, { lemma: 'like', forms: new Set(['base', 'pres']) }); }
     else if (WH.has(l)) { cadd('WH', 0); if (l === 'when') cadd('C', 0.2); }
     else if (MODAL.has(l)) { cadd('MOD', 0); if (l === 'can' || l === 'will' || l === 'may') cadd('N', 1.5); }
@@ -152,7 +154,6 @@
     if (PREP.has(l)) { add('P', 0); if (SUBORD.has(l)) add('C', 0.2); }
     else if (SUBORD.has(l)) add('C', 0);
     if (BARE_P.has(l)) add('P', 0.1);
-    if (l === 'whether' || l === 'if') add('C', 0);
     if (X.degree.has(l)) add('DEG', 0.1);
     if (out.length && !X.adv.has(l) && !X.adj.has(l) && !X.nouns.has(l) && !isVerbLemma(l)) return out;
     // open words
@@ -197,8 +198,8 @@
     { role: 'P', name: 'Preposition (P)' }, { role: 'C', name: 'Clause word (C): that, because, if' }, { role: 'Conj', name: 'Joining word (Conj)' },
     { role: 'Neg', name: 'not, never (Neg)' },
   ];
-  const ROLE_TAGS = { N: ['N', 'NAME', 'PRON', 'POSS', 'WH'], V: ['V'], Aux: ['MOD', 'BE', 'HAVE', 'DO', 'TO'], D: ['D', 'WH'], Adj: ['ADJ'], Adv: ['ADV', 'DEG', 'WH'],
-    P: ['P'], C: ['C'], Conj: ['CONJ'], Neg: ['NEG'] };
+  const ROLE_TAGS = dict({ N: ['N', 'NAME', 'PRON', 'POSS', 'WH'], V: ['V'], Aux: ['MOD', 'BE', 'HAVE', 'DO', 'TO'], D: ['D', 'WH'], Adj: ['ADJ'], Adv: ['ADV', 'DEG', 'WH'],
+    P: ['P'], C: ['C'], Conj: ['CONJ'], Neg: ['NEG'] });
   /** The user's word class for a word: keep only the matching tags, or make one up when the word has none. */
   function fixCands(cands, role, tok) {
     const allow = ROLE_TAGS[role] || [];
@@ -227,6 +228,7 @@
     // what follows the verb
     missingObj: 0.5,        // a verb not listed as intransitive with no object
     intransObj: 0.6,        // an object after a verb that can also be intransitive
+    secondObj: 0.1,         // a second object after a verb listed as ditransitive (gave Kim a book)
     extraObj: 2.5,          // a second object after a verb not listed as ditransitive
     herTwoObjects: 0.3,     // leave her watch: two objects only when "her" cannot be the determiner
     selPP: -0.15,           // a PP the verb selects (put … on, depend on): slightly preferred as a complement
@@ -240,7 +242,9 @@
     nullThat: 0.6,          // a clause with no "that" after a verb that takes clauses (said it rained)
     nullThatOther: 2.5,     // … after any other verb
     embQ: 0.1,              // an embedded question (asked where …) after a verb listed as taking one
+    embQOther: 1,           // … after any other verb
     objInf: 0.1,            // an object + to-infinitive after a verb listed as taking one (asked Leo to wait)
+    objInfOther: 1.2,       // … after any other verb
     infOther: 0.5,          // a to-infinitive after a verb not listed as taking one
     auxChain: 0,            // one more helping verb (have been …)
     // adjuncts on the verb (a V′ layer each)
@@ -261,6 +265,7 @@
     nounCP: 0.1,            // a that-clause complement of a noun (the news that …)
     // smaller phrases
     adjComp: 0.1,           // a complement of an adjective (proud of …, ready to go)
+    adjThat: 0.3,           // a that-clause after an adjective (glad that …)
     toAfterAdj: 0.6,        // hard to park: "to" + a plain verb after an adjective read as a PP
     timeAdv: 1,             // next week, last spring: next / last read as an adverb before a time noun
     bareP: 0.7,             // a preposition with no object (fell down)
@@ -303,7 +308,7 @@
 
     // --- noun phrases
     function NP(i, role, G) {
-      return M(`NP${i}${role}${gk(G)}`, () => {
+      return M(`NP|${i}|${role}|${gk(G)}`, () => {
         const out = [];
         if (G && G.kind === 'np' && role !== 'subj') out.push({ e: i, g: 1, c: 0, n: empty('NP', 't', G.link) });
         for (const a of NPone(i, role)) {
@@ -314,7 +319,7 @@
       });
     }
     function NPone(i, role) {
-      return M(`NP1${i}${role}`, () => {
+      return M(`NP1|${i}|${role}`, () => {
         const out = [];
         const p = cand(i, 'PRON');
         if (p && (lw(i) !== 'there' || role === 'subj')) {
@@ -331,12 +336,10 @@
     }
     /** A determiner, a possessor (Omar's, the teacher's) or nothing. */
     function Det(i) {
-      return M(`Det${i}`, () => {
+      return M(`Det|${i}`, () => {
         const out = [{ e: i, c: 0, det: null }];
         const d = cand(i, 'D');
         if (d) out.push({ e: i + 1, c: d.c, det: hd('D', i) });
-        const wd = cand(i, 'WH', () => /^(which|whose|what)$/.test(lw(i)));
-        if (wd && i > 0) { /* only in questions; see WHP */ }
         // a possessor: (D) (Adj) N* POSS
         for (const d2 of d ? [{ e: i + 1, c: d.c, det: hd('D', i) }, { e: i, c: 0, det: null }] : [{ e: i, c: 0, det: null }]) {
           let j = d2.e, c = d2.c;
@@ -356,18 +359,16 @@
     }
     /** Adjectives and the noun (or compound noun, or name) after a determiner: an N′. */
     function Nhead(i, hasDet) {
-      return M(`Nh${i}${hasDet}`, () => {
+      return M(`Nh|${i}|${hasDet}`, () => {
         const out = [];
-        // adjectives first (each with an optional degree word)
-        const adjSeq = [{ e: i, c: 0, adjs: [] }];
-        for (let k = 0; k < adjSeq.length && k < 12; k++) {
-          const s = adjSeq[k];
-          for (const a of AdjP(s.e, true)) adjSeq.push({ e: a.e, c: s.c + a.c, adjs: s.adjs.concat([a.n]) });
-          const num = cand(s.e, 'ADJ', () => NUM.has(lw(s.e)));
-          void num;
+        // adjectives first (each with an optional degree word): the cheapest run of adjectives ending at each word.
+        // A number or last / next after a determiner is an adjective too (its ADJ tag comes from wordCands).
+        const bestAdj = new Map([[i, { e: i, c: 0, adjs: [] }]]);
+        for (let e = i; e < n; e++) {
+          const s = bestAdj.get(e);
+          if (s) for (const a of AdjP(e, true)) { const o = bestAdj.get(a.e); if (!o || s.c + a.c < o.c) bestAdj.set(a.e, { e: a.e, c: s.c + a.c, adjs: s.adjs.concat([a.n]) }); }
         }
-        for (const s of adjSeq) {
-          // a number or "last/next" after a determiner is drawn as an adjective; handled by the ADJ tag
+        for (const s of bestAdj.values()) {
           let j = s.e;
           const names = [];
           while (cand(j, 'NAME')) names.push(j++);
@@ -401,7 +402,7 @@
      * Returns {e, c, wrap(N′) → N′}; adjectives already sit on the N′ passed in, so post-noun adjuncts go above them.
      */
     function NPpost(i, role) {
-      return M(`NPp${i}${role}`, () => {
+      return M(`NPp|${i}|${role}`, () => {
         const out = [{ e: i, c: 0, wrap: nb => nb, comps: [] }];
         // complements stay next to the noun head: built by re-wrapping the innermost N′
         const withComp = [{ e: i, c: 0, comp: null }];
@@ -440,7 +441,7 @@
     }
     /** A relative clause after a noun. */
     function RelCP(i) {
-      return M(`Rel${i}`, () => {
+      return M(`Rel|${i}`, () => {
         const out = [];
         const wh = cand(i, 'WH', () => /^(who|whom|which)$/.test(lw(i)));
         if (wh) {
@@ -473,7 +474,7 @@
 
     // --- adjectives, adverbs, prepositions
     function AdjP(i, prenominal) {
-      return M(`Adj${i}${prenominal}`, () => {
+      return M(`Adj|${i}|${prenominal}`, () => {
         const out = [];
         const specs = [{ e: i, c: 0, spec: null }];
         for (const d of Deg(i)) specs.push({ e: d.e, c: d.c, spec: d.n });
@@ -491,7 +492,7 @@
           const toVerb = lw(j) === 'to' && cand(j + 1, 'V', v => v.forms.has('base')) ? W.toAfterAdj : 0;
           if (ADJ_P.has(lw(j))) for (const p of PP(j, null)) out.push({ e: p.e, c: s.c + a.c + p.c + W.adjComp + toVerb, n: xp('Adj', s.spec, [hd('Adj', s.e), p.n]) });
           for (const t of InfCP(j, null)) out.push({ e: t.e, c: s.c + a.c + t.c + W.adjComp, n: xp('Adj', s.spec, [hd('Adj', s.e), t.n]) });
-          if (lw(j) === 'that' && cand(j, 'C')) for (const t of TP(j + 1, null, false)) out.push({ e: t.e, c: s.c + a.c + t.c + 0.3, n: xp('Adj', s.spec, [hd('Adj', s.e), xp('C', null, [hd('C', j), t.n])]) });
+          if (lw(j) === 'that' && cand(j, 'C')) for (const t of TP(j + 1, null, false)) out.push({ e: t.e, c: s.c + a.c + t.c + W.adjThat, n: xp('Adj', s.spec, [hd('Adj', s.e), xp('C', null, [hd('C', j), t.n])]) });
         }
         if (!prenominal) for (const a of out.slice()) if (cand(a.e, 'CONJ')) for (const b of AdjP(a.e + 1, false)) out.push({ e: b.e, c: a.c + b.c + W.coord, n: nd('AdjP', [a.n, hd('Conj', a.e), b.n]) });
         return out;
@@ -503,7 +504,7 @@
       return d ? [{ e: i + 1, c: d.c, n: xp('Adv', null, [hd('Adv', i)]) }] : [];
     }
     function AdvP(i) {
-      return M(`Adv${i}`, () => {
+      return M(`Adv|${i}`, () => {
         const out = [];
         const specs = [{ e: i, c: 0, spec: null }].concat(Deg(i).map(d => ({ e: d.e, c: d.c, spec: d.n })));
         for (const s of specs) {
@@ -516,7 +517,7 @@
       });
     }
     function PP(i, G) {
-      return M(`PP${i}${gk(G)}`, () => {
+      return M(`PP|${i}|${gk(G)}`, () => {
         const p = cand(i, 'P');
         if (!p) return [];
         const out = [];
@@ -532,7 +533,7 @@
     // --- clauses
     /** A finite TP: (front adjuncts) subject T′, and TP and TP. G: a gap to leave somewhere inside. */
     function TP(i, G, front) {
-      return M(`TP${i}${gk(G)}${front}`, () => {
+      return M(`TP|${i}|${gk(G)}|${front}`, () => {
         const out = [];
         for (const a of TPone(i, G, front)) {
           out.push(a);
@@ -542,7 +543,7 @@
       });
     }
     function TPone(i, G, front) {
-      return M(`TP1${i}${gk(G)}${front}`, () => {
+      return M(`TP1|${i}|${gk(G)}|${front}`, () => {
         const out = [];
         for (const s of NP(i, 'subj', null)) for (const t of Tbar(s.e, 'fin', G, null)) out.push({ e: t.e, g: t.g, c: s.c + t.c, n: nd('TP', [s.n, t.n]) });
         if (front) for (const f of Front(i)) for (const t of TPone(f.e, G, true)) out.push({ e: t.e, g: t.g, c: f.c + t.c, n: nd('TP', [f.n, t.n]) });
@@ -551,7 +552,7 @@
     }
     /** Something at the front of a clause, before the subject: Yesterday, After lunch, When the bell rang, Holding the map. */
     function Front(i) {
-      return M(`Fr${i}`, () => {
+      return M(`Fr|${i}`, () => {
         const out = [];
         const nc = e => comma(e - 1) ? 0 : W.frontNoComma;
         for (const a of AdvP(i)) out.push({ e: a.e, c: a.c + W.frontAdv + nc(a.e) * 0.5, n: a.n });
@@ -563,7 +564,7 @@
     }
     /** because / when / if … + a clause. */
     function AdvCP(i) {
-      return M(`ACP${i}`, () => {
+      return M(`ACP|${i}`, () => {
         const c = cand(i, 'C', () => SUBORD.has(lw(i)));
         if (!c) return [];
         return TP(i + 1, null, true).map(t => ({ e: t.e, c: c.c + t.c, n: xp('C', null, [hd('C', i), t.n]) }));
@@ -571,11 +572,11 @@
     }
     /** to + a verb phrase, with PRO (or a given subject) in a CP with an empty C. */
     function InfCP(i, G, subj) {
-      return M(`Inf${i}${gk(G)}${subj ? subj.key : ''}`, () => Tbar(i, 'inf', G, null).map(t => ({ e: t.e, g: t.g, c: t.c,
+      return M(`Inf|${i}|${gk(G)}|${subj ? subj.key : ''}`, () => Tbar(i, 'inf', G, null).map(t => ({ e: t.e, g: t.g, c: t.c,
         n: xp('C', null, [empty('C', 'Ø'), nd('TP', [subj ? subj.n : empty('NP', 'PRO'), t.n])]) })));
     }
     function IngCP(i) {
-      return M(`Ing${i}`, () => Tbar(i, 'ing', null, null).map(t => ({ e: t.e, c: t.c + 0.3, n: xp('C', null, [empty('C', 'Ø'), nd('TP', [empty('NP', 'PRO'), t.n])]) })));
+      return M(`Ing|${i}`, () => Tbar(i, 'ing', null, null).map(t => ({ e: t.e, c: t.c + 0.3, n: xp('C', null, [empty('C', 'Ø'), nd('TP', [empty('NP', 'PRO'), t.n])]) })));
     }
 
     /**
@@ -583,7 +584,7 @@
      * moved: the helping verb that went up to C in a question ({link, i}); T then holds its trace.
      */
     function Tbar(i, mode, G, moved) {
-      return M(`Tb${i}${mode}${gk(G)}${moved ? 'm' + moved.i : ''}`, () => {
+      return M(`Tb|${i}|${mode}|${gk(G)}|${moved ? 'm' + moved.i : ''}`, () => {
         const out = [];
         if (mode === 'fin' && moved) {
           const T = empty('T', 't', moved.link);
@@ -627,7 +628,7 @@
      * cop: copula be went up to T (a link): the VP has a trace for V and a predicate.
      */
     function Below(i, req, G, neg, cop) {
-      return M(`Bl${i}${req}${gk(G)}${neg}${cop ? cop.id : ''}`, () => {
+      return M(`Bl|${i}|${req}|${gk(G)}|${neg}|${cop ? cop.id : ''}`, () => {
         const out = [];
         // an adverb before another helping verb: should probably have left
         for (const a of AdvP(i)) if (cand(a.e, 'HAVE') || cand(a.e, 'BE')) for (const r of Below(a.e, req, G, false, cop)) if (/P$/.test(r.n.L)) out.push({ e: r.e, g: r.g, c: a.c + r.c + W.preAdv, n: nd(r.n.L, [a.n, r.n]) });
@@ -650,10 +651,10 @@
 
     /** VP: (adverbs) V complements adjuncts. req: the verb form; 'cop' builds a copula VP with a trace in V. */
     function VP(i, req, G, cop) {
-      return M(`VP${i}${req}${gk(G)}${cop ? cop.id : ''}`, () => Vbar(i, req, G, cop, true).map(v => ({ e: v.e, g: v.g, c: v.c, n: nd('VP', [v.n]) })));
+      return M(`VP|${i}|${req}|${gk(G)}|${cop ? cop.id : ''}`, () => Vbar(i, req, G, cop, true).map(v => ({ e: v.e, g: v.g, c: v.c, n: nd('VP', [v.n]) })));
     }
     function Vbar(i, req, G, cop, pre) {
-      return M(`Vb${i}${req}${gk(G)}${cop ? cop.id : ''}${pre}`, () => {
+      return M(`Vb|${i}|${req}|${gk(G)}|${cop ? cop.id : ''}|${pre}`, () => {
         const out = [];
         // an adverb before the verb: often visits
         if (pre) for (const a of AdvP(i)) if (!NOT_PRE.has(lw(a.e - 1))) for (const v of Vbar(a.e, req, G, cop, true)) out.push({ e: v.e, g: v.g, c: a.c + v.c + W.preAdv, n: nd('V′', [a.n, v.n]) });
@@ -676,7 +677,7 @@
     /** The complements a verb takes here: [{e, g, c, k: [nodes]}]. */
     function Comps(i, lemma, G, isBe, passive) {
       passive = !!passive;
-      return M(`Cp${i}${lemma}${gk(G)}${isBe}${passive}`, () => {
+      return M(`Cp|${i}|${lemma}|${gk(G)}|${isBe}|${passive}`, () => {
         const X = lex(), out = [];
         const push = (e, g, c, k) => out.push({ e, g, c, k });
         const sel = (p, afterObj) => {
@@ -716,11 +717,11 @@
           const tobj = lex().time.has(lw(o.e - 1)) && TIME_D.has(lw(i)) ? W.timeObj : 0;
           push(o.e, g1, o.c + (transitiveOnly ? 0 : W.intransObj) + (passive ? W.passiveObj : 0) + tobj, [o.n]);
           if (prt) { /* particle before the object */ }
-          for (const o2 of NP(o.e, 'obj', G1)) if (o2.e > o.e) push(o2.e, g1 + o2.g, o.c + o2.c + (X.ditrans.has(lemma) ? 0.1 : W.extraObj) + (lex().time.has(lw(o2.e - 1)) ? W.timeObj : 0) + (o.e === i + 1 && lw(i) === 'her' ? W.herTwoObjects : 0), [o.n, o2.n]);   // leave her watch: her is more often D
+          for (const o2 of NP(o.e, 'obj', G1)) if (o2.e > o.e) push(o2.e, g1 + o2.g, o.c + o2.c + (X.ditrans.has(lemma) ? W.secondObj : W.extraObj) + (lex().time.has(lw(o2.e - 1)) ? W.timeObj : 0) + (o.e === i + 1 && lw(i) === 'her' ? W.herTwoObjects : 0), [o.n, o2.n]);   // leave her watch: her is more often D
           // object + selected PP: put the jar on the shelf, gave the key to Ana
           for (const p of PP(o.e, G1)) if (sel(o.e, true)) push(p.e, g1 + p.g, o.c + p.c + W.selPP + (p.bare && !bareOk(o.e) ? 1 : 0), [o.n, p.n]);
           // object + to-clause: asked Leo to wait (the object is the clause's subject)
-          if (cand(o.e, 'TO') && !o.g) for (const t of InfCP(o.e, G1, { n: o.n, key: 's' + i + '_' + o.e })) push(t.e, t.g, o.c + t.c + (X.objInf.has(lemma) ? W.objInf : 1.2), [t.n]);
+          if (cand(o.e, 'TO') && !o.g) for (const t of InfCP(o.e, G1, { n: o.n, key: 's' + i + '_' + o.e })) push(t.e, t.g, o.c + t.c + (X.objInf.has(lemma) ? W.objInf : W.objInfOther), [t.n]);
           // object + that-clause or question: told Ana that …, asked Leo where …
           if ((X.ditrans.has(lemma) || X.question.has(lemma)) && !o.g) for (const c of ClauseComp(o.e, lemma, G1)) push(c.e, c.g, o.c + c.c + 0.2, [o.n, c.n]);
           // object + adjective: painted the door red (rare)
@@ -740,14 +741,14 @@
     }
     /** that-clause, clause with no that, or an embedded question, as a verb's complement. */
     function ClauseComp(i, lemma, G) {
-      return M(`CC${i}${lemma}${gk(G)}`, () => {
+      return M(`CC|${i}|${lemma}|${gk(G)}`, () => {
         const X = lex(), out = [];
         const cl = X.clause.has(lemma);
         const th = cand(i, 'C', () => lw(i) === 'that');
         if (th) for (const t of TP(i + 1, G, true)) out.push({ e: t.e, g: t.g, c: th.c + t.c + (cl ? 0 : W.thatOther), n: xp('C', null, [hd('C', i), t.n]) });
         if (cand(i, 'NAME') || cand(i, 'PRON') || cand(i, 'D') || cand(i, 'N')) for (const t of TP(i, G, false)) out.push({ e: t.e, g: t.g, c: t.c + (cl ? W.nullThat : W.nullThatOther), n: xp('C', null, [empty('C', 'Ø'), t.n]) });
         if (X.question.has(lemma) || cl) {
-          const qc = X.question.has(lemma) ? W.embQ : 1;
+          const qc = X.question.has(lemma) ? W.embQ : W.embQOther;
           const wq = cand(i, 'C', () => /^(whether|if)$/.test(lw(i)));
           if (wq) for (const t of TP(i + 1, null, false)) out.push({ e: t.e, g: 0, c: wq.c + t.c + qc, n: xp('C', null, [hd('C', i), t.n]) });
           for (const w of WHP(i)) {
@@ -762,7 +763,7 @@
     /** Adjuncts after V′, nearest the verb first: [{e, g, c, adj: [nodes]}]. */
     /** at: where the verb and its complements end; an adjunct further from it costs a little more (W.far per word in between). */
     function Adjuncts(i, G, at) {
-      return M(`Ad${i}${gk(G)}@${at}`, () => {
+      return M(`Ad|${i}|${gk(G)}|@${at}`, () => {
         const out = [{ e: i, g: 0, c: 0, adj: [] }];
         if (G && G.kind === 'adv') out.push({ e: i, g: 1, c: 0, adj: [empty('AdvP', 't', G.link)] });
         const one = [];
@@ -778,7 +779,7 @@
     }
     /** A wh-phrase: what, who, which book, whose coat (NP) or where, when, why, how (AdvP). */
     function WHP(i) {
-      return M(`WH${i}`, () => {
+      return M(`WH|${i}`, () => {
         const w = cand(i, 'WH');
         if (!w) return [];
         const l = lw(i), out = [];
@@ -851,7 +852,8 @@
     const arrows = [];
     const overrides = new Map();    // token index → {text, tag} in the affix style
     if (!o.surface) affixPass(root, toks, overrides, arrows);
-    if (o.dp) root = toDP(root);
+    if (o.dp) root = toDP(root, toks);
+    if (o.out) o.out.root = root;               // the tree as drawn, for the word labels and the word check
     // links that have something drawn at the far end (a "that" relative has a trace but nothing moved)
     const antes = new Set(), linked = new Set();
     (function walk(n) { if (n.ante) antes.add(n.ante); n.w.forEach(w => { if (w.ante) antes.add(w.ante); if (w.link) linked.add(w.link); }); n.k.forEach(walk); })(root);
@@ -877,7 +879,7 @@
     let text = out(root);
     // a word that is both a trace and moved again (copula be in a question: V t → T t → C) needs two tags; the
     // T trace gets the tag the V-trace arrow points at
-    const lines = [text].concat([...new Set(arrows)]).concat(o.extraArrows || []);
+    const lines = [text].concat([...new Set(arrows)]);
     return lines.join('\n') + '\ncaption: ' + String(toks.sentence || '').trim().replace(/\s+/g, ' ') + '\n';
   }
   function wordText(toks, i) {
@@ -888,8 +890,8 @@
     return w;
   }
   /** NP → DP: [DP [D′ [D the] [NP …]]]; pronouns [DP [D′ [D she]]]; empty ones [DP t]. */
-  function toDP(n) {
-    const kids = n.k.map(toDP);
+  function toDP(n, toks) {
+    const kids = n.k.map(k => toDP(k, toks));
     if (n.L !== 'NP') return Object.assign({}, n, { k: kids });
     if (!kids.length) return Object.assign({}, n, { L: 'DP', k: kids });
     if (kids.some(k => k.L === 'Conj')) return Object.assign({}, n, { L: 'DP', k: kids });
@@ -897,7 +899,8 @@
     if (first.L === 'D') return Object.assign({}, n, { L: 'DP', k: [nd('D′', [first, nd('NP', kids.slice(1))])] });
     if (first.L === 'DP') return Object.assign({}, n, { L: 'DP', k: [first, nd('D′', [empty('D', 'Ø'), nd('NP', kids.slice(1))])] });
     const nb = first;
-    if (nb.L === 'N′' && nb.k.length === 1 && nb.k[0].L === 'N' && nb.k[0].pron) return Object.assign({}, n, { L: 'DP', k: [nd('D′', [Object.assign({}, nb.k[0], { L: 'D' })])] });
+    const isPron = x => x.L === 'N' && x.w.length === 1 && x.w[0].i !== undefined && (PRON.has(toks[x.w[0].i].w.toLowerCase()) || toks[x.w[0].i].w === 'I');
+    if (nb.L === 'N′' && nb.k.length === 1 && isPron(nb.k[0])) return Object.assign({}, n, { L: 'DP', k: [nd('D′', [Object.assign({}, nb.k[0], { L: 'D' })])] });
     return Object.assign({}, n, { L: 'DP', k: [nd('D′', [empty('D', 'Ø'), nd('NP', kids)])] });
   }
 
@@ -947,7 +950,7 @@
       if (tw && tw.i !== undefined && (BE[tl] || HAVE[tl])) {
         // T gets the ending; have / be become the top of the chain
         const aff = tense(tl);
-        const head = nd(BE[tl] ? 'Aux' : 'Aux', [], [{ i: tw.i }]);
+        const head = nd('Aux', [], [{ i: tw.i }]);
         const inner = below;
         const wrap = Object.assign(xp('Aux', null, [head, inner]), { aux: BE[tl] ? 'BE' : 'HAVE' });
         T.w = aff ? [{ raw: '' }] : [];
@@ -985,8 +988,9 @@
   }
 
   // contractions are two words in the tree: do + n't, they + 'll, it + 's (is)
-  const NEG_FULL = { can: 'can', ca: 'can', wo: 'will', sha: 'shall' };
-  const CLITIC = { "'ll": 'MOD', "'d": 'MOD', "'ve": 'HAVE', "'re": 'BE', "'m": 'BE' };
+  const NEG_FULL = dict({ can: 'can', ca: 'can', wo: 'will', sha: 'shall' });
+  const CLITIC_FORMS = dict({ "'ll": ['will'], "'d": ['would'], "'ve": ['base', 'pres'], "'re": ['pres'], "'m": ['pres'] });
+  const CLITIC = dict({ "'ll": 'MOD', "'d": 'MOD', "'ve": 'HAVE', "'re": 'BE', "'m": 'BE' });
   const S_IS = set("it that there here he she what who where how when why this");
   function splitWords(toks) {
     // A SENTENCE IN CAPITALS: read it in small letters (but keep I)
@@ -1009,12 +1013,18 @@
     return out;
   }
 
+  const C_HELPER = /^(will|would|can|could|shall|should|may|might|must|do|does|did|is|are|am|was|were|has|have|had)(n't)?$|n't$/i;
+
   /** Guess the tree for a sentence. See the top of this file. */
   function guessTree(sentence, opts = {}) {
     const t0 = GT.tokens(sentence);
     t0.sentence = sentence;
     const toks = splitWords(t0);
     toks.sentence = sentence;
+    // keep only fixes that name a real word and a known class: guessTree is public, and the role becomes a label
+    const fix = {};
+    for (const [k, r] of Object.entries(opts.fix || {})) if (/^\d+$/.test(k) && +k < toks.length && GT.GUESS_ROLES.some(x => x.role === r)) fix[k] = r;
+    opts = Object.assign({}, opts, { fix: Object.keys(fix).length ? fix : null });
     if (!toks.length) return { text: '', words: [], cost: 0, unsure: true, notes: ['No words.'] };
     const info = GT.analyze ? GT.analyze(toks, sentence) : {};
     if (info.foreign && !(opts.fix && Object.keys(opts.fix).length)) {
@@ -1035,17 +1045,22 @@
       root = part ? nd('CP', [nd('C′', [empty('C', 'Ø'), nd('TP', part.n.k.concat(left))])]) : nd('S', left);
       notes.push(part ? 'Some words could not be placed: they are marked “?”. Pick their word class to try again.' : 'No clause was found. Pick the word classes of the words to try again.');
     }
-    // the word class each word ended up with
-    const lab = new Map();
-    (function walk(n) { n.w.forEach(w => { if (w.i !== undefined) lab.set(w.i, n.L); }); n.k.forEach(walk); })(root);
+    const drawn = {};
+    const text = render(root, toks, { dp: !!opts.dp, surface: !!opts.surface, out: drawn });
+    // the label each word ended up with in the drawn tree (Perf for have in the endings style, D for a DP pronoun)
+    const lab = new Map(), seen = toks.map(() => 0);
+    (function walk(n) { n.w.forEach(w => { if (w.i !== undefined) { lab.set(w.i, n.L); seen[w.i]++; } }); n.k.forEach(walk); })(drawn.root);
+    // every word of the sentence must be in the tree exactly once; if not, say so rather than show a tree that lies
+    if (!unsure && seen.some(c => c !== 1)) { unsure = true; notes.push('The guess did not place every word exactly once: check the tree.'); }
     const words = toks.map((t, i) => {
       const L = lab.get(i) || '?';
-      const role = /^(T|Aux|Perf|Prog)$/.test(L) ? 'Aux' : L;
+      // the class behind the label: a helping verb in T, Aux, Perf, Prog or (moved, in a question) C is a helper
+      const helper = /^(T|Aux|Perf|Prog)$/.test(L) || L === 'C' && C_HELPER.test(t.w);
+      const role = helper ? 'Aux' : L === 'D' && PRON.has(t.w.toLowerCase()) ? 'N' : L;
       return { w: t.w, label: L, role, fixed: !!(opts.fix && opts.fix[i]) };
     });
-    const text = render(JSON.parse(JSON.stringify(root, (k, v) => k === 'ante' || k === 'link' ? undefined : v)) && root, toks, { dp: !!opts.dp, surface: !!opts.surface });
     return { text, words, cost: P.best ? P.best.c : Infinity, unsure, notes };
   }
 
-  Object.assign(GT, { guessTree, guessWordClasses: (s) => splitWords(Object.assign(GT.tokens(s), { sentence: s })).map((t, i) => wordCands(t, i).map(c => c.t)) });
+  Object.assign(GT, { guessTree });
 })(typeof window !== 'undefined' ? (window.GT = window.GT || {}) : (globalThis.GT = globalThis.GT || {}));

@@ -198,7 +198,14 @@ function tableRow(name, t) { return `| ${name} | ${t.n} | ${pct(t.wordsRight / t
 
 function main() {
   const args = process.argv.slice(2);
-  const opt = k => { const i = args.indexOf(k); return i >= 0 ? (args[i + 1] || true) : null; };
+  // --split dev, --show C12: an option that needs a value and has none is an error, not a silent empty table
+  const opt = k => {
+    const i = args.indexOf(k);
+    if (i < 0) return null;
+    const v = args[i + 1];
+    if (!v || v.startsWith('--')) { console.error(`${k} needs a value (for example ${k === '--split' ? '--split dev' : '--show C12'})`); process.exit(2); }
+    return v;
+  };
   let items = readGold();
   if (args.includes('--check')) {
     let errors = 0, warns = 0;
@@ -225,6 +232,7 @@ function main() {
     return;
   }
   const split = opt('--split');
+  if (split && split !== 'dev' && split !== 'test') { console.error('--split is dev or test'); process.exit(2); }
   if (split) items = items.filter(i => i.split === split);
   const rows = score(items);
   const out = tables(rows, split);
