@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grammar Tree — the Linux app: a GTK window with the editor in web/ (WebKitGTK), file dialogs and the clipboard.
+"""Grammar Tree — the Linux app: a desktop window with the editor in web/ (in the system web view), file dialogs and the clipboard.
 
 Speaks the same message protocol as the Mac and Windows shells (see web/js/host.js): the page calls
 window.webkit.messageHandlers.gt.postMessage(...) and this file answers with GT.hostReply(id, result).

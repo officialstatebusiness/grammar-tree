@@ -107,7 +107,7 @@ but the browser test need no packages.
 
 The editor is plain HTML, CSS and JavaScript in `web/` with no dependencies. Each platform gets a small native
 shell that shows the editor in the system's web view and adds menus, file dialogs and the clipboard: Swift on the
-Mac (`mac/`), C# on Windows (`windows/`), Python with GTK 3 on Linux (`linux/`). The Windows shell compiles and
+Mac (`mac/`), C# on Windows (`windows/`), Python on Linux (`linux/`). The Windows shell compiles and
 the Linux shell passes a syntax check; neither has been run on real hardware yet.
 
 - `web/js/core.js` bracket notation · `layout.js` node and arrow placement · `render.js` SVG, PNG and PDF ·
