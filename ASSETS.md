@@ -9,8 +9,9 @@ Everything in this repository was written for Grammar Tree. Nothing third-party 
 | Toolbar, sidebar and button icons | inline SVG in `web/index.html` and `web/js/app.js` | drawn by hand for this app |
 | App icon | drawn in code by `GrammarTree --make-icon` (`mac/Sources/GrammarTree/main.swift`); `build.sh` turns it into the Mac, Windows and Linux icon files at build time | drawn in code for this app |
 | Example trees | `samples/*.gtree`, `web/js/samples.js` | written for this app (neutral example sentences) |
+| Demo picture | `docs/demo.png` | a picture of this app, rendered from it by `tools/render-demo.js` |
 
-No image, sound or video files are in the repository.
+The demo picture is the only image file in the repository. There are no sound or video files.
 
 ## Fonts
 
@@ -30,6 +31,7 @@ installed separately and are not copied here:
 | Windows shell | .NET 9 SDK, Windows Forms, the WebView2 NuGet package and runtime | downloaded by the builder at build time; each comes with its own licence terms, which the person who builds and shares the Windows zip should read |
 | Linux shell | Python 3, PyGObject, GTK 3, WebKitGTK | installed from the Linux distribution's packages |
 | Self-test | Node.js | installed separately |
+| Demo picture script | Node.js, Playwright and a Chromium browser | installed separately; used only to make `docs/demo.png`, not part of the app |
 
 ## Left out of this public copy
 
