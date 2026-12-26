@@ -13,8 +13,8 @@ jobs:
     name: Self-test and syntax checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Check JavaScript syntax
@@ -33,7 +33,7 @@ jobs:
           bash -n build.sh
           bash -n linux/install.sh
       - name: Keep the exported trees
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: exported-trees
           path: |
@@ -46,7 +46,7 @@ jobs:
     name: Build the Mac shell
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Compile
         working-directory: mac
         run: swift build -c release
@@ -55,10 +55,13 @@ jobs:
     name: Build the Windows shell
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        id: dotnet
         with:
           dotnet-version: 9.0.x
+      - name: Use that SDK, not a newer one already on the machine
+        run: dotnet new globaljson --sdk-version "${{ steps.dotnet.outputs.dotnet-version }}"
       - name: Compile
         env:
           DOTNET_CLI_TELEMETRY_OPTOUT: 1
