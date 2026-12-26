@@ -38,6 +38,7 @@ jobs:
       - name: Check the Linux shell and the shell scripts
         run: |
           python3 -m py_compile linux/grammartree.py
+          python3 tests/test_safefile.py
           bash -n build.sh
           bash -n linux/install.sh
       - name: Keep the exported trees

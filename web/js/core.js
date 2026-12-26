@@ -175,7 +175,24 @@
   }
 
   // ------------------------------------------------------------------ writing text back
-  function cleanLabel(s) { return (s || '').trim().replace(/\s+/g, '-').replace(/[\[\]]/g, m => '\\' + m) || 'X'; }
+  /** Make typed text safe inside brackets: [ and ] (and braces that do not pair up) get a backslash, and so does a
+   *  backslash at the very end. Text that is already safe comes back unchanged, so this can run on every edit. */
+  function escapeText(t) {
+    t = String(t || '');
+    let out = '', depth = 0, unpaired = false;
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] === '\\' && i + 1 < t.length) { i++; continue; }
+      if (t[i] === '{') depth++; else if (t[i] === '}' && --depth < 0) unpaired = true;
+    }
+    if (depth) unpaired = true;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (c === '\\') { out += i + 1 < t.length ? c + t[++i] : '\\\\'; continue; }
+      out += c === '[' || c === ']' || (unpaired && (c === '{' || c === '}')) ? '\\' + c : c;
+    }
+    return out;
+  }
+  function cleanLabel(s) { return escapeText((s || '').trim().replace(/\s+/g, '-')) || 'X'; }
   function wordsText(nd) {
     return (nd.triangle ? '^' : '') + nd.words.map(w => w.text + (w.id ? '@' + w.id : '')).join(' ');
   }
@@ -193,7 +210,8 @@
     let out = ind + head;
     let i = 0;
     while (i < nd.kids.length && !nd.kids[i].kids.length && (out.length + flat(nd.kids[i]).length) < 64) out += ' ' + flat(nd.kids[i++]);
-    for (; i < nd.kids.length; i++) out += '\n' + pretty(nd.kids[i], ind + '  ');
+    // a word on its own (no label) stays on the line before it, so a word such as #1 or -> is never read as a note or an arrow
+    for (; i < nd.kids.length; i++) out += !nd.kids[i].label && !nd.kids[i].kids.length ? ' ' + flat(nd.kids[i]) : '\n' + pretty(nd.kids[i], ind + '  ');
     return out + ']';
   }
   function serialize(doc) {
@@ -201,7 +219,7 @@
     for (const a of doc.arrows) {
       s += '\n-> ' + a.from + ' ' + a.to + (a.style && a.style !== 'dashed' ? ' ' + a.style : '') + (a.bend !== undefined && a.bend !== 1 ? ' bend=' + (+a.bend.toFixed(2)) : '') + (a.over ? ' over' : '');
     }
-    if (doc.caption) s += '\ncaption: ' + doc.caption;
+    if (doc.caption) s += '\ncaption: ' + String(doc.caption).replace(/\s*\n\s*/g, ' ');
     return s + '\n';
   }
 
@@ -215,5 +233,5 @@
     return prefix + k;
   }
 
-  Object.assign(GT, { markup, plain, isUpright, parse, serialize, flat, cleanLabel, ParseError, at, clone, nextId, collectIds, splitId, setWords });
+  Object.assign(GT, { markup, plain, isUpright, parse, serialize, flat, cleanLabel, escapeText, ParseError, at, clone, nextId, collectIds, splitId, setWords });
 })(typeof window !== 'undefined' ? (window.GT = window.GT || {}) : (globalThis.GT = globalThis.GT || {}));
