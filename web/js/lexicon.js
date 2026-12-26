@@ -690,7 +690,7 @@ gentle genuine giant giddy gifted gigantic giving glad glamorous glaring gleamin
 glowing golden good gorgeous graceful gracious gradual grand grateful grave gray greasy great greedy green
 gregarious grey grim grimy gripping grizzled gross grotesque grown grubby grumpy guarded guilty gullible gusty
 hairy half handsome handy happy hard hardy harmful harmless harsh hasty hateful haunting healthy hearty heavenly
-heavy hectic helpful helpless hidden hideous high hilarious hoarse hollow holy home honest honourable hopeful
+heavy hectic helpful helpless hidden hideous high hilarious hoarse hollow holy  honest honourable hopeful
 hopeless horrible horrid horrific hostile hot huge human humble humid humorous hungry hurried hurt hurtful
 hushed husky icy ideal identical idle idiotic ignorant ill illegal illogical imaginary imaginative immediate
 immense immoral immune impartial impatient imperfect impersonal implicit impolite important imposing impossible
