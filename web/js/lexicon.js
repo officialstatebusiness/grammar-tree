@@ -157,7 +157,7 @@ sparkle spatter spawn spear specialise specialize specify speckle spectate specu
 spite splash splatter splice splint splinter splutter sponge sponsor spoof spool spoon sport spot spout sprain
 sprawl spray sprint sprout spruce spur spurn spurt spy squabble squall squander square squash squat squawk
 squeak squeal squeeze squint squirm squirt stab stabilise stack staff stage stagger stain stake stalk stall
-stammer stamp stampede star starch stare start startle starve state station stave stay steady steam steel steep
+stammer stamp stampede star starch stare start startle starve state station stave stay steady steel steep
 steer stem step sterilise stew stiffen stifle still stimulate stipulate stir stitch stock stoke stomach stomp
 stone stoop stop store storm stow straddle straighten strain strand strangle strap stray streak stream
 strengthen stress stretch strew strip stripe stroke stroll structure struggle strum strut stub stud study stuff
@@ -165,7 +165,7 @@ stumble stump stun stunt stutter style subdue subject submerge submit subscribe 
 subtract succeed succumb suck sue suffer suffice suffocate sugar suggest suit sulk sum summarise summarize
 summon sun supervise supplement supply support suppose suppress surf surface surge surmise surpass surprise
 surrender surround survey survive suspect suspend sustain swab swaddle swagger swallow swamp swap swarm swat
-sway sweat sweeten swerve swig swill swindle swipe swirl swish switch swivel swoon swoop sympathise sympathize
+sweat sweeten swerve swig swill swindle swipe swirl swish switch swivel swoon swoop sympathise sympathize
 tabulate tack tackle tag tail tailor taint talk tally tame tamper tan tangle tank tap tape taper target tarnish
 tarry task taste tattoo taunt tax taxi team tease telephone televise temper tempt tend tender term terminate
 terrify terrorise test testify tether thank thatch thaw theorise thicken thin thirst thrash thread threaten
@@ -175,7 +175,7 @@ tooth top topple torch torment torture toss total totter touch toughen tour tout
 traffic trail train tramp trample trance transact transcend transcribe transfer transform translate transmit
 transplant transport trap trash travel trawl treasure treat treble tree trek tremble trespass trial trick
 trickle trifle trigger trim trip triumph troop trot trouble trounce trudge trumpet truncate trundle trunk truss
-trust try tuck tug tumble tune tunnel turn tutor twiddle twig twine twinkle twirl twist twitch twitter type
+trust try tuck tug tumble tune tunnel turn tutor twiddle twig twine twinkle twirl twist twitch type
 typify umpire unbend unbind unblock unbolt unbutton uncover undermine underline underrate undress unearth
 unfasten unfold unify unite unload unlock unmask unpack unplug unravel unroll untangle untie unveil unwind
 unwrap update upgrade uphold upload urge use usher usurp utilise utilize utter vacate vacuum validate value
@@ -532,7 +532,7 @@ stadium staff stag stage stagger staging stagnation stain stair staircase stairw
 stall stallion stalwart stamen stamina stammer stamp stampede stance stand standard standpoint standstill stanza
 staple stapler star starboard starch stare starfish starling start starter starvation state stateliness
 statement statesman station stationer stationery statistic statistics statue stature status statute stay
-steadfastness steadiness steak steal stealth steam steamer steed steel steeple steer stem stench stencil step
+steadfastness steadiness steak steal stealth steed steel steeple steer stem stench stencil step
 stepfather stepmother stereo stern stethoscope stew steward stewardess stick sticker stickiness stiffness stigma
 stile stillness stimulant stimulation stimulus sting stinginess stink stint stipend stipulation stir stirrup
 stitch stoat stock stockade stocking stockpile stodge stoic stoker stole stomach stone stool stoop stop stoppage
@@ -550,7 +550,7 @@ sunrise sunset sunshade sunshine sunstroke superiority supermarket supernatural 
 supervisor supper supplement supplier supply support supporter supposition suppression supremacy surcharge
 surety surf surface surfboard surfeit surge surgeon surgery surname surplus surprise surrender surrogate
 surround surroundings surveillance survey surveyor survival survivor suspect suspense suspension suspicion
-sustenance swab swaddle swagger swallow swamp swan swank swap swarm swat swathe sway swear sweat sweater
+sustenance swab swaddle swagger swallow swamp swan swank swap swarm swat swathe swear sweat sweater
 sweatshirt sweep sweeper sweet sweetener sweetheart sweetness swell swelling swerve swiftness swig swill swim
 swimmer swimming swimsuit swindle swindler swine swing swipe swirl swish switch switchboard swivel swoon swoop
 sword sycamore syllable syllabus symbol symbolism symmetry sympathy symphony symptom synagogue syndicate
@@ -589,7 +589,7 @@ trousseau trout trowel truant truce truck truffle trump trumpet trunk truss trus
 tuba tubby tube tuber tuberculosis tuck tuesday tuft tug tuition tulip tumble tumbler tummy tumour tumor tumult
 tuna tundra tune tunic tunnel turban turbine turbulence tureen turf turkey turmoil turn turnip turnover
 turnstile turntable turpentine turquoise turret turtle tusk tussle tutor tutorial tutu twang tweed tweet
-tweezers twig twilight twill twin twine twinge twinkle twirl twist twitch twitter tycoon type typewriter typhoid
+tweezers twig twilight twill twin twine twinge twinkle twirl twist twitch tycoon type typewriter typhoid
 typhoon typist tyranny tyrant tyre udder ugliness ulcer ultimatum umbrella umpire unanimity uncle uncertainty
 underclothes undercurrent underdog underestimate undergraduate underground undergrowth underline underling
 underpants underpass understanding understudy undertaker undertaking underwear underworld undoing unease
@@ -647,7 +647,7 @@ businessman:businessmen
     massNouns: `
 water bread music homework advice furniture information luggage baggage money rice milk coffee tea juice sugar
 salt flour butter cheese meat beef pork chicken fish soup honey jam oil vinegar pepper food fruit pasta toast
-chocolate ice snow rain fog mist sunshine weather air smoke steam dust dirt mud sand gravel grass wood timber
+chocolate ice snow rain fog mist sunshine weather air smoke dust dirt mud sand gravel grass wood timber
 paper cardboard cloth cotton wool silk leather plastic glass metal gold silver iron steel copper coal gas petrol
 electricity energy heat light darkness news traffic equipment machinery software knowledge research evidence
 progress luck fun happiness sadness anger love patience courage honesty help health education work travel
@@ -780,7 +780,7 @@ splintered split spoiled spoken spongy spontaneous spooky sporadic sporting spor
 sprawling sprightly sprouting spruce spry spurious squalid squashed squeaky squeamish squelchy squiggly stacked
 staggering stagnant staid stained stale stalwart stammering stamped standard staple starchy stark starry
 startled startling starved starving stately static stationary statistical statuesque staunch steadfast steady
-stealthy steamy steel steep stellar stereotypical sterile sterling stern sticky stiff stifling still stilted
+stealthy steel steep stellar stereotypical sterile sterling stern sticky stiff stifling still stilted
 stimulating stinging stingy stinking stipulated stirring stitched stocky stodgy stoic stolid stone stony stooped
 stormy stout straight straightforward strained straitened stranded strange strangled strategic stray streaked
 streamlined strenuous stressed stressful stretched strewn strict strident striking stringent stringy striped
@@ -929,7 +929,7 @@ fade melt freeze boil evaporate grow bloom blossom wilt float sink drift slide s
 creep march race wander rush hurry kneel bow shiver tremble sweat blush faint collapse recover breathe swallow
 blink wink wake awake dream behave misbehave vanish emerge erupt explode function live reside remain stay belong
 matter last lapse linger pause stop start begin end finish continue proceed arise flow drip leak pour bleed ache
-hurt itch improve worsen increase decrease decline vary differ fluctuate shrink swell stretch bend sway swing
+hurt itch improve worsen increase decrease decline vary differ fluctuate shrink swell stretch bend swing
 rotate spin revolve vibrate rattle clatter rumble thunder boom crash bang tick chime ring buzz hum
 `,
     ditransitive: `
