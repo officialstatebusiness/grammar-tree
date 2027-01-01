@@ -9,10 +9,14 @@ import UniformTypeIdentifiers
 
 let webDir: URL = {
     let inBundle = Bundle.main.resourceURL!.appendingPathComponent("web")
+    #if DOWNLOAD      // ./build.sh package: the folder below would name the computer that built it
+    return inBundle
+    #else
     if FileManager.default.fileExists(atPath: inBundle.path) { return inBundle }
     // running from the build folder during development
     return URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("web")
+    #endif
 }()
 let gtreeType = UTType(filenameExtension: "gtree") ?? .json
 

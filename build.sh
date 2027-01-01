@@ -84,7 +84,7 @@ if [ "${1:-}" = package ]; then
     mkdir -p build
     BIN=build/GrammarTree-universal
     # some Swift versions put both kinds in the same place: set each one aside as it is made
-    for arch in arm64 x86_64; do cp "$(mac_build --triple $arch-apple-macosx13.0)" "$BIN-$arch"; done
+    for arch in arm64 x86_64; do cp "$(mac_build --triple $arch-apple-macosx13.0 -Xswiftc -DDOWNLOAD)" "$BIN-$arch"; done
     lipo -create "$BIN-arm64" "$BIN-x86_64" -output "$BIN"
     rm -f "$BIN-arm64" "$BIN-x86_64"
     strip -S "$BIN"       # the debug notes name the folders of the computer that built it
