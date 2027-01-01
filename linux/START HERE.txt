@@ -1,0 +1,23 @@
+Grammar Tree for Linux
+
+TO INSTALL (for your user only, no administrator rights)
+Open a terminal in this folder and run:
+
+    ./install.sh
+
+Then open Grammar Tree from the app menu, or double-click a .gtree file.
+To remove it again: ./install.sh --remove   (My Trees and your settings stay)
+
+TO RUN IT WITHOUT INSTALLING
+
+    python3 grammartree.py
+
+WHAT IT NEEDS
+Python 3, PyGObject, GTK 3 and WebKitGTK (4.1 or 4.0). Many desktops have them already.
+The installer and the app both say what is missing. To get them:
+
+    Debian/Ubuntu:  sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+    Fedora:         sudo dnf install python3-gobject gtk3 webkit2gtk4.1
+    Arch:           sudo pacman -S python-gobject gtk3 webkit2gtk-4.1
+
+Grammar Tree works without the internet and sends nothing itself.

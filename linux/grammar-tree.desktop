@@ -7,3 +7,4 @@ Icon=grammar-tree
 Terminal=false
 Categories=Education;Office;
 MimeType=application/x-grammar-tree;
+StartupWMClass=grammar-tree

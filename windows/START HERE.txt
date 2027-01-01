@@ -1,0 +1,20 @@
+Grammar Tree for Windows 10 and 11 (64-bit)
+
+TO START
+1. If you are reading this inside the zip file, unpack it first: right-click the zip, choose Extract All.
+2. Open the new folder and double-click GrammarTree.exe. Keep the "web" folder next to it.
+
+Windows may say that it protected your PC, because the app is not signed by a registered company.
+If you got the file from the project's own page, choose More info, then Run anyway.
+
+If a part of Windows is missing, the app says which one and where to get it.
+
+TO OPEN .gtree FILES BY DOUBLE-CLICK (optional, for your Windows user only)
+Double-click "Open .gtree files with Grammar Tree.cmd" once, after you put this folder where it should stay.
+"Stop opening .gtree files.cmd" takes it back.
+
+TO REMOVE THE APP
+Run "Stop opening .gtree files.cmd" if you used the other one, then delete this folder.
+My Trees and your settings are kept in %LOCALAPPDATA%\GrammarTree; delete that folder too if you do not want them.
+
+Grammar Tree works without the internet and sends nothing itself.

@@ -59,3 +59,8 @@ def remember(list_file, path):
 def may_write(list_file, path):
     """Whether the page may have this file written without a dialog: only one the person picked."""
     return os.path.isabs(path) and os.path.normpath(path) in read_chosen(list_file)
+
+
+def with_ending(path, ending):
+    """The path with its ending (".gtree") added when the person typed a name without it."""
+    return path if path.lower().endswith(ending.lower()) else path + ending

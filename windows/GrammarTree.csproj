@@ -20,6 +20,16 @@
     <None Remove="tests/**" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" GeneratePathProperty="true" />
   </ItemGroup>
+
+  <!-- GrammarTree.exe carries the .NET runtime and the WebView2 library inside it: their licence texts go with it -->
+  <Target Name="CopyLicences" AfterTargets="Publish">
+    <ItemGroup>
+      <LicenceText Include="%(ResolvedRuntimePack.PackageDirectory)/LICENSE*;%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES*" Pack="%(ResolvedRuntimePack.Identity)" Condition="'%(ResolvedRuntimePack.FrameworkName)' != 'Microsoft.AspNetCore.App'" />
+      <LicenceText Include="$(PkgMicrosoft_Web_WebView2)/LICENSE*;$(PkgMicrosoft_Web_WebView2)/NOTICE*" Pack="Microsoft.Web.WebView2" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LicenceText)" DestinationFiles="@(LicenceText->'$(PublishDir)licences/%(Pack) %(Filename).txt')" />
+  </Target>
+
 </Project>
