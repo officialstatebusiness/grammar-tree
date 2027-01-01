@@ -1,0 +1,14 @@
+Grammar Tree for the Mac (macOS 13 or newer)
+
+TO START
+1. Drag Grammar Tree into your Applications folder.
+2. Double-click it.
+
+The first time, macOS says it cannot check the app, because it is not registered with Apple.
+If you got the file from the project's own page: close the message, open System Settings, Privacy & Security,
+scroll down and choose Open Anyway next to Grammar Tree.
+
+TO REMOVE THE APP
+Move Grammar Tree to the Trash.
+
+Grammar Tree works without the internet and sends nothing itself.

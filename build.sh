@@ -5,49 +5,70 @@
 #   ./build.sh check      self-test (node) + export the four example trees as PNG/PDF/SVG through the real app
 #   ./build.sh install    build and copy the Mac app to ~/Applications
 #   ./build.sh render in.gtree out.png [--dpi 600]    export without opening a window (.png .svg .pdf)
+#   ./build.sh package    Mac app for both kinds of Mac → build/GrammarTree-Mac.zip, to give to others
 #   ./build.sh windows    Windows app → build/GrammarTree-Windows.zip   (needs the .NET 9 SDK; set DOTNET=…)
 #   ./build.sh linux      Linux app → build/GrammarTree-Linux.tar.gz    (run ./install.sh inside it on the PC)
+#                         these two also build on Windows (Git Bash) and Linux; they need Python 3
 #   ./build.sh web        the editor in a browser at http://localhost:8766
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION=1.4.1
 
+# a Python that runs: on Windows "python3" can be a stand-in that only opens a shop page
+PY=""
+for p in python3 python; do if "$p" -c "" >/dev/null 2>&1; then PY="$p"; break; fi; done
+need_python() { [ -n "$PY" ] || { echo "No Python 3 found. Install it first."; exit 1; }; }
+
 case "${1:-}" in
-web) exec python3 -m http.server 8766 --directory web ;;
+web) need_python; exec "$PY" -m http.server 8766 --directory web ;;
 windows)
     DOTNET="${DOTNET:-$(command -v dotnet || true)}"
     [ -n "$DOTNET" ] || { echo "No .NET SDK found. Install the .NET 9 SDK or set DOTNET=/path/to/dotnet"; exit 1; }
     export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-    if [ -f build/AppIcon.iconset/icon_256x256.png ]; then
-        python3 - <<'PY'
-import struct
-sizes = [("build/AppIcon.iconset/icon_16x16.png", 16), ("build/AppIcon.iconset/icon_32x32.png", 32), ("build/AppIcon.iconset/icon_128x128.png", 128), ("build/AppIcon.iconset/icon_256x256.png", 256)]
-blobs = [open(p, "rb").read() for p, _ in sizes]
-out = struct.pack("<HHH", 0, 1, len(blobs)); off = 6 + 16 * len(blobs)
-for (p, s), b in zip(sizes, blobs):
-    out += struct.pack("<BBBBHHII", s % 256, s % 256, 0, 0, 1, 32, len(b), off); off += len(b)
-open("windows/app.ico", "wb").write(out + b"".join(blobs))
-PY
-    fi
-    rm -rf build/windows
+    need_python
+    "$PY" tools/make-icon.py windows/app.ico
+    rm -rf build/windows build/GrammarTree-Windows.zip
+    OUT="build/windows/Grammar Tree"
     "$DOTNET" publish windows/GrammarTree.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none \
-        -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true -o build/windows | tail -3
-    rm -f build/windows/*.pdb
-    cp -R web build/windows/web
-    rm -f build/GrammarTree-Windows.zip
-    (cd build/windows && zip -qr ../GrammarTree-Windows.zip .)
+        -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true -o "$OUT" | tail -3
+    rm -f "$OUT"/*.pdb "$OUT"/*.xml
+    cp -R web "$OUT/web"
+    cp windows/*.txt windows/*.cmd "$OUT/"
+    cp LICENSE "$OUT/LICENSE.txt"
+    "$PY" - <<'PY'
+import pathlib, zipfile
+top = pathlib.Path("build/windows/Grammar Tree")
+for f in [*top.glob("*.txt"), *top.glob("*.cmd")]:      # Windows line ends
+    f.write_bytes(f.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+with zipfile.ZipFile("build/GrammarTree-Windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(top.rglob("*")):
+        if f.is_file() and f.name != ".DS_Store":
+            z.write(f, f.relative_to(top.parent))
+PY
     rm -rf windows/bin windows/obj
-    echo "Windows app: build/GrammarTree-Windows.zip (unzip on a PC and run GrammarTree.exe)"
+    echo "Windows app: build/GrammarTree-Windows.zip (unzip on a PC and read START HERE.txt)"
     exit 0 ;;
 linux)
+    need_python
     rm -rf build/linux build/GrammarTree-Linux.tar.gz
     mkdir -p build/linux/grammar-tree
     cp -R web build/linux/grammar-tree/web
-    cp linux/grammartree.py linux/safefile.py linux/grammar-tree.desktop linux/install.sh build/linux/grammar-tree/
-    [ -f build/AppIcon.iconset/icon_256x256.png ] && cp build/AppIcon.iconset/icon_256x256.png build/linux/grammar-tree/grammar-tree.png
+    cp linux/*.py linux/*.txt linux/*.xml linux/grammar-tree.desktop linux/install.sh LICENSE build/linux/grammar-tree/
+    "$PY" tools/make-icon.py build/linux/grammar-tree/grammar-tree.png
     chmod +x build/linux/grammar-tree/grammartree.py build/linux/grammar-tree/install.sh
-    tar -czf build/GrammarTree-Linux.tar.gz -C build/linux grammar-tree
-    echo "Linux app: build/GrammarTree-Linux.tar.gz (unpack on the PC, then run ./install.sh)"
+    # the same owner for every file, whoever builds it, and no Mac extras
+    "$PY" - <<'PY'
+import tarfile
+def plain(t):
+    if t.name.endswith((".DS_Store", ".pyc", "__pycache__")):
+        return None
+    t.uid = t.gid = 0
+    t.uname = t.gname = ""
+    return t
+with tarfile.open("build/GrammarTree-Linux.tar.gz", "w:gz", format=tarfile.GNU_FORMAT) as t:
+    t.add("build/linux/grammar-tree", "grammar-tree", filter=plain)
+PY
+    echo "Linux app: build/GrammarTree-Linux.tar.gz (unpack on the PC and read START HERE.txt)"
     exit 0 ;;
 esac
 
@@ -55,8 +76,20 @@ esac
 if ! xcodebuild -license check >/dev/null 2>&1 && [ -d /Library/Developer/CommandLineTools ]; then
     export DEVELOPER_DIR=/Library/Developer/CommandLineTools
 fi
-(cd mac && nice -n 10 swift build -c release --scratch-path .build 2>&1 | grep -E "error|warning|Build complete" | tail -15)
-BIN="$(cd mac && swift build -c release --scratch-path .build --show-bin-path)/GrammarTree"
+mac_build() {        # extra arguments go to swift; prints where the program is
+    (cd mac && nice -n 10 swift build -c release --scratch-path .build "$@" 2>&1 | grep -E "error|warning|Build complete" | tail -15) >&2
+    echo "$(cd mac && swift build -c release --scratch-path .build "$@" --show-bin-path)/GrammarTree"
+}
+if [ "${1:-}" = package ]; then
+    mkdir -p build
+    BIN=build/GrammarTree-universal
+    # some Swift versions put both kinds in the same place: set each one aside as it is made
+    for arch in arm64 x86_64; do cp "$(mac_build --triple $arch-apple-macosx13.0)" "$BIN-$arch"; done
+    lipo -create "$BIN-arm64" "$BIN-x86_64" -output "$BIN"
+    rm -f "$BIN-arm64" "$BIN-x86_64"
+else
+    BIN="$(mac_build)"
+fi
 [ -x "$BIN" ] || { echo "Mac build failed"; exit 1; }
 
 APP="build/Grammar Tree.app"
@@ -100,6 +133,14 @@ echo "Built: $APP"
 
 case "${1:-}" in
 run) open "$APP" ;;
+package)
+    rm -rf build/mac build/GrammarTree-Mac.zip "$BIN"
+    mkdir -p "build/mac/Grammar Tree"
+    ditto "$APP" "build/mac/Grammar Tree/Grammar Tree.app"
+    cp "mac/START HERE.txt" "build/mac/Grammar Tree/"
+    cp LICENSE "build/mac/Grammar Tree/LICENSE.txt"
+    ditto -c -k --norsrc --noextattr --keepParent "build/mac/Grammar Tree" build/GrammarTree-Mac.zip
+    echo "Mac download: build/GrammarTree-Mac.zip ($(lipo -archs "$APP/Contents/MacOS/GrammarTree"))" ;;
 render) shift; "$APP/Contents/MacOS/GrammarTree" --render "$@" ;;
 install)
     mkdir -p "$HOME/Applications"
