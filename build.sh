@@ -152,6 +152,7 @@ check)
     node tests/test.js build/check
     for f in tests/*.test.js tests/*_test.js; do node "$f"; done
     python3 tests/test_safefile.py
+    python3 tests/test_linux_shell.py
     mkdir -p build/check
     for n in 1 2 3 4; do
         node -e "

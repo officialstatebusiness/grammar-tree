@@ -65,6 +65,11 @@ class SafeFile(unittest.TestCase):
         self.assertFalse(safefile.may_write(chosen, "tree.gtree"))
         self.assertEqual(safefile.read_chosen(chosen), [self.path])
 
+    def test_the_ending_is_added_once(self):
+        self.assertEqual(safefile.with_ending("/a/tree", ".gtree"), "/a/tree.gtree")
+        self.assertEqual(safefile.with_ending("/a/tree.GTREE", ".gtree"), "/a/tree.GTREE")
+        self.assertEqual(safefile.with_ending("/a/v1.2", ".pdf"), "/a/v1.2.pdf")
+
 
 if __name__ == "__main__":
     unittest.main()
