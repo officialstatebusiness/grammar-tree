@@ -23,10 +23,11 @@ Windows and Linux app.
 - **In a browser:** https://officialstatebusiness.github.io/grammar-tree/ (the [Web version workflow](.github/workflows/pages.yml)
   publishes `web/` from `main`; save and export download files there).
 - **From this repository:** clone or download it and open `web/index.html` in any modern browser. No build step.
-- **Desktop apps:** no download has been published yet. When a version is released, the Mac, Windows and Linux
-  downloads will be on the [releases page](https://github.com/officialstatebusiness/grammar-tree/releases), each with
-  a START HERE.txt. Until then, build one with `./build.sh install` (Mac), `./build.sh windows` or `./build.sh linux`;
-  see [docs/BUILDING.md](docs/BUILDING.md).
+- **Windows and Linux apps:** download version 1.4.1 for [Windows](https://github.com/officialstatebusiness/grammar-tree/releases/download/windows-linux-1.4.1/GrammarTree-Windows.zip) or
+  [Linux](https://github.com/officialstatebusiness/grammar-tree/releases/download/windows-linux-1.4.1/GrammarTree-Linux.tar.gz), unpack it and read START HERE.txt. The Windows app isn't signed, so Windows
+  may warn you: if you trust it, choose **More info**, then **Run anyway**.
+- **Mac app:** no download has been published yet; build it with `./build.sh install`. See
+  [docs/BUILDING.md](docs/BUILDING.md), which covers Windows and Linux too.
 
 | Desktop app | Needs |
 |---|---|

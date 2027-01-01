@@ -276,6 +276,10 @@ details.more summary { color: var(--muted); cursor: default; margin-bottom: 8px;
 #treeFind[hidden] { display: none; }
 #backupTrees { margin: 0 8px 4px; }
 #backupTrees[hidden] { display: none; }
+/* download links: only on the website, never inside the desktop apps */
+.get-app { display: none; margin: 2px 8px 8px; font-size: 12.5px; color: var(--muted); }
+.host-browser .get-app { display: block; }
+.get-app a { color: var(--accent); }
 .row.tree .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .row.tree .rm { flex: none; border: 0; background: none; color: inherit; opacity: 0; width: 20px; height: 20px; border-radius: 5px; padding: 0; font-size: 14px; line-height: 18px; }
 .row.tree:hover .rm, .row.tree:focus-within .rm, .row.tree .rm:focus { opacity: .7; }
