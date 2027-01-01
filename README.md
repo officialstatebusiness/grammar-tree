@@ -13,7 +13,8 @@ Windows and Linux app.
   affix lowering.
 - **Measured honestly.** 87 of 100 held-out sentences come out exactly right, and so do 51 of 60 in a separate
   blind check. Every failure is listed.
-- **No third-party code.** The layout, the PDF writer and the parser are all this repository's own.
+- **No third-party code here.** The layout, the PDF writer and the parser are all this repository's own. The built
+  Windows download also carries the .NET runtime and the WebView2 library, with their licences ([ASSETS.md](ASSETS.md)).
 
 ![Step 2 of New Tree for "The boy who found the key opened the gate.": each word shows the class the app gave it, the classes a user can pick for "found" are open, and below is the guessed tree with the relative clause, its trace and the dashed -ed lowering arrows.](docs/guess.png)
 
@@ -22,8 +23,18 @@ Windows and Linux app.
 - **In a browser:** https://officialstatebusiness.github.io/grammar-tree/ (the [Web version workflow](.github/workflows/pages.yml)
   publishes `web/` from `main`; save and export download files there).
 - **From this repository:** clone or download it and open `web/index.html` in any modern browser. No build step.
-- **Desktop apps:** `./build.sh install` (Mac), `./build.sh windows`, `./build.sh linux`; see
-  [docs/BUILDING.md](docs/BUILDING.md).
+- **Desktop apps:** no download has been published yet. When a version is released, the Mac, Windows and Linux
+  downloads will be on the [releases page](https://github.com/officialstatebusiness/grammar-tree/releases), each with
+  a START HERE.txt. Until then, build one with `./build.sh install` (Mac), `./build.sh windows` or `./build.sh linux`;
+  see [docs/BUILDING.md](docs/BUILDING.md).
+
+| Desktop app | Needs |
+|---|---|
+| Mac | macOS 13 or newer |
+| Windows | 64-bit Windows 10 or 11 with the WebView2 runtime (part of Windows 11 and current Windows 10) |
+| Linux | Python 3, PyGObject, GTK 3 and WebKitGTK 4.1 or 4.0, from your distribution's packages |
+
+The Windows and Linux apps say which part is missing and how to get it.
 
 Then: **New Tree** (⌘N / Ctrl+N) → type a sentence → **Next**. The app's tree is shown with each word's class.
 Tap a wrong word and pick its class, or press **Make Tree**. Later, **All Actions › Guess the Tree Again** (or
@@ -116,6 +127,8 @@ node tests/practice_test.js    # every practice sentence has a whole tree that p
 node tests/pad_test.js         # Draw by Hand
 node tests/tree_test.js        # reading and writing trees
 python3 tests/test_safefile.py # the Linux shell saves safely, and only where you chose (no GTK needed)
+python3 tests/test_linux_shell.py  # the Linux shell's open, save and close decisions, and install.sh (no GTK needed)
+python3 tests/shell_test.py    # starts a built Windows or Linux app and uses it (on that system only)
 ```
 
 `guess.test.js` checks analyses of sentences written for the tests (questions, relatives, contractions, passives
@@ -129,15 +142,19 @@ found a real bug when it was written. `eval.test.js` checks the scorer on small 
 accuracy table can be trusted.
 
 [CI](.github/workflows/ci.yml) runs everything on every push and pull request (the browser test in its own job,
-with Playwright), and checks that the Mac and Windows shells compile and that their write rules hold. Node 18 or newer; the app and every test
+with Playwright), and checks that the Mac and Windows shells compile and that their write rules hold. Two more jobs
+build the Windows and Linux downloads, start the unpacked apps on GitHub's Windows and Ubuntu machines, open, edit,
+save, export and close a tree, and keep a screenshot and the download. The app answers its own file dialogs there, so
+the dialogs themselves still need a person. Node 18 or newer; the app and every test
 but the browser test need no packages.
 
 ## How it is made
 
 The editor is plain HTML, CSS and JavaScript in `web/` with no dependencies. Each platform gets a small native
 shell that shows the editor in the system's web view and adds menus, file dialogs and the clipboard: Swift on the
-Mac (`mac/`), C# on Windows (`windows/`), Python on Linux (`linux/`). The Windows shell compiles and
-the Linux shell passes a syntax check; neither has been run on real hardware yet.
+Mac (`mac/`), C# on Windows (`windows/`), Python on Linux (`linux/`). The Windows
+and Linux shells have not been tried by a person on a real PC yet; the CI run shows whether they start and work on
+GitHub's machines.
 
 - `web/js/core.js` bracket notation · `layout.js` node and arrow placement · `render.js` SVG, PNG and PDF ·
   `build.js` labels, suggestions and the quick shapes · `check.js` Check, Compare

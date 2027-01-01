@@ -1,0 +1,82 @@
+name: Release
+
+# Publishes the Mac, Windows and Linux downloads. Runs only when a version tag such as v1.4.1 is pushed;
+# see docs/BUILDING.md, "Publishing a release".
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: The tag is the app's version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qxF "VERSION=$version" build.sh || { echo "build.sh has another version than $GITHUB_REF_NAME"; exit 1; }
+          grep -qF "<Version>$version</Version>" windows/GrammarTree.csproj || { echo "windows/GrammarTree.csproj has another version than $GITHUB_REF_NAME"; exit 1; }
+
+  # every check, and the Windows and Linux downloads, which are started and used there
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  mac-download:
+    name: Build the Mac download
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./build.sh package
+      - name: The packed app works
+        run: |
+          ditto -x -k build/GrammarTree-Mac.zip "$RUNNER_TEMP/unpacked"
+          app="$RUNNER_TEMP/unpacked/Grammar Tree/Grammar Tree.app"
+          codesign --verify --strict "$app"
+          "$app/Contents/MacOS/GrammarTree" --render samples/example-1.gtree "$RUNNER_TEMP/tree.pdf"
+          test -s "$RUNNER_TEMP/tree.pdf"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: GrammarTree-Mac
+          path: build/GrammarTree-Mac.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish the downloads
+    needs: [ci, mac-download]
+    runs-on: ubuntu-latest
+    # only this job may write
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: GrammarTree-*
+          path: downloads
+          merge-multiple: true
+      - name: Create the release
+        working-directory: downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum GrammarTree-Mac.zip GrammarTree-Windows.zip GrammarTree-Linux.tar.gz > SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          | System | Download |
+          |---|---|
+          | Mac (macOS 13 or newer) | GrammarTree-Mac.zip |
+          | Windows 10 or 11, 64-bit | GrammarTree-Windows.zip |
+          | Linux with GTK 3 and WebKitGTK | GrammarTree-Linux.tar.gz |
+
+          Unpack the file and read START HERE.txt. The apps are not signed by a registered company, so the Mac and
+          Windows warn the first time; START HERE.txt says what to do. SHA256SUMS.txt has the checksums.
+          EOF
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Grammar Tree ${GITHUB_REF_NAME#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            GrammarTree-Mac.zip GrammarTree-Windows.zip GrammarTree-Linux.tar.gz SHA256SUMS.txt

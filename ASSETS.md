@@ -7,7 +7,7 @@ Everything in this repository was written for Grammar Tree. Nothing third-party 
 | Item | Where | Source |
 |---|---|---|
 | Toolbar, sidebar and button icons | inline SVG in `web/index.html` and `web/js/app.js` | drawn by hand for this app |
-| App icon | drawn in code by `GrammarTree --make-icon` (`mac/Sources/GrammarTree/main.swift`); `build.sh` turns it into the Mac, Windows and Linux icon files at build time | drawn in code for this app |
+| App icon | drawn in code by `GrammarTree --make-icon` (`mac/Sources/GrammarTree/main.swift`) for the Mac and, as the same drawing, by `tools/make-icon.py` for Windows and Linux; `build.sh` makes the icon files at build time | drawn in code for this app |
 | Example trees | `samples/*.gtree`, `web/js/samples.js` | written for this app (neutral example sentences) |
 | Demo picture | `docs/demo.png` | a picture of this app, rendered from it by `tools/render-demo.js` |
 | Guesser picture | `docs/guess.png` | a picture of this app, rendered from it by `tools/render-guess.js` |
@@ -32,9 +32,10 @@ installed separately and are not copied here:
 | Used by | What | Where it comes from |
 |---|---|---|
 | Mac shell | the system's AppKit and WebKit frameworks | part of macOS |
-| Windows shell | .NET 9 SDK, Windows Forms, the WebView2 NuGet package and runtime | downloaded by the builder at build time; each comes with its own licence terms, which the person who builds and shares the Windows zip should read |
+| Windows shell | .NET 9 SDK, Windows Forms, the WebView2 NuGet package and runtime | downloaded by the builder at build time; each comes with its own licence terms, which the person who builds and shares the Windows zip should read. **The built Windows zip contains** the .NET runtime, Windows Forms and the WebView2 library inside `GrammarTree.exe`, and their licence and notice texts in `licences/` |
 | Linux shell | Python 3, PyGObject, GTK 3, WebKitGTK | installed from the Linux distribution's packages |
-| Self-test | Node.js | installed separately |
+| Self-test | Node.js, Python 3 | installed separately |
+| Running the Linux app in CI (`tests/shell_test.py`) | Xvfb, Openbox, xdotool, wmctrl, ImageMagick | installed by the CI job; not part of the app |
 | Browser test and picture scripts (`tests/ui.test.js`, `tools/render-demo.js`, `tools/render-guess.js`) | Node.js, Playwright and a Chromium browser, to drive the page | installed by the CI job or on the developer's computer; not part of the app |
 
 ## Left out of this public copy
